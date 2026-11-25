@@ -132,7 +132,7 @@ if instance.reuse_instance()
     psi_pts_ref = zeros(numel(RfluxCTRpts), n_slices);
     psi_lim_ref = zeros(1, n_slices);
 
-    ip_sign = sign(equilibrium.time_slice{1}.global_quantities.ip);
+    ip_sign = sign(equilibrium.time_slice{1}.global_quantities.ip);   % IMAS -> PCS frame (Ip > 0): currents, Ip, fluxes, voltages
     reference_current = [];
     for i = 1:length(pf_active.coil)
         reference_current = [reference_current, pf_active.coil{i}.current.data]; %#ok<AGROW>
@@ -142,7 +142,7 @@ if instance.reuse_instance()
     for i = 1:n_slices
         ts = equilibrium.time_slice{i};
         cc = ts.global_quantities.current_centre;
-        ip_ref(i) = abs(ts.global_quantities.ip);
+        ip_ref(i) = ip_sign * ts.global_quantities.ip;
         rpl_ref(i) = cc.r;
         zpl_ref(i) = cc.z;
         % gaps and X-point from the diagnostics actor, which writes every gap in every slice (NaN where not found)
@@ -216,8 +216,6 @@ if instance.reuse_instance()
     %% fixed parameters (Constant blocks on the module inputs)
     schedulingVar_KCURR = 0;                    % KCURR gain region
     IpControlMode_RZIp = 0;                     % RZIp without Ip control (its scheduling variable is measured)
-    RZIp_R_sign = setting('RZIp_R_sign', 1);    % signs of the R and Z errors fed to RZIp_CCS, 1 in the controller frame
-    RZIp_Z_sign = setting('RZIp_Z_sign', RZIp_R_sign);
     VSIpScaling = 1;                            % VS action scaled with 1 Ip_ref, 2 Ip_est
     SchedulingVar_ShapeContr = VSControlMode;   % gain region of shapeIp_CCS (its two regions are identical today)
     SCIpScaling = setting('SC_Ip_scaling', 1);  % shape action scaled with 0 nominal Ip, 1 Ip_ref, 2 Ip_est
@@ -232,7 +230,7 @@ if instance.reuse_instance()
     % for the analysis of a run: isoflux settings and references; isoflux_log.csv gets one row per step
     % (muscle_nice2control.m)
     save(fullfile(getenv('RUN_DIR'), 'isoflux_refs.mat'), 'RfluxCTRpts', 'ZfluxCTRpts', 'dpsi_ref', 'rxp_ref', 'zxp_ref', ...
-         't_ref', 't_start', 'ip_sign', 'SCIpScaling', 'xp_flux_at_ref', 'RZIp_R_sign', 'RZIp_Z_sign', 'R_lim', 'Z_lim', 'lim_point');
+         't_ref', 't_start', 'ip_sign', 'SCIpScaling', 'xp_flux_at_ref', 'R_lim', 'Z_lim', 'lim_point');
     f = fopen(fullfile(getenv('RUN_DIR'), 'isoflux_log.csv'), 'w');
     fprintf(f, 't,%s,psi_xp,r_xp,z_xp,zpl,ip,psi_lim\n', strjoin(compose('flux_%d', 1:8), ','));
     fclose(f);

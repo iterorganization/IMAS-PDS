@@ -30,7 +30,7 @@ function build_mcls_controller_wrapper(ccs, cfgdir, mcls_table, opts)
 %   measurements (Goto tags written by MATLAB Function2 SID 2620 = preprocess -> controller_input_preprocess.m):
 %   CSPF_current (Goto6 2621, out:1 Icspf 11 circuits), VS3_current (Goto12 2622, out:2), Rpl (Goto1 2155, out:3
 %   = current centre r, muscle_nice2control.m:79-89), Zpl (Goto 2153, out:4 = current centre z), Ip (Goto2 2157,
-%   out:6, IMAS sign), schedulingVar_VS (Goto30 2490, out:13 = li3_meas). Rxp / Zxp (Goto29 2658 / Goto24 2657,
+%   out:6, PCS frame Ip > 0), schedulingVar_VS (Goto30 2490, out:13 = li3_meas). Rxp / Zxp (Goto29 2658 / Goto24 2657,
 %   out:7/8) exist but are NaN before the first X-point: NOT used yet, MCLS in:11-14 stay Constant 0.
 %   KCURR errors: Ipl_ContrError_KCURR (Goto26 2400 <- Model 2143 out:4), CSPF_curr_ContrError_KCURR (Goto25 2399
 %   <- out:3, 11), each through a one-tick Delay (MCLS_dly_IplErr -> in:16, MCLS_dly_CSPFErr -> in:21) that
@@ -52,9 +52,8 @@ function build_mcls_controller_wrapper(ccs, cfgdir, mcls_table, opts)
 % docs/psps/work_notes/magnetic_mode_variables_decoded_2026-11-04.md section 3 in the PDS main repository):
 % KCURR in:6 = (IpControlMode == 1), RZIp in:9 = (IpControlMode == 2), both boolean as the constants were (job 1317139).
 % Sign: chart_150 compares Ipl_est with the (positive, PCS-frame) windows Ip0intervals/f, Ipmin/Ipmax
-% (MCLS.m lines 61-62, 66-67); the model's <Ip> is IMAS-signed (negative): Ipl_est = -Ip through Gain -1
-% (MCLS_Ip_sign), the same convention as the model's psc_input chart (ip_ip__meas = -ip). No abs(): a sign flip
-% would be visible as a window exit, not hidden.
+% (MCLS.m lines 61-62, 66-67); the model's <Ip> is already in the PCS frame (controller_input_preprocess.m:
+% ip_sign * Ip), so it is wired directly. No abs(): a sign flip would be visible as a window exit, not hidden.
 % Clock: MCLS time = Clock + t_offset (Sum), t_offset being the controller init's base variable
 % (t_offset = psc_enabled * t_start; plasma time = Simulink time + t_offset, log_row.m), so the block
 % sees pulse time (66D9M3 slide 14: windows "w.r.t. discharge reference time"). No extra setting.
@@ -131,7 +130,6 @@ F('MCLS_From_CSPF', 'CSPF_current', x0, y0);            % Icspf, 11 circuits
 C('MCLS_c_vs1', '0', x0, y0+30);                        % VS1_curr_meas: not delivered by the glue
 F('MCLS_From_VS3', 'VS3_current', x0, y0+60);
 F('MCLS_From_Ip', 'Ip', x0, y0+90);
-add_block('simulink/Math Operations/Gain', p('MCLS_Ip_sign'), 'Gain', '-1', 'Position', [x0+150 y0+85 x0+190 y0+115]);
 F('MCLS_From_R', 'Rpl', x0, y0+120);                    % current centre r (this model's rpl)
 F('MCLS_From_Z', 'Zpl', x0, y0+150);                    % current centre z
 C('MCLS_c_islimiter', '0', x0, y0+180);
@@ -189,7 +187,7 @@ L('MCLS_time/1', 'MCLS/1');             % time (pulse time)
 L('MCLS_From_CSPF/1', 'MCLS/2');        % CSPF_curr_meas
 L('MCLS_c_vs1/1', 'MCLS/3');            % VS1_curr_meas
 L('MCLS_From_VS3/1', 'MCLS/4');         % VS3_curr_meas
-L('MCLS_From_Ip/1', 'MCLS_Ip_sign/1'); L('MCLS_Ip_sign/1', 'MCLS/5');   % Ipl_est = -Ip (PCS frame)
+L('MCLS_From_Ip/1', 'MCLS/5');         % Ipl_est
 L('MCLS_From_R/1', 'MCLS/6');           % Rpl_est
 L('MCLS_From_Z/1', 'MCLS/7');           % Zpl_est
 L('MCLS_c_islimiter/1', 'MCLS/8');      % islimiter_est
@@ -232,7 +230,7 @@ L('MCLS/3', 'MCLS_ipmode_sw/1'); L('MCLS_shape_en/1', 'MCLS_ipmode_sw/2'); L('Co
 % logger: [ControlModeIndex Shape Ip VS SCIp VSIp SNU CLA kick RST HL LH FWHLP ESD force Ipl_est time], alarms, conditions
 add_block('simulink/Signal Routing/Mux', p('MCLS_mux'), 'Inputs', '17', 'Position', [xd y0+300 xd+10 y0+640]);
 for k = 1:14, L(sprintf('MCLS/%d', k), sprintf('MCLS_mux/%d', k)); end
-L('MCLS_force_sel/1', 'MCLS_mux/15'); L('MCLS_Ip_sign/1', 'MCLS_mux/16'); L('MCLS_time/1', 'MCLS_mux/17');
+L('MCLS_force_sel/1', 'MCLS_mux/15'); L('MCLS_From_Ip/1', 'MCLS_mux/16'); L('MCLS_time/1', 'MCLS_mux/17');
 add_block('simulink/User-Defined Functions/MATLAB Function', p('MCLS_logger'), 'Position', [xd+120 y0+420 xd+240 y0+500]);
 lg = bd.find('-isa', 'Stateflow.EMChart', 'Path', p('MCLS_logger'));
 lg.Script = strjoin({ ...
@@ -247,7 +245,7 @@ add_block('simulink/Sinks/Terminator', p('MCLS_term'), 'Position', [xd+300 y0+45
 L('Clock/1', 'MCLS_logger/1'); L('MCLS_mux/1', 'MCLS_logger/2'); L('MCLS/15', 'MCLS_logger/3'); L('MCLS/16', 'MCLS_logger/4'); L('MCLS_logger/1', 'MCLS_term/1');
 add_block('simulink/Sinks/Out1', p('Alarms_MCLS'), 'Position', [xd+120 y0+700 xd+150 y0+715]);   % root outport -> logs.yout (hook for a future PSC global monitoring)
 L('MCLS/15', 'Alarms_MCLS/1');
-new = {'MCLS', 'MCLS_time', 'MCLS_clock_offset', 'MCLS_From_CSPF', 'MCLS_c_vs1', 'MCLS_From_VS3', 'MCLS_From_Ip', 'MCLS_Ip_sign', ...
+new = {'MCLS', 'MCLS_time', 'MCLS_clock_offset', 'MCLS_From_CSPF', 'MCLS_c_vs1', 'MCLS_From_VS3', 'MCLS_From_Ip', ...
     'MCLS_From_R', 'MCLS_From_Z', 'MCLS_c_islimiter', 'MCLS_From_li3', 'MCLS_c_betapol', 'MCLS_c_xp', 'MCLS_c_dsep', ...
     'MCLS_From_IplErr', 'MCLS_dly_IplErr', 'MCLS_c_zero', 'MCLS_From_CSPFErr', 'MCLS_dly_CSPFErr', 'MCLS_force_sel', 'MCLS_c_one', 'MCLS_c_two', 'MCLS_ip_is1', ...
     'MCLS_ip_is2', 'MCLS_ip_kcurr', 'MCLS_ip_rzip', 'MCLS_shape_en', 'MCLS_shape_sw', 'MCLS_ipmode_sw', 'MCLS_mux', ...
@@ -320,7 +318,7 @@ w('Rpl_ref', timeseries([6.1264 6.1264], t)); w('Zpl_ref', timeseries([0.5934 0.
 w('Rxp_ref', timeseries([5.12 5.12], t)); w('Zxp_ref', timeseries([-3.30 -3.30], t));
 w('Gaps_ref', timeseries(zeros(62, 2), t)); w('dPsi_ref', timeseries(zeros(62, 2), t)); w('CSPF_curr_ref', timeseries(zeros(2, 14), t));
 w('enable_KCURR', 1); w('IpControlMode_KCURR', 1); w('schedulingVar_KCURR', 0);
-w('enable_RZIp', 0); w('IpControlMode_RZIp', 0); w('RZIp_R_sign', 1); w('RZIp_Z_sign', 1); w('enable_VS', 1); w('VSControlMode', 3);
+w('enable_RZIp', 0); w('IpControlMode_RZIp', 0); w('enable_VS', 1); w('VSControlMode', 3);
 w('VSIpScaling', 1); w('SchedulingVar_ShapeContr', 3); w('ShapeIpControlMode', 4); w('SCIpScaling', 1);
 w('IpControlMode', 0); w('AllocatorMode', 1); w('usePSModel', 1); w('in_out_dt', 0.001);
 w('zdot_disturbance', 0); w('zdot_filter', 0); w('nice_signs', 1); w('DEBUG_LOG', false);
