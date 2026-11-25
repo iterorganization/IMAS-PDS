@@ -49,9 +49,8 @@ export PDS_REPO
 cd "$PDS_REPO"
 source /usr/share/lmod/lmod/init/bash
 module use /work/projects/pds/modules/all
-# Pinned: PDS/1.1 (IMAS-MUSCLE3 1.0.1.dev133) recorder rejects the 's' recorder ports of this
-# workflow ("recorder ports must be f_init, not s"); the reference runs used PDS/1.0.
-module load PDS/1.0
+# The recorders listen on f_init ports, which IMAS-MUSCLE3 1.0.0 (PDS/1.0) cannot serve (bin/pds-run-case.sbatch refuses it).
+module load PDS/1.2.1
 echo "HEAD $(git rev-parse --short HEAD) (+ uncommitted: $(git status --short | wc -l) entries)"
 VARIANTS="ip_story_mockup test12_story test13_story"
 V=${VARIANT:?VARIANT must be one of: $VARIANTS}

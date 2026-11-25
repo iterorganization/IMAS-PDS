@@ -58,10 +58,15 @@ if [[ -z "${MANAGER:-}" ]]; then
     if [[ -f "$LMOD_INIT" ]]; then
       source "$LMOD_INIT"
       module use "$PDS_MODULEPATH" 2>/dev/null || true
-      module load IMAS-MUSCLE3/1.0.1.dev133-intel-2025b-pds 2>/dev/null || true
+      module load PDS/1.2.1 2>/dev/null || true
     fi
   fi
-  : "${EBROOTIMASMINMUSCLE3:?$0: IMAS-MUSCLE3/1.0.1.dev133-intel-2025b-pds not loaded and could not be loaded automatically -- run 'module use $PDS_MODULEPATH && module load PDS' first}"
+  : "${EBROOTIMASMINMUSCLE3:?$0: PDS/1.2.1 not loaded and could not be loaded automatically -- run 'module use $PDS_MODULEPATH && module load PDS/1.2.1' first}"
+  # The workflows' recorders listen on f_init ports; the IMAS-MUSCLE3 1.0.0 recorder ignores them and
+  # leaves its reuse loop, so the senders hang at the end of the run.
+  case "${EBVERSIONIMASMINMUSCLE3:-}" in
+    0.*|1.0.0*) echo "$0: IMAS-MUSCLE3 $EBVERSIONIMASMINMUSCLE3 cannot serve the f_init recorder ports (the run would hang at its end) -- load PDS/1.2.1 instead" >&2; exit 1 ;;
+  esac
   MANAGER="$(command -v muscle_manager)"
   : "${MANAGER:?$0: muscle_manager not on PATH even though IMAS-MUSCLE3 is loaded -- its MUSCLE3 dependency is missing}"
 fi
