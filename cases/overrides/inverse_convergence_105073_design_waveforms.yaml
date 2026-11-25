@@ -1,0 +1,65 @@
+globals:
+  dd_version: 4.0.0
+  imports:
+    input: "imas:hdf5?path=${CASE_DIR}/preprocess/in"
+    input_md: "imas:hdf5?path=${CASE_DIR}/preprocess/in"
+    # 11 shape-editor keyframes (cases/input/shape_editor_105073) interpolated onto the case's export times by
+    # cases/input/shape_editor_105073/make_shapes_interp.sh: one closed outline per DINA time in loop.t_min/t_max
+    # (iteration 0) and per TORAX fixed_dt 0.3 s step (iterations >= 1), so `closest` gives the exact shape.
+    shapes: "imas:hdf5?path=${CASE_DIR}/shapes_interp_imas"
+    eq: {port: equilibrium_in}
+    cp: {port: core_profiles_in}
+
+machine_description:
+  wall/*:
+    - {ref: input_md}
+  pf_passive/*:
+    - {ref: input_md}
+  iron_core/*:
+    - {ref: input_md}
+  pf_active/*:
+    - {ref: input_md}
+
+state:
+  equilibrium/time_slice/profiles_1d/psi:
+    - {ref: eq}
+  equilibrium/time_slice/profiles_1d/f_df_dpsi:
+    - {ref: eq}
+  equilibrium/time_slice/profiles_1d/dpressure_dpsi:
+    - {ref: eq}
+  core_profiles/global_quantities/v_loop:
+    - {ref: cp}
+  core_profiles/profiles_1d/time:
+    - {ref: cp}
+  core_profiles/profiles_1d/grid/rho_tor_norm:
+    - {ref: cp}
+  core_profiles/profiles_1d/grid/psi:
+    - {ref: cp}
+  core_profiles/profiles_1d/electrons/temperature:
+    - {ref: cp}
+  core_profiles/profiles_1d/electrons/density:
+    - {ref: cp}
+  core_profiles/profiles_1d/t_i_average:
+    - {ref: cp}
+
+targets:
+  # r0: not in the shapes entry, DINA's 6.2 m; b0 from the keyframes (-5.3 T, as DINA).
+  equilibrium/vacuum_toroidal_field/r0:
+    - {ref: input}
+  equilibrium/vacuum_toroidal_field/b0:
+    - {ref: shapes}
+  # TORAX takes Ip from the received equilibrium (I_p_source = geometry), not from this line.
+  core_profiles/global_quantities/ip:
+    - {ref: input}
+  equilibrium/time_slice/global_quantities/ip:
+    - {ref: shapes, interp: linear}
+  equilibrium/time_slice/global_quantities/psi_boundary:
+    - {ref: shapes, interp: linear}
+  equilibrium/time_slice/boundary/outline/r:
+    - {ref: shapes}
+  equilibrium/time_slice/boundary/outline/z:
+    - {ref: shapes}
+  core_sources/source(1)/identifier/name:
+    - {value: ec}
+  core_sources/source(1)/global_quantities/power:
+    - {ref: input, path: summary/heating_current_drive/power_ec/value, interp: linear}

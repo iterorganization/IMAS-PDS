@@ -1,0 +1,16 @@
+ymmsl_version: v0.2
+# 105073 "design" pulse: the targets (boundary outline, Ip, psi_boundary, B0) come from the 11 shape-editor keyframes
+# of cases/input/shape_editor_105073, interpolated into ${CASE_DIR}/shapes_interp_imas; DINA (preprocessing uses shot
+# 105073) gives the machine description, the EC power and the initial state. Build, then run:
+#   bin/pds-create-case inverse_convergence 105073_design
+#   bash cases/input/shape_editor_105073/make_shapes_interp.sh cases/inverse_convergence_105073_design
+#   sbatch --partition=all --time=00:40:00 bin/pds-run-case.sbatch cases/inverse_convergence_105073_design
+settings:
+  waveform_editor.waveforms: ${PDS_REPO}/cases/overrides/inverse_convergence_105073_design_waveforms.yaml
+  loop.max_iterations: 5
+  loop.t_min: 10
+  loop.t_max: 208
+  diagnostics.current_centre_area_weighted: true
+  transport.torax.python_config_module: ${PDS_REPO}/cases/overrides/inverse_convergence_105073_config_torax.py
+  equilibrium.nice.xml_path: ${PDS_REPO}/cases/overrides/inverse_convergence_105073_config_nice_inverse.xml
+  equilibrium.recorder_equilibrium.md: "wall=imas:hdf5?path=${CASE_DIR}/preprocess/in pf_active=imas:hdf5?path=${CASE_DIR}/preprocess/in"
