@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import runpy
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -475,3 +476,167 @@ def test_hard_chain_validation(tmp_path, mutate, msg):
 
     with pytest.raises(ValidationError, match=msg):
         parse_psc(cut_design(_variant(tmp_path, m), T_CUT))
+
+
+# ----------------------------------------------------------------------------- Test 11 (2026-11-23)
+def _test11(doc):
+    """Hard eof_rampdown 21 -> relative eof_termination 42, ip_termination 41 from the entry, escalation."""
+    eh = doc["exception_handling"]
+    eh["soft"] = [s for s in eh["soft"] if s["name"] == "z_hold"]
+    eh["hard_sudden"].append({"event": "end_of_flux", "target": "eof_rampdown"})
+    eh["hard_sudden"].append(
+        {"event": "z_excursion", "target": "ip_termination"}
+        | {"from": ["eof_rampdown", "eof_termination"]}
+    )
+    eh["escalation"] = {"flat-top": 0, "z_hold": 1, "eof_rampdown": 2}
+    eh["escalation"] |= {"eof_termination": 2, "ip_termination": 3, "STOP": 4}
+    rel = {"relative": True, "to_value": 0.0, "hold_s": 0.5, "entry_rule": "Step"}
+    eh["hard"] = [
+        {"name": "eof_rampdown", "id": 21, "from_value": 15.07e6, "to_value": 14.07e6}
+        | {"ramp_s": 2.0, "entry_rule": "Step", "wd_target": "eof_termination"},
+        {"name": "eof_termination", "id": 42, "from_value": 14.07e6, "ramp_s": 3.0}
+        | rel,
+        {"name": "ip_termination", "id": 41, "from_value": 15.1e6, "ramp_s": 7.55}
+        | rel
+        | {"relative": False, "from_entry": True},
+    ]
+
+
+def test_relative_hard_segments_and_escalation(tmp_path):
+    from ip_waveform_export.predict_psc_waveform import predict
+
+    c = cut_design(_variant(tmp_path, _test11), T_CUT)
+    d = write_psc_config(c, tmp_path)
+    bt = ET.parse(d / FILES["bt"]).getroot()
+    conds = {p.get("name"): req(p.get("condition")) for p in bt.iter("Precondition")}
+    assert conds["IpTooHighHrdEHSudden"].endswith(
+        "({current_segment} == 0 or {current_segment} == 21 or {current_segment} == 42)"
+    )
+    assert conds["EndOfFluxHrdEHSudden"].endswith("({current_segment} == 0)")
+    assert conds["ZHoldSftEH"].endswith("({current_segment} == 0)")
+    assert conds["ZExcursionHrdEHSudden"].endswith(
+        "({current_segment} == 21 or {current_segment} == 42)"
+    )
+    hard, off = req(bt.find("BehaviorTree/Parallel[@name='ParEofTermination']"))
+    assert (hard.get("signal"), hard.get("typeAddition")) == ("all", "replace")
+    assert (off.get("signal"), off.get("typeAddition")) == ("Ipl_ref", "silence,offset")
+    assert off.get("segmentID") == "142" and off.get("entryRule") == "Step"
+    for k in ("wd_time", "wd_target", "entryRule"):
+        assert hard.get(k) == off.get(k)
+    (act,) = req(bt.find("BehaviorTree[@ID='SubTreeIpTermination']"))
+    assert (act.get("typeAddition"), act.get("wd_time")) == ("replace", "8.05")
+    by_id = {s["attrib"]["id"]: s for s in parse_psxml(d / FILES["refgen"])["segments"]}
+    assert by_id["42"]["trajectories"] == {}  # holds the entry value
+    assert by_id["142"]["trajectories"]["Ipl_ref"]["points"] == [
+        (0.0, 0.0),
+        (3.0, -14.07e6),
+        (3.5, -14.07e6),
+    ]
+    # replay: 42 starts where 21 ended (no step) and ramps to ~0 (one tick of offset lost)
+    p = predict(c, {"end_of_flux": [(85.0, None)]}, t_end=91.0)
+    ip, seg = p.value, p.segment_id
+    i42 = int(np.argmax(seg == 42))
+    assert abs(ip[i42] - ip[i42 - 1]) < 1e4  # one tick at 4.69 MA/s
+    assert abs(ip[int(np.argmax(seg == 99)) - 1]) < 1e4
+    assert (
+        by_id["41"]["trajectories"]["Ipl_ref"]["code"] == "max(0.0, {Ipl_ref} - 2000.0)"
+    )
+    # replay: 41 entered from 21 at ~14.6 MA ramps at 2 MA/s to exactly 0, held until STOP
+    p = predict(
+        c, {"end_of_flux": [(85.0, None)], "z_excursion": [(86.0, None)]}, t_end=95.0
+    )
+    ip, seg = p.value, p.segment_id
+    i41, i99 = int(np.argmax(seg == 41)), int(np.argmax(seg == 99))
+    assert ip[i41] - ip[i41 + 1000] == pytest.approx(2.0e6)
+    assert ip[seg == 41].min() == 0.0 and ip[i99 - 1] == 0.0
+    i0 = int(np.argmax((seg == 41) & (ip == 0.0)))
+    assert (i0 - i41) * 1e-3 == pytest.approx(ip[i41 - 1] / 2.0e6, abs=2e-3)
+
+
+@pytest.mark.parametrize(
+    "mutate, msg",
+    [
+        (lambda eh: eh["hard"][1].update(entry_rule="Linear"), "needs entry_rule Step"),
+        (lambda eh: eh["hard"].reverse(), "must come after it"),
+        (lambda eh: eh["escalation"].pop("z_hold"), "escalation"),
+        (lambda eh: eh["escalation"].update({"z_hold": 0}), "never reachable"),
+        (lambda eh: eh["hard"][1].update(delta_id=21), "ids"),
+        (lambda eh: eh["hard"][2].update(relative=True), "exclude each other"),
+        (lambda eh: eh["hard_sudden"][-1]["from"].append("nope"), "nominal or hard"),
+        (lambda eh: eh["hard_sudden"][-1]["from"].append("STOP"), "lower escalation"),
+    ],
+)
+def test_relative_and_escalation_validation(tmp_path, mutate, msg):
+    def m(doc):
+        _test11(doc)
+        mutate(doc["exception_handling"])
+
+    with pytest.raises(ValidationError, match=msg):
+        parse_psc(cut_design(_variant(tmp_path, m), T_CUT))
+
+
+def test_levels_is_a_deprecated_alias_of_escalation(tmp_path):
+    def m(doc):
+        _test11(doc)
+        eh = doc["exception_handling"]
+        eh["levels"] = eh.pop("escalation")
+
+    esc = parse_psc(cut_design(_variant(tmp_path, m), T_CUT)).escalation
+    nominal = {"flat-top": 0, "z_hold": 1, "eof_rampdown": 2, "eof_termination": 2}
+    assert esc == nominal | {"ip_termination": 3, "STOP": 4}
+
+
+# ----------------------------------------------------------------------------- MCLS forced modes
+def _make_mcls(files, tmp_path, modes, table=None):
+    (tmp_path / "d.yaml").write_text(yaml.safe_dump({"modes": modes}))
+    args = [str(files[1]["refgen"].parent), str(tmp_path / "out")]
+    args += ["--design", str(tmp_path / "d.yaml")]
+    if table:
+        (tmp_path / "t.yaml").write_text(yaml.safe_dump({"modes": table}))
+        args += ["--mcls-table", str(tmp_path / "t.yaml")]
+    runpy.run_path(str(TOOL.parent / "make_mcls_psc_config.py"))["main"](args)
+    root = ET.parse(tmp_path / "out" / "PS.xml").getroot()
+    return {
+        s.get("name"): p.get("value")
+        for s in root.iter("SEGMENT")
+        for t in s.iter("SIGNAL_TRAJECTORY")
+        if t.get("name") == "force_control_mode"
+        for p in t.iter("POINT")
+    }
+
+
+def test_mcls_forced_in_sets_force_control_mode(files, tmp_path):
+    modes = {
+        "a": {"mcm": 1},
+        "term": {"mcm": 2, "forced_in": ["ip_termination", "eof_termination"]},
+    }
+    got = _make_mcls(files, tmp_path, modes, [{"Name": "a"}, {"Name": "term"}])
+    assert got == {
+        "flat-top": "0.0",
+        "eof_rampdown": "0.0",
+        "ip_termination": "2.0",
+        "eof_termination": "2.0",
+    }
+
+
+@pytest.mark.parametrize(
+    "modes,table,msg",
+    [
+        ({"m": {"mcm": 0, "forced_in": ["ip_termination"]}}, None, "integer mcm"),
+        ({"m": {"forced_in": ["ip_termination"]}}, None, "integer mcm"),
+        (
+            {"m": {"mcm": 1, "forced_in": ["s"]}, "n": {"mcm": 2, "forced_in": ["s"]}},
+            None,
+            "forced by modes",
+        ),
+        ({"m": {"mcm": 1, "forced_in": ["nope"]}}, None, "not found"),
+        (
+            {"m": {"mcm": 1, "forced_in": ["ip_termination"]}},
+            [{"Name": "x"}],
+            "is not MCM1",
+        ),
+    ],
+)
+def test_mcls_forced_in_validation(files, tmp_path, modes, table, msg):
+    with pytest.raises(SystemExit, match=msg):
+        _make_mcls(files, tmp_path, modes, table)

@@ -69,6 +69,39 @@ of the action; a Linear entry blends discrete fields such as
 needs a start value equal to the end value of the hard segment whose watchdog
 leads to it (checked), so that the step causes no jump of the waveform.
 
+Relative hard segment (``relative: true``, Test 11, 2026-11-23): the hard segment
+defines no trajectory of the waveform signal, so it holds the value at its entry
+(``SignalGenClass.m:164-170``); its subtree is a Parallel (mainTask 1, all
+children ticked, ``ParallelClass.m:72-74``) of the ``signal='all'`` action and a
+``typeAddition='silence,offset'`` action on the waveform signal that plays a
+delta segment (id ``delta_id``, default 100 + id) Delta(tau) = 0 ->
+``to_value - from_value`` (offset paths start from 0, ``SignalGenClass.m:237-240``);
+both actions have entry rule Step and the same ``wd_time`` / ``wd_target``.
+``from_value`` is the expected entry value: an entry at a lower value ends below
+``to_value`` (below 0 for a termination); the PSC has no floor.
+
+Hard segment from the entry value (``from_entry: true``, 2026-11-23): the waveform
+signal of the segment is a FUNCTION reference (``scriptGenClass.m``, evaluated every
+PSC tick on the blackboard, where ``{signal}`` is the value emitted at the previous
+tick) ``max(to_value, {signal} - step)`` (``min(..., + step)`` upwards) with
+``step = |to_value - from_value| / ramp_s x 0.001 s`` (PSC sample time): a ramp at
+the design rate from whatever value the segment is entered with, ending exactly at
+``to_value``; ``from_value`` / ``ramp_s`` only fix the rate and the watchdog
+(``ramp_s + hold_s``) for the largest expected entry. Needs entry rule Step.
+
+Escalation (``exception_handling.escalation``, name -> int, PDS design concept, not
+the PSC priority = BT branch order; ``levels`` is accepted as a deprecated alias):
+when given, an event-driven move (sudden hard event, soft overlay) to a target is
+allowed only from the nominal or hard segments of lower escalation; the Precondition
+lists them as ``{current_segment} == id`` alternatives (soft overlays never become
+``current_segment``, ``RefGenClass.m:42-46,81-89``). Without escalation the moves
+are allowed only from the nominal schedule (F_story v2). A ``hard_sudden`` entry
+may name its source segments instead (``from: [names]``, each of lower escalation).
+
+A hard segment reached by the watchdog of another hard segment must come later in
+``hard:``: the reactive Fallback then enters it in the same tick
+(``FallbackClass``), before the RefGen generates a value from a re-exposed base.
+
 Only the behaviour-tree ``wd_time`` / ``wd_target`` are read by the PSC
 (``parsePSXML.m:249-250`` stores only name and id of a SEGMENT); the schedule
 carries identical values (names instead of ids) for the reader.
@@ -100,6 +133,7 @@ from .cut import cut_note
 from .export_refgen_eh_example import camel
 from .export_refgen_xml import IMAS_TO_PCS_IP_SIGN, build_tree, fmt_attr, fmt_float
 from .model import MAX_SEGMENT_ID, STOP_NAME, PulseDesign, ValidationError
+from .predict_psc_waveform import DT_PSC
 
 PROPOSAL = "PROPOSAL (PSC-3)"
 XSI_NS = "http://www.w3.org/2001/XMLSchema-instance"
@@ -204,6 +238,7 @@ class Event:
 class SuddenHard:
     event: str
     target: str
+    from_segments: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -230,10 +265,23 @@ class HardSegment:
     hold_s: float
     wd_target: str = STOP_NAME
     entry_rule: str = "Linear"
+    relative: bool = False
+    delta_id: int | None = None
+    from_entry: bool = False
 
     @property
     def wd_time(self) -> float:
         return self.ramp_s + self.hold_s
+
+    @property
+    def points(self) -> list[tuple[float, float]]:
+        a, b = (
+            (0.0, self.to_value - self.from_value)
+            if self.relative
+            else (self.from_value, self.to_value)
+        )
+        pts = [(0.0, a), (self.ramp_s, b)]
+        return [*pts, (self.wd_time, b)] if self.hold_s > 0 else pts
 
 
 @dataclass(frozen=True)
@@ -245,6 +293,7 @@ class PscSpec:
     sudden: tuple[SuddenHard, ...]
     soft: tuple[SoftOverlay, ...]
     hard: tuple[HardSegment, ...]
+    escalation: dict[str, int] | None
     run_plasma_ip_min: float
     pulse_done_after_s: float
 
@@ -400,6 +449,11 @@ def parse_psc(design: PulseDesign) -> PscSpec:
                     hold_s=_num(h.get("hold_s", 0.0), f"{h['name']}: hold_s", p),
                     wd_target=str(h.get("wd_target", STOP_NAME)),
                     entry_rule=str(h.get("entry_rule", "Linear")),
+                    relative=bool(h.get("relative", False)),
+                    delta_id=int(h.get("delta_id", 100 + int(h["id"])))
+                    if h.get("relative")
+                    else None,
+                    from_entry=bool(h.get("from_entry", False)),
                 )
             )
         except (KeyError, TypeError) as err:
@@ -408,7 +462,13 @@ def parse_psc(design: PulseDesign) -> PscSpec:
     sudden = []
     for s in eh.get("hard_sudden") or []:
         try:
-            sudden.append(SuddenHard(event=str(s["event"]), target=str(s["target"])))
+            sudden.append(
+                SuddenHard(
+                    event=str(s["event"]),
+                    target=str(s["target"]),
+                    from_segments=tuple(map(str, s["from"])) if "from" in s else None,
+                )
+            )
         except (KeyError, TypeError) as err:
             p.append(f"exception_handling.hard_sudden: malformed entry ({err!r})")
     soft = []
@@ -444,7 +504,9 @@ def parse_psc(design: PulseDesign) -> PscSpec:
             p.append(f"exception_handling.soft: malformed entry ({err!r})")
 
     nominal_ids = {s.id for s in design.segments}
-    eh_ids = [x.id for x in (*soft, *hard)]
+    eh_ids = [x.id for x in (*soft, *hard)] + [
+        h.delta_id for h in hard if h.delta_id is not None
+    ]
     if len(set(eh_ids)) != len(eh_ids) or nominal_ids & set(eh_ids):
         p.append(
             f"exception_handling: ids {eh_ids} must be unique and differ from the nominal ids"
@@ -459,6 +521,13 @@ def parse_psc(design: PulseDesign) -> PscSpec:
             p.append(f"hard_sudden: event {s.event!r} not defined in 'events:'")
         if s.target not in hard_names:
             p.append(f"hard_sudden: target {s.target!r} must name a 'hard' segment")
+        bad = (
+            set(s.from_segments or ()) - {x.name for x in design.segments} - hard_names
+        )
+        if bad:
+            p.append(
+                f"hard_sudden: from {sorted(bad)} must name nominal or hard segments"
+            )
     for s in soft:
         if s.event not in ev_names:
             p.append(f"{s.name}: event {s.event!r} not defined in 'events:'")
@@ -485,6 +554,15 @@ def parse_psc(design: PulseDesign) -> PscSpec:
             p.append(f"{h.name}: need ramp_s > 0 and hold_s >= 0")
         if h.entry_rule not in ("Step", "Linear"):
             p.append(f"{h.name}: entry_rule must be Step or Linear")
+        if (h.relative or h.from_entry) and h.entry_rule != "Step":
+            p.append(f"{h.name}: a relative hard segment needs entry_rule Step")
+        if h.relative and h.from_entry:
+            p.append(f"{h.name}: relative and from_entry exclude each other")
+        nxt_i = [i for i, g in enumerate(hard) if g.name == h.wd_target]
+        if nxt_i and nxt_i[0] < hard.index(h):
+            p.append(
+                f"{h.name}: its watchdog target {h.wd_target!r} must come after it in 'hard:'"
+            )
         if h.wd_target not in hard_names | {STOP_NAME} or h.wd_target == h.name:
             p.append(
                 f"{h.name}: wd_target {h.wd_target!r} must be {STOP_NAME!r} or another hard segment"
@@ -501,6 +579,7 @@ def parse_psc(design: PulseDesign) -> PscSpec:
         if (
             nxt is not None
             and nxt.entry_rule == "Step"
+            and not (nxt.relative or nxt.from_entry)
             and not math.isclose(nxt.from_value, h.to_value, rel_tol=0, abs_tol=1e-6)
         ):
             p.append(
@@ -511,6 +590,27 @@ def parse_psc(design: PulseDesign) -> PscSpec:
         p.append(
             "exception_handling: at least one 'hard' segment (termination) expected"
         )
+    esc = eh.get("escalation", eh.get("levels"))  # "levels": deprecated alias
+    if esc is not None:
+        esc = {str(k): int(v) for k, v in esc.items()}
+        missing = set(names) - set(esc)
+        if missing or set(esc) - set(names):
+            p.append(
+                f"exception_handling.escalation: give exactly the segment names {sorted(names)}"
+            )
+        cands = [s.name for s in design.segments] + [h.name for h in hard]
+        for x in (*soft, *(by_hard[s.target] for s in sudden if s.target in by_hard)):
+            if not missing and not any(esc[n] < esc[x.name] for n in cands):
+                p.append(
+                    f"{x.name}: no segment has a lower escalation, never reachable"
+                )
+        for s in sudden:
+            if not missing and any(
+                esc.get(n, 0) >= esc.get(s.target, 0) for n in s.from_segments or ()
+            ):
+                p.append(
+                    f"hard_sudden {s.event}: 'from' needs a lower escalation than {s.target}"
+                )
     if p:
         raise ValidationError(p)
     timed = design.timed_segments
@@ -523,6 +623,7 @@ def parse_psc(design: PulseDesign) -> PscSpec:
         sudden=tuple(sudden),
         soft=tuple(soft),
         hard=tuple(hard),
+        escalation=esc,
         run_plasma_ip_min=float(psc.get("run_plasma_ip_min", 1.0e5)),
         pulse_done_after_s=float(psc.get("pulse_done_after_s", t_end)),
     )
@@ -658,6 +759,9 @@ def _trajectory(parent: ET.Element, signal: str, points, rules) -> None:
     for tag, rule in rules:
         ET.SubElement(traj, tag, {"is": rule})
     ref = ET.SubElement(traj, "REFERENCE")
+    if isinstance(points, str):  # FUNCTION reference (scriptGenClass.m)
+        ET.SubElement(ref, "FUNCTION", {"code": points})
+        return
     for t, v in points:
         ET.SubElement(
             ref,
@@ -747,10 +851,58 @@ def build_schedule(design: PulseDesign, spec: PscSpec) -> ET.ElementTree[ET.Elem
                 ET.SubElement(el, "SIGNAL_TRAJECTORIES"), s.signal, s.points, EH_RULES
             )
     for h in spec.hard:
+        if h.relative:
+            segs.append(
+                ET.Comment(
+                    f" {PROPOSAL} RELATIVE HARD exception {h.name}: no {sig} trajectory, the value at the entry is "
+                    f"held (SignalGenClass.m:164-170); segment {h.delta_id} is the offset added on top "
+                    f"(BT typeAddition 'silence,offset'): {h.to_value - h.from_value:g} (PCS frame) over "
+                    f"{h.ramp_s:g} s, held {h.hold_s:g} s, then {h.wd_target}; designed for an entry at "
+                    f"{h.from_value:g}, a lower entry ends below {h.to_value:g} (no floor in the PSC) "
+                )
+            )
+            ET.SubElement(
+                segs,
+                "SEGMENT",
+                {
+                    "name": h.name,
+                    "id": str(h.id),
+                    "wd_time": fmt_attr(h.wd_time),
+                    "wd_target": h.wd_target,
+                },
+            )
+            el = ET.SubElement(
+                segs,
+                "SEGMENT",
+                {
+                    "name": f"{h.name}_offset",
+                    "id": str(h.delta_id),
+                    "wd_time": fmt_attr(h.wd_time),
+                    "wd_target": h.wd_target,
+                },
+            )
+            _trajectory(
+                ET.SubElement(el, "SIGNAL_TRAJECTORIES"), sig, h.points, EH_RULES
+            )
+            continue
+        if h.from_entry:
+            step = round(abs(h.to_value - h.from_value) / h.ramp_s * DT_PSC, 9)
+            fn, op = ("max", "-") if h.to_value < h.from_value else ("min", "+")
+            ref = f"{fn}({fmt_float(h.to_value)}, {{{sig}}} {op} {step!r})"
+            note = (
+                f"{sig} = {ref} every PSC tick of {DT_PSC:g} s (FUNCTION, scriptGenClass.m; {{{sig}}} = value "
+                f"of the previous tick): {step / DT_PSC:g} /s from the entry value to {h.to_value:g}, held "
+                f"until the watchdog {h.wd_time:g} s (sized for an entry at {h.from_value:g}), then {h.wd_target}"
+            )
+        else:
+            ref = h.points
+            note = (
+                f"{sig} {h.from_value:g} -> {h.to_value:g} (PCS frame) over "
+                f"{h.ramp_s:g} s, held {h.hold_s:g} s, then {h.wd_target}"
+            )
         segs.append(
             ET.Comment(
-                f" {PROPOSAL} HARD exception {h.name}: {sig} {h.from_value:g} -> {h.to_value:g} (PCS frame) over "
-                f"{h.ramp_s:g} s, held {h.hold_s:g} s, then {h.wd_target}; other outputs hold their last value; "
+                f" {PROPOSAL} HARD exception {h.name}: {note}; other outputs hold their last value; "
                 + (
                     "BT entry rule Step: every signal of the segment steps to its trajectory (no blend) "
                     if h.entry_rule == "Step"
@@ -768,10 +920,7 @@ def build_schedule(design: PulseDesign, spec: PscSpec) -> ET.ElementTree[ET.Elem
                 "wd_target": h.wd_target,
             },
         )
-        pts = [(0.0, h.from_value), (h.ramp_s, h.to_value)]
-        if h.hold_s > 0:
-            pts.append((h.wd_time, h.to_value))
-        _trajectory(ET.SubElement(el, "SIGNAL_TRAJECTORIES"), sig, pts, EH_RULES)
+        _trajectory(ET.SubElement(el, "SIGNAL_TRAJECTORIES"), sig, ref, EH_RULES)
     ET.indent(root, space="  ")
     return tree
 
@@ -799,14 +948,40 @@ def _action(
     return ET.SubElement(parent, "Action", attrs)
 
 
+def event_moves(
+    design: PulseDesign, spec: PscSpec
+) -> list[tuple[str, str, str, tuple[str, ...]]]:
+    """(event, kind, target, source segments) per event Precondition of the BT, in BT order.
+
+    kind "sudden" ([1] hard_sudden) or "soft_overlay" ([2] soft); the sources are the
+    ``from`` list, else the segments of lower escalation, else the nominal schedule.
+    """
+    names = [s.name for s in design.segments] + [h.name for h in spec.hard]
+
+    def sources(target: str, only: tuple[str, ...] | None = None) -> tuple[str, ...]:
+        if only is not None:
+            return only
+        if spec.escalation is None:
+            return tuple(s.name for s in design.timed_segments)
+        return tuple(n for n in names if spec.escalation[n] < spec.escalation[target])
+
+    return [
+        (s.event, "sudden", s.target, sources(s.target, s.from_segments))
+        for s in spec.sudden
+    ] + [(s.event, "soft_overlay", s.name, sources(s.name)) for s in spec.soft]
+
+
 def build_btree(design: PulseDesign, spec: PscSpec) -> ET.Element:
     ids = {s.name: s.id for s in design.segments} | {h.name: h.id for h in spec.hard}
     ev = {e.name: e for e in spec.events}
     stop_id = design.stop_id
     timed_nominal = design.timed_segments
-    nominal_active = " or ".join(
-        f"{{current_segment}} == {s.id}" for s in timed_nominal
-    )
+    conds = [
+        f"{{{ev[e].output}}} == 1 and ("
+        + " or ".join(f"{{current_segment}} == {ids[n]}" for n in frm)
+        + ")"
+        for e, _, _, frm in event_moves(design, spec)
+    ]
 
     root = ET.Element("root", {"main_tree_to_execute": "BehaviorTree"})
     for line in (
@@ -815,6 +990,14 @@ def build_btree(design: PulseDesign, spec: PscSpec) -> ET.Element:
         "[1] sudden hard EH  [2] nominal segments || soft-EH overlays  [3] hard-EH list",
         "only these wd_time / wd_target are read by the PSC (parsePSXML.m:249-250)",
         *([cut_note(design)] if design.cut_at is not None else []),
+        *(
+            [
+                "escalation (an event moves only to a higher escalation): "
+                + ", ".join(f"{n}={v}" for n, v in spec.escalation.items())
+            ]
+            if spec.escalation
+            else []
+        ),
     ):
         root.append(ET.Comment(f" {line} ".replace("--", "- -")))
     main = ET.SubElement(root, "BehaviorTree", {"ID": "BehaviorTree"})
@@ -823,10 +1006,8 @@ def build_btree(design: PulseDesign, spec: PscSpec) -> ET.Element:
     sudden = ET.SubElement(
         top, "Fallback", {"name": "FallHrdEHListSudden", "Reactive": "1"}
     )
-    for s in spec.sudden:
+    for s, cond in zip(spec.sudden, conds, strict=False):
         tid = ids[s.target]
-        # only from the nominal schedule (excludes the target, every hard segment and STOP)
-        cond = f"{{{ev[s.event].output}}} == 1 and ({nominal_active})"
         assert tid not in {t.id for t in timed_nominal} and stop_id not in {
             t.id for t in timed_nominal
         }
@@ -873,8 +1054,7 @@ def build_btree(design: PulseDesign, spec: PscSpec) -> ET.Element:
     sft = ET.SubElement(
         par, "Parallel", {"name": "ParSftEHList", "threshold": "1", "mainTask": "-1"}
     )
-    for s in spec.soft:
-        cond = f"{{{ev[s.event].output}}} == 1 and ({nominal_active})"
+    for s, cond in zip(spec.soft, conds[len(spec.sudden) :], strict=True):
         pre = ET.SubElement(
             sft, "Precondition", {"name": f"{camel(s.name)}SftEH", "condition": cond}
         )
@@ -940,6 +1120,12 @@ def build_btree(design: PulseDesign, spec: PscSpec) -> ET.Element:
         sid = f"SubTree{camel(h.name)}"
         subtree_ids.append(sid)
         bt = ET.SubElement(root, "BehaviorTree", {"ID": sid, "segmentID": str(h.id)})
+        if h.relative:  # both actions ticked every tick, same watchdog
+            bt = ET.SubElement(
+                bt,
+                "Parallel",
+                {"name": f"Par{camel(h.name)}", "threshold": "1", "mainTask": "1"},
+            )
         _action(
             bt,
             f"Path{camel(h.name)}",
@@ -950,6 +1136,17 @@ def build_btree(design: PulseDesign, spec: PscSpec) -> ET.Element:
             ids[h.wd_target],
             entry=h.entry_rule,
         )
+        if h.relative:
+            _action(
+                bt,
+                f"Path{camel(h.name)}Offset",
+                design.waveform.signal_name,
+                h.delta_id,
+                "silence,offset",
+                h.wd_time,
+                ids[h.wd_target],
+                entry="Step",
+            )
 
     model = ET.SubElement(root, "TreeNodesModel")
     assign = ET.SubElement(model, "Action", {"ID": "AssignValue"})

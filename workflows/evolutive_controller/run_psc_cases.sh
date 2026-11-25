@@ -9,6 +9,10 @@
 #                    115.817598 -> 138.0 s, three MCLS modes, gap control dispatched by the MCLS;
 #                    overlay cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl;
 #                    case folder cases/evolutive_controller_105073_ip_story_mockup
+#   test12_story     Test 12 of the story (cases/input/psc/test12_story/README.md): window 115.817598 -> 167.0 s;
+#                    overlay cases/overrides/evolutive_controller_105073_test12_story.ymmsl (RUN_TIMEOUT default 30000 s)
+#   test13_story     Test 13 = Test 12 with isoflux shape control in MCM2 (X-point) and MCM3 (cases/input/psc/test13_story/README.md);
+#                    overlay cases/overrides/evolutive_controller_105073_test13_story.ymmsl (RUN_TIMEOUT default 30000 s)
 # Options (environment variables):
 #   SHORT_WINDOW=1   smoke check of ip_story_mockup on a 0.2 s window (115.817598 -> 116.02 s: torax.t_final =
 #                    nice_evo_rd.t_end = 116.02 s, written into the case folder as smoke_window.ymmsl): checks that the
@@ -18,7 +22,7 @@
 #   RUN_TIMEOUT=<s>  time limit of the run inside the job (default 10800 s = 3 h: 22.2 s of plasma at ~6.5 min of wall
 #                    time per plasma second = 2.4 h, plus ~10 min of MATLAB/PSC init and the post-processing;
 #                    5100 s with SHORT_WINDOW=1)
-# MATLAB controller inits are serialised with a mkdir lock (cases/runs/psc5_init.lockdir, shared with
+# MATLAB controller inits are serialised with a mkdir lock (cases/runs/psc5_init.lockdir or PSC_INIT_LOCK, shared with
 # controllers/CCS/mcls/model_build/build_mcls_controller.sh: the inits regenerate the same PCS *.sldd).
 #SBATCH -J psc_evo
 #SBATCH --partition=all
@@ -49,7 +53,7 @@ module use /work/projects/pds/modules/all
 # workflow ("recorder ports must be f_init, not s"); the reference runs used PDS/1.0.
 module load PDS/1.0
 echo "HEAD $(git rev-parse --short HEAD) (+ uncommitted: $(git status --short | wc -l) entries)"
-VARIANTS="ip_story_mockup"
+VARIANTS="ip_story_mockup test12_story test13_story"
 V=${VARIANT:?VARIANT must be one of: $VARIANTS}
 DRY_RUN=${DRY_RUN:-0}
 SHORT_WINDOW=${SHORT_WINDOW:-0}
@@ -59,6 +63,12 @@ case $V in
   ip_story_mockup)
     IN=cases/input/psc/ip_story_mockup;  OVS=(evolutive_controller_105073_ip_story_mockup.ymmsl);  RT=10800; MCLS=1
     C=cases/evolutive_controller_105073_ip_story_mockup ;;
+  test12_story)
+    IN=cases/input/psc/test12_story;  OVS=(evolutive_controller_105073_test12_story.ymmsl);  RT=30000; MCLS=1
+    C=cases/evolutive_controller_105073_test12_story ;;
+  test13_story)
+    IN=cases/input/psc/test13_story;  OVS=(evolutive_controller_105073_test13_story.ymmsl);  RT=30000; MCLS=1
+    C=cases/evolutive_controller_105073_test13_story ;;
   *) echo "unknown VARIANT $V ($VARIANTS)"; exit 1 ;;
 esac
 if [[ $SHORT_WINDOW != 0 ]]; then
@@ -99,7 +109,7 @@ fi
 # must not be older than it, so an earlier run of the same case is never summarised by mistake
 START_STAMP=$(date +%Y%m%d_%H%M%S)
 echo "=== RUN $V start $(date +%T) overlays=${OV[*]}"
-LOCK=$PDS_REPO/cases/runs/psc5_init.lockdir
+LOCK=${PSC_INIT_LOCK:-$PDS_REPO/cases/runs/psc5_init.lockdir}
 (
   until mkdir $LOCK 2>/dev/null; do sleep 10; done
   echo "init lock acquired $(date +%T)"

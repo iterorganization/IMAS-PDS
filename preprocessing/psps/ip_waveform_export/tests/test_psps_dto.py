@@ -21,6 +21,7 @@ from ip_waveform_export.export_psps_dto import (
     COILS,
     ENCODING,
     IMAS_TO_PCS_CURRENT_SIGN,
+    IP_UPPER_DEFAULT_A,
     KEY_RE,
     MCLS_MAP,
     MODE_WINDOW_UNITS,
@@ -31,8 +32,11 @@ from ip_waveform_export.export_psps_dto import (
     _str,
     _struct,
     build_dto,
+    coil_currents_from_runs,
     design_from_pulse_design,
     design_from_two_file,
+    reduce_pwl,
+    run_ip,
     strip_extensions,
     type_signature,
     write_psps_dto,
@@ -611,7 +615,7 @@ def test_placeholder_default_mode_on_the_converter_route() -> None:
         dur = props_["duration"]["value"]
         assert (m["id"]["value"], m["name"]["value"]) == ("mode-default", "default")
         assert (m["t0s"]["value"], m["t0f"]["value"]) == pytest.approx((0.0, dur))
-        assert (m["ip0s"]["value"], m["ip0f"]["value"]) == (0, 0)
+        assert (m["ip0s"]["value"], m["ip0f"]["value"]) == (0, IP_UPPER_DEFAULT_A)
         for ref in ("shape_control_ref", "ip_control_ref", "vs_control_ref"):
             assert m[ref]["value"]["id"]["value"] == "0"
     (rec,) = [u for u in unfilled(ext) if u["field"] == "modes"]
@@ -928,9 +932,9 @@ def test_extended_segments_order_roles_exits() -> None:
     assert zx["watchdog_target"]["value"] == uuid_of["ip_termination"]
     # no references for the two-file exceptions: placeholder setpoints with the
     # modes of the last nominal segment (flattop: div)
-    _check_pseudo_setpoint(segs["z_hold"], ["div"], 2.0)
-    _check_pseudo_setpoint(segs["ip_termination"], ["div"], 0.0)
-    _check_pseudo_setpoint(segs["STOP"], ["div"], 0.0)
+    _check_pseudo_setpoint(segs["z_hold"], DIV, 2.0)
+    _check_pseudo_setpoint(segs["ip_termination"], DIV, 0.0)
+    _check_pseudo_setpoint(segs["STOP"], DIV, 0.0)
     where = {
         u["field"]: u["where"]
         for u in unfilled(ext)
@@ -946,21 +950,41 @@ def test_extended_segments_order_roles_exits() -> None:
     reasons = {u["field"]: u["reason"] for u in unfilled(ext)}
     assert reasons["STOP segment setpoint"].endswith(
         "modes inherited from nominal segment 'flattop' (div; whole-segment "
-        "window, Ip window 0)"
+        "window, Ip windows of that segment)"
     )
 
 
-def _check_pseudo_setpoint(seg: dict, parent_modes: list[str], dur: float) -> dict:
-    """Exactly one setpoint; modes = the parent's names over the whole segment with
-    Ip window 0; every waveform the placeholder over [0, dur]; one isoflux point."""
+def test_forced_in_mode_replaces_the_inherited_modes() -> None:
+    design = two_file_design()
+    design["mode_library"]["term"] = {
+        "shape_ip": "none",
+        "ip": "kcurr",
+        "vs": "vs1_vs3",
+        "forced_in": ["ip_termination"],
+    }
+    segs = by_name(build_dto(design)[1])
+    v = _check_pseudo_setpoint(segs["ip_termination"], {"term": (0, 15_500_000)}, 0.0)
+    (m,) = v["modes"]["value"]
+    assert m["value"]["ip_control_ref"]["value"]["id"]["value"] == "1"
+    _check_pseudo_setpoint(segs["z_hold"], DIV, 2.0)
+    _check_pseudo_setpoint(segs["STOP"], DIV, 0.0)
+
+
+#: {mode: (ip0s, ip0f)} of the inherited modes: two-file 'div', placeholder 'default'
+DIV, DEFAULT = {"div": (14_000_000, 15_500_000)}, {"default": (0, IP_UPPER_DEFAULT_A)}
+
+
+def _check_pseudo_setpoint(seg: dict, windows: dict, dur: float) -> dict:
+    """Exactly one setpoint; modes = the given names over the whole segment with the
+    given Ip windows; every waveform the placeholder over [0, dur]; one isoflux point."""
     assert seg["properties"]["value"]["duration"]["value"] == pytest.approx(dur)
     assert len(seg["setpoints"]["value"]) == 1
     v = setpoint_value(seg)
     modes = [m["value"] for m in v["modes"]["value"]]
-    assert [m["name"]["value"] for m in modes] == parent_modes
+    assert [m["name"]["value"] for m in modes] == list(windows)
     for m in modes:
         assert (m["t0s"]["value"], m["t0f"]["value"]) == pytest.approx((0.0, dur))
-        assert (m["ip0s"]["value"], m["ip0f"]["value"]) == (0, 0)
+        assert (m["ip0s"]["value"], m["ip0f"]["value"]) == windows[m["name"]["value"]]
     n_wave = 0
     for path, n in walk_nodes({"type": "struct", "value": v}):
         if n["type"] == "struct" and set(n["value"]) == {"xValues", "yValues"}:
@@ -1095,10 +1119,10 @@ def test_extended_exceptions_with_references_from_the_converter_block() -> None:
     # hold: no trajectory -> placeholder setpoint, the only nominal segment has no
     # MCLS mode, so the inherited mode is the placeholder 'default'
     z_dur = segs["z_hold"]["properties"]["value"]["duration"]["value"]
-    zv = _check_pseudo_setpoint(segs["z_hold"], ["default"], z_dur)
+    zv = _check_pseudo_setpoint(segs["z_hold"], DEFAULT, z_dur)
     zip_ = zv["ip_control"]["value"][cid]["value"]["parameters"]["value"]["ip"]
     assert zip_["value"]["xValues"]["value"] == pytest.approx([0.0, z_dur])
-    _check_pseudo_setpoint(segs["STOP"], ["default"], 0.0)
+    _check_pseudo_setpoint(segs["STOP"], DEFAULT, 0.0)
     evs = {
         e["value"]["name"]["value"]: e["value"] for e in props(ext)["events"]["value"]
     }
@@ -1385,3 +1409,199 @@ def test_written_files_pass_parse_psps_file(case: str, tmp_path: Path) -> None:
         )
         text = out.stdout + out.stderr
         assert "Succes:" in text and "FAILED" not in text, (path.name, text[:300])
+
+
+def test_reduce_pwl_keeps_the_kinks_within_tolerance() -> None:
+    t = np.arange(11.0)
+    y = np.where(t < 4, 10 * t, 40 - 5 * (t - 4)) + np.where(t == 7, 0.4, 0.0)
+    tr, yr = reduce_pwl(t, y, 0.5)
+    assert list(tr) == [0, 4, 10]
+    assert np.abs(np.interp(t, tr, yr) - y).max() <= 0.5
+
+
+def test_coil_currents_from_runs_fill_nominal_and_exception_segments() -> None:
+    """Nominal segment: run currents at the design start (strict file: only the
+    circuit values change); exception segment: run time given; provenance extended only."""
+    base = pulse_design_route()
+    t = np.arange(0.0, 200.0, 5.0)
+    cur = {n: 1e3 * (k + 1) + 10.0 * k * t for k, n in enumerate(COILS)}
+    design = coil_currents_from_runs(
+        base,
+        {"flat-top": ("runA", None), "z_hold": ("runB", 150.0)},
+        read=lambda run: (t, cur),
+    )
+    dto0, _ = build_dto(base)
+    dto, ext = build_dto(design)
+    assert strip_extensions(ext) == dto
+    ((_, v0),), ((_, v),) = segment_values(dto0), segment_values(dto)
+    assert {k: x for k, x in v.items() if k != "waveforms_by_circuit"} == {
+        k: x for k, x in v0.items() if k != "waveforms_by_circuit"
+    }
+    seg = design["segments"][0]
+    for val, t0 in (
+        (v, seg["start"]),
+        (setpoint_value(by_name(ext)["z_hold"]), 150.0),
+    ):
+        circ = val["waveforms_by_circuit"]["value"]
+        for n in COILS:
+            if n.lower() not in circ:
+                continue
+            w = circ[n.lower()]["value"]
+            x = np.asarray(w["xValues"]["value"])
+            assert x[0] == 0 and len(x) == 2  # linear in time: two points
+            np.testing.assert_allclose(
+                w["yValues"]["value"],
+                IMAS_TO_PCS_CURRENT_SIGN * np.interp(x + t0, t, cur[n]),
+                rtol=RTOL,
+            )
+    runs = additional(ext)["coil_current_runs"]["value"]
+    assert list(runs) == ["flat-top", "z_hold"]
+    assert runs["z_hold"]["value"]["run_time_at_segment_start_s"]["value"] == 150.0
+    assert "coil_current_runs" not in json.dumps(dto)
+
+
+def test_coil_currents_from_a_run_ending_inside_the_segment() -> None:
+    """Waveforms end at the run's last slice (no extrapolation), coverage recorded."""
+    base = pulse_design_route()
+    seg = base["segments"][0]
+    half = (seg["end"] - seg["start"]) / 2
+    t = np.linspace(seg["start"], seg["start"] + half, 5)
+    with pytest.warns(UserWarning, match="covers"):
+        design = coil_currents_from_runs(
+            base,
+            {"flat-top": ("runA", None)},
+            read=lambda run: (t, dict.fromkeys(COILS, t)),
+        )
+    _, ext = build_dto(design)
+    circ = segment_values(ext)[0][1]["waveforms_by_circuit"]["value"]
+    assert all(
+        w["value"]["xValues"]["value"][-1] == pytest.approx(half) for w in circ.values()
+    )
+    run = additional(ext)["coil_current_runs"]["value"]["flat-top"]["value"]
+    assert run["covered_until_s"]["value"] == pytest.approx(half)
+
+
+def test_event_transitions_and_escalation_follow_the_psc_behaviour_tree(
+    tmp_path: Path,
+) -> None:
+    """Test 11: one event_transitions member per event Precondition of BTree.xml."""
+    import xml.etree.ElementTree as ET
+
+    from ip_waveform_export.cut import cut_design
+    from ip_waveform_export.export_psc_config import FILES, write_psc_config
+    from test_psc_config import T_CUT, _test11, _variant
+
+    c = cut_design(_variant(tmp_path, _test11), T_CUT)
+    bt = ET.parse(write_psc_config(c, tmp_path) / FILES["bt"]).getroot()
+    ext = build_dto(design_from_pulse_design(c))[1]
+    segs = {n: s["properties"]["value"] for n, s in by_name(ext).items()}
+    name = {p["id"]["value"]: n for n, p in segs.items()}
+    pa = ext[1]["value"]["properties"]["value"]["pds_additional"]["value"]
+    moves = [m["value"] for m in pa["event_transitions"]["value"].values()]
+    got = [
+        (
+            m["event"]["value"],
+            m["kind"]["value"],
+            name[m["target"]["value"]],
+            *(name[f["value"]["segment"]["value"]] for f in m["from"]["value"]),
+        )
+        for m in moves
+    ]
+    ft, eof, term = "flat-top", "eof_rampdown", "eof_termination"
+    assert got == [
+        ("ip_too_high", "sudden", "ip_termination", ft, eof, term),
+        ("end_of_flux", "sudden", eof, ft),
+        ("z_excursion", "sudden", "ip_termination", eof, term),
+        ("z_excursion", "soft_overlay", "z_hold", ft),
+    ]
+    assert [m["priority"]["value"] for m in moves] == [1, 2, 3, 4]
+    pcs = {n: p["pcs_segment_id"]["value"] for n, p in segs.items()}
+    assert [
+        f"{{glb_ps__{g[0]}}} == 1 and ("
+        + " or ".join(f"{{current_segment}} == {pcs[n]}" for n in g[3:])
+        + ")"
+        for g in got
+    ] == [
+        p.get("condition")
+        for p in bt.iter("Precondition")
+        if "glb_ps__" in (p.get("condition") or "")
+    ]
+    assert {
+        n: (name[v["value"]["segment"]["value"]], v["value"]["escalation"]["value"])
+        for n, v in pa["escalation"]["value"].items()
+    } == {n: (n, v) for n, v in (c.exception_handling or {})["escalation"].items()}
+    on = segs[eof]["exit"]["value"]["on_events"]["value"]
+    assert [
+        (o["value"]["event"]["value"], name[o["value"]["target"]["value"]]) for o in on
+    ] == [("ip_too_high", "ip_termination"), ("z_excursion", "ip_termination")]
+
+
+def test_test11_every_mode_has_an_ip_window() -> None:
+    """Test 11: 21/22/STOP keep the nominal MCM1/MCM2 Ip windows, 41/42 get 0-20 MA."""
+    from ip_waveform_export.cut import cut_design
+
+    y = TOOL.parents[2] / "cases/input/psc/test11_story/ip_105073_psc_test11.yaml"
+    c = cut_design(load_design(y), 115.817598)
+    ext = build_dto(design_from_pulse_design(c, {str(y): "converter YAML"}))[1]
+    win = {
+        n: [
+            (m["value"]["ip0s"]["value"], m["value"]["ip0f"]["value"])
+            for m in setpoint_value(s)["modes"]["value"]
+        ]
+        for n, s in by_name(ext).items()
+    }
+    nom, full = [(13_500_000, 20_000_000), (0, 13_500_000)], [(0, 20_000_000)]
+    assert {n: win[n] for n in ("eof_rampdown", "z_hold", "STOP")} == dict.fromkeys(
+        ("eof_rampdown", "z_hold", "STOP"), nom
+    )
+    assert win["ip_termination"] == win["eof_termination"] == full
+    assert all((0, 0) not in w for w in win.values())
+
+
+def test_from_entry_hard_segment_ramps_from_the_coil_run_entry_value() -> None:
+    """from_entry: Ip from the run |Ip| at t0 to 0 at the design rate (15.25 MA / 2 s),
+    held to the watchdog 2.5 s; unfilled lists only the waveforms left as placeholders."""
+    base = pulse_design_route()
+    (h,) = [
+        h for h in base["exception_handling"]["hard"] if h["name"] == "ip_termination"
+    ]
+    h["from_entry"] = True
+    t = np.arange(0.0, 200.0, 5.0)
+    design = coil_currents_from_runs(
+        base,
+        {"ip_termination": ("runT", 150.0)},
+        read=lambda run: (t, dict.fromkeys(COILS, t)),
+        read_ip=lambda run, t0: 12.2e6,
+    )
+    _, ext = build_dto(design)
+    seg = by_name(ext)["ip_termination"]
+    v = setpoint_value(seg)
+    (ip,) = [n for n in v["ip_control"]["value"].values() if "parameters" in n["value"]]
+    w = ip["value"]["parameters"]["value"]["ip"]["value"]
+    ramp = 12.2e6 / (15.25e6 / 2.0)
+    assert w["xValues"]["value"] == pytest.approx([0.0, ramp, 2.5])
+    assert w["yValues"]["value"] == pytest.approx([12.2e6, 0.0, 0.0])
+    assert seg["properties"]["value"]["duration"]["value"] == pytest.approx(2.5)
+    assert "example entry 12.2 MA" in seg["properties"]["value"]["action"]["value"]
+    assert "from_entry" in props(ext)["conventions"]["value"]
+    (reason,) = [u["reason"] for u in unfilled(ext) if u["where"] == "ip_termination"]
+    assert "shape_control.4.gaps[0]" in reason and "waveforms_by_circuit" not in reason
+
+
+def test_run_ip_reads_the_prescribed_ip_knots_of_the_case(tmp_path: Path) -> None:
+    case, run = tmp_path / "case", tmp_path / "run"
+    (case / "config").mkdir(parents=True)
+    run.mkdir()
+    (run / "configuration.ymmsl").write_text(
+        f"  waveform_editor.waveforms: {case / 'config' / 'w.yaml'}\n"
+    )
+    assert run_ip(run, 130.654) is None  # no knots: the caller keeps from_value
+    (case / "remap.log").write_text(  # cases built before ip_knots.csv
+        "Ip knots (s, MA): [(np.float64(119.55), np.float64(15.0644)), "
+        "(np.float64(130.654), np.float64(12.7367)), (np.float64(137.0224), "
+        "np.float64(0.0))]\n"
+    )
+    assert run_ip(run, 130.654) == pytest.approx(12.7367e6)
+    assert run_ip(run, 133.8382) == pytest.approx(12.7367e6 / 2)
+    (case / "ip_knots.csv").write_text("time_s,ip_MA\n119.55,15.0644\n130.654,10\n")
+    assert run_ip(run, 130.654) == pytest.approx(10e6)  # the csv wins over remap.log

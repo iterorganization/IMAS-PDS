@@ -57,7 +57,10 @@ Trajectory (``+REFGEN/+TRAJ/trajGenClass.m:97-182``)
     ``LocalTime += timeDiff`` before evaluating; EXECUTION_RULE ``Step`` holds
     the previous point, otherwise linear; past the last point EXIT_RULE
     ``Loop`` loops, anything else holds the last value; watchdog
-    ``LocalTime >= wd_time`` -> state 2. Rule strings as
+    ``LocalTime >= wd_time`` -> state 2. FUNCTION references
+    (``scriptGenClass.m:69-82``): the code is evaluated every tick, ``{x}`` =
+    the blackboard value of output ``x`` (its value of the previous tick);
+    only arithmetic with ``max`` / ``min`` / ``abs`` is supported here. Rule strings as
     ``+REFGEN/+MODEL/RefGenerator.m:144-171`` maps them (case sensitive).
 
 Every output signal of the schedule is simulated (vectors as numpy arrays,
@@ -65,7 +68,7 @@ MATLAB ``if`` on an array = all elements true), because path states are
 computed over all signals of a path. Only the waveform signal is reported.
 
 Not reproduced (see README): the global-monitoring scripts (the event times
-are inputs), expression (FUNCTION) trajectories, anonymous RefGen commands,
+are inputs), FUNCTION code beyond arithmetic on outputs, anonymous RefGen commands,
 ``AssignValue`` with fields/indices, the ``freezeTraj`` API.
 ``BTreeClass.tickroot`` (``+BT/+BASICS/BTreeClass.m:105-108``) calls
 ``RefGenObj.execute()`` without a time step; it is not reproduced: the run of
@@ -195,6 +198,29 @@ class TrajGen:
         return ((self.local_time - x1) * (y2 - y1) + y1 * dx) / dx
 
 
+class ScriptGen:
+    """Port of ``+REFGEN/+TRAJ/scriptGenClass.m`` for code on output signals."""
+
+    def __init__(self, code: str, wd: float, outputs: dict[str, SignalGen]):
+        py = re.sub(r"\{(\w+)\}", r"o['\1'].last_value", code)
+        self.code = compile(py, "<FUNCTION>", "eval")
+        self.outputs, self.wd = outputs, wd
+        self.reset()
+
+    def reset(self) -> None:  # l.89-92
+        self.state = 0
+        self.local_time = 0.0
+
+    def add_time(self, dt: float) -> None:  # l.86-88
+        self.local_time += dt
+
+    def generate(self, dt: float) -> tuple[Value, int]:  # l.69-82
+        self.local_time += dt
+        self.state = 2 if self.local_time >= self.wd else 1
+        env = {"__builtins__": {}, "max": max, "min": min, "abs": abs}
+        return eval(self.code, env, {"o": self.outputs}), self.state
+
+
 # --------------------------------------------------------------------------- SignalGenClass
 @dataclass
 class KnownTraj:
@@ -204,12 +230,13 @@ class KnownTraj:
     entry: int
     execution: int
     exit: int
+    code: str | None = None  # FUNCTION reference
 
 
 @dataclass
 class TrajEntry:
     wd: float
-    traj: TrajGen
+    traj: TrajGen | ScriptGen
     value: Value
     state: int
     entry: int
@@ -243,6 +270,7 @@ class SignalGen:
         self.name = name
         self.known = known
         self.default = default
+        self.outputs: dict[str, SignalGen] = {}
         self.reset_all()
 
     def reset_all(self) -> None:  # resetSignalRef(0), l.280-295
@@ -265,7 +293,11 @@ class SignalGen:
                 raise ValueError(
                     f"path {cmd.name}: no watchdog (SignalGenClass.m:151-153)"
                 )
-            traj = TrajGen(k.values, k.execution, k.exit, wd)
+            traj = (
+                ScriptGen(k.code, wd, self.outputs)
+                if k.code
+                else TrajGen(k.values, k.execution, k.exit, wd)
+            )
             transition = cmd.entry if cmd.entry is not None else k.entry
         else:  # the signal is not defined in this segment: hold lastValue, Step
             traj = TrajGen([(0.0, _copy(self.last_value))], 0, 0, wd)
@@ -724,9 +756,10 @@ def parse_schedule(root: ET.Element) -> Schedule:
             if sig not in known:
                 raise ValueError(f"segment {names[sid]}: signal {sig} not declared")
             pts = tr.findall("REFERENCE/POINT")
-            if not pts:
+            fn = tr.find("REFERENCE/FUNCTION")
+            if not pts and fn is None:
                 raise NotImplementedError(
-                    f"segment {names[sid]}, {sig}: only POINT references are supported"
+                    f"segment {names[sid]}, {sig}: only POINT / FUNCTION references are supported"
                 )
             values = [
                 (float(p.get("time", "nan")), _parse_value(p.get("value", "nan")))
@@ -742,6 +775,7 @@ def parse_schedule(root: ET.Element) -> Schedule:
                 entry=1 if entry is None or entry != "Step" else 0,
                 execution=1 if execution is None or execution != "Step" else 0,
                 exit=1 if exit_ == "Loop" else 0,
+                code=None if fn is None else fn.get("code"),
             )
     return Schedule(defaults, known, names)
 
@@ -784,6 +818,8 @@ class Psc:
             n: SignalGen(n, schedule.known[n], schedule.defaults[n])
             for n in schedule.defaults
         }
+        for g in gens.values():
+            g.outputs = gens  # blackboard outputs read by FUNCTION references
         self.refgen = RefGen(gens, self.compile)
         self.root = parse_btree(btree, list(gens))
         self.stored_segment = 0  # PSCSysObj currentSegment property default

@@ -33,6 +33,15 @@ settings:
   # area-weighted on NICE's mesh (NICE's node mean depends on the mesh: 16 cm between the inverse and the
   # evolutive meshes in the limiter phase of 105073); the reference trace must use the same value.
   diagnostics.current_centre_area_weighted: False
+  # magnetic_controller (controllers/CCS/muscle_nice2control.m): stop the run when control is lost, i.e.
+  # stop_rejected_steps consecutive NICE steps with output_flag -1, or a current centre (R, Z) unchanged within
+  # stop_frozen_tol [m] for stop_frozen_time [s] of simulated time, or |Z_cc - Z_ref| > stop_z_error [m].
+  # 0 disables a check, stop_on_loss: 0 all of them.
+  magnetic_controller.stop_on_loss: 1
+  magnetic_controller.stop_rejected_steps: 3
+  magnetic_controller.stop_frozen_time: 0.1
+  magnetic_controller.stop_frozen_tol: 1.0e-6
+  magnetic_controller.stop_z_error: 0.5
 
   # Output. `../../../` climbs out of the instance's own work directory, so the entries
   # land next to the run's logs in <run_dir>/ rather than under instances/.

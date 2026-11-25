@@ -14,9 +14,12 @@ build_schedule):
   USAGE (the PSC_Out_Bus keeps the interface order, PSCIntConfig.xml -> PSC.MODEL.MaskCallBacks);
 * PS.xml: a DECLARATIONS/OUTPUTS SIGNAL ``force_control_mode`` (value 0) and, in every SEGMENT that
   has SIGNAL_TRAJECTORIES, a constant SIGNAL_TRAJECTORY (Step entry, last exit) whose value is
-  ``--force <segment name>=<mode>`` for the named segments and 0 elsewhere. Segments without
+  the forced mode for the segments listed in a mode's ``forced_in`` in the designer yaml (``--design``;
+  top-level ``modes`` library, the field the psps-dto exporter reads too, export_psps_dto.py; the value
+  is the mode's ``mcm`` index), also when they have no other trajectory (e.g. a relative hard segment),
+  and 0 elsewhere. Segments without
   trajectories (hold-type soft overlays) hold the last value (SignalGenClass.m:164-169). The STOP
-  segment (``STOP_NAME``) also holds the last value unless ``--force STOP=<mode>`` is given: since
+  segment (``STOP_NAME``) also holds the last value unless a mode lists ``STOP`` in ``forced_in``: since
   2026-11-16 the converter writes an explicit Ipl_ref = 0 trajectory in STOP, and a default force 0
   there would hand the mode back to the MCLS at STOP (PSC files made before that have no STOP
   trajectory and give the same result).
@@ -29,9 +32,11 @@ build_schedule):
 The MCLS block (controllers/CCS/mcls/third_party/MCLS.m lines 19-23) applies ``iactualmode = round(ForceControlMode)`` whenever it
 is non-zero, on every tick; 0 = the MCLS decides.
 
-usage: make_mcls_psc_config.py <src_dir> <dst_dir> [--force <segment>=<mode> ...]
-example: the PSC configuration of cases/input/psc/ip_story_mockup/psc_config
-(--force eof_termination=3 --force ip_termination=3); see the README.md of that folder.
+The ``mcm`` index is what the MCLS executes: the 1-based position of the mode in the MCLS table. With
+``--mcls-table`` every forcing mode must sit at that position under the same Name.
+
+usage: make_mcls_psc_config.py <src_dir> <dst_dir> --design <yaml> [--mcls-table <mcls_table.yaml>]
+example: cases/input/psc/test12_story (README.md of that folder).
 """
 
 import argparse
@@ -39,6 +44,8 @@ import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+import yaml
 
 SIG = "force_control_mode"
 STOP_NAME = "STOP"  # name of the terminal segment (ip_waveform_export model.STOP_NAME)
@@ -56,6 +63,29 @@ def _parse(path):
     )
 
 
+def forced_modes(design, table=None):
+    """{segment: mcm} from the forced_in lists of the designer yaml's mode library."""
+    lib = yaml.safe_load(Path(design).read_text()).get("modes") or {}
+    names = None
+    if table:
+        names = [m["Name"] for m in yaml.safe_load(Path(table).read_text())["modes"]]
+    forced, by = {}, {}
+    for mode, e in lib.items():
+        segs = (e or {}).get("forced_in") or []
+        if not segs:
+            continue
+        mcm = e.get("mcm")
+        if type(mcm) is not int or mcm < 1:
+            sys.exit(f"mode {mode!r}: forced_in needs an integer mcm >= 1, got {mcm!r}")
+        if names is not None and (mcm > len(names) or names[mcm - 1] != mode):
+            sys.exit(f"mode {mode!r} (mcm {mcm}) is not MCM{mcm} of {table}")
+        for s in segs:
+            if s in forced:
+                sys.exit(f"segment {s!r} forced by modes {by[s]!r} and {mode!r}")
+            forced[s], by[s] = mcm, mode
+    return dict(sorted(forced.items()))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -63,20 +93,12 @@ def main(argv=None):
     ap.add_argument("src_dir")
     ap.add_argument("dst_dir")
     ap.add_argument(
-        "--force",
-        action="append",
-        default=[],
-        metavar="SEGMENT=MODE",
-        help="segment name and forced mode (integer); repeatable; others get 0",
+        "--design", required=True, help="designer yaml (mode library forced_in)"
     )
+    ap.add_argument("--mcls-table", help="MCLS table to check the mcm indices against")
     a = ap.parse_args(argv)
     src, dst = Path(a.src_dir), Path(a.dst_dir)
-    forced = {}
-    for f in a.force:
-        name, _, val = f.partition("=")
-        if not name or not val.lstrip("-").isdigit():
-            sys.exit(f"--force expects SEGMENT=INTEGER, got {f!r}")
-        forced[name] = int(val)
+    forced = forced_modes(a.design, a.mcls_table)
     for fn in ("PSCIntConfig.xml", "PS.xml", "BTree.xml", "PSCGlobalMonConfig.xml"):
         if not (src / fn).is_file():
             sys.exit(f"{src / fn} missing")
@@ -148,6 +170,8 @@ def main(argv=None):
     for seg in root.find("SEGMENTS").findall("SEGMENT"):
         name = seg.get("name", "")
         trajs = seg.find("SIGNAL_TRAJECTORIES")
+        if trajs is None and name in forced:  # e.g. a relative hard segment
+            trajs = ET.SubElement(seg, "SIGNAL_TRAJECTORIES")
         if trajs is None or (name == STOP_NAME and name not in forced):
             rows.append((name, seg.get("id"), "hold last"))
             continue
@@ -166,7 +190,7 @@ def main(argv=None):
     missing = set(forced) - seen
     if missing:
         sys.exit(
-            f"--force names not found among the segments with trajectories: {sorted(missing)}"
+            f"forced_in names not found among the segments with trajectories: {sorted(missing)}"
         )
     root.set(
         "comment",

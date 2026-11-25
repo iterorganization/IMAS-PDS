@@ -20,7 +20,8 @@ giving Ipl_ref, with z_meas = zpl, the current centre); with the setting `psc_en
 init gives it the four files of `psc_config_dir` and runs the model from t = 0, the PSC's clock.
 
 - `make_mcls_psc_config.py`: adds the `force_control_mode` output (MCLS forced mode per segment)
-  to a set of PSC files written by the converter (used for `cases/input/psc/ip_story_mockup/`).
+  to a set of PSC files written by the converter, the forced modes taken from the `forced_in` lists of
+  the designer yaml's mode library (`--design <yaml>`, optional check `--mcls-table <mcls_table.yaml>`).
 
 The run is launched with `workflows/evolutive_controller/run_psc_cases.sh`
 (`VARIANT=ip_story_mockup`, `SHORT_WINDOW=1` for the 0.2 s smoke check, `DRY_RUN=1` to only

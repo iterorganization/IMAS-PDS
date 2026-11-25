@@ -23,15 +23,18 @@ Two outputs per design:
     ``modes`` list and an empty ``setpoints`` object, so every segment carries
     exactly one Magnetics setpoint and every setpoint at least one mode: a segment
     without MCLS mode gets the placeholder mode ``default`` (``DEFAULT_MODE``,
-    whole-segment window, Ip window 0, catalogue id "0").
+    whole-segment window, full Ip window, catalogue id "0").
 ``<name>_psps_dto_extended.json`` (EXTENDED, proposal)
     the same typed psps-dto document plus the PDS information the schema has no
     slot for, placed where it naturally belongs, all in typed nodes: the Ip
     reference under ``ip_control.<id>.parameters.ip``, ``waveforms_by_circuit``
     ``pf5``/``pf6``, per segment ``order``/``role``/``successor``/``exit``/
-    ``pcs_segment_id``, the exception and STOP segments as additional segments,
+    ``pcs_segment_id`` (``exit.on_events``: the event moves leaving the segment),
+    the exception and STOP segments as additional segments,
     ``properties.events``, ``properties.conventions``, ``properties.unfilled``,
-    ``properties.pds_additional`` and ``properties.extensions`` (the list of every
+    ``properties.pds_additional`` (incl. ``event_transitions``, one member per event
+    Precondition of the PSC behaviour tree from ``export_psc_config.event_moves``,
+    and the ``escalation`` ranks) and ``properties.extensions`` (the list of every
     added path pattern). Every ``list`` node holds struct nodes only (the GUI
     rejects a list of string or array nodes, series 2 of 2026-11-13): extension
     paths as ``[{path}]``, string lists as ``[{item}]``/``[{field}]``, matrices as
@@ -95,9 +98,13 @@ Decisions (derived from the mock, to be confirmed by the PSPS team):
 * exception and STOP segments (extended file) each carry one Magnetics setpoint
   too: every waveform a placeholder except the exception's own Ip trajectory when
   the design gives one (STOP: zero-length placeholders), and the modes of the LAST
-  nominal segment (whole-segment window, Ip window 0; assumption, recorded in
-  ``properties.unfilled``); the ``default`` placeholder mode when that segment has
-  none;
+  nominal segment (whole-segment window, the Ip window of that segment; assumption,
+  recorded in ``properties.unfilled``); the ``default`` placeholder mode when that
+  segment has none. An exception segment listed in a mode library entry's ``forced_in`` (the
+  PSC's ForceControlMode) carries only that mode, whole-segment window;
+* a mode without Ip window in the design (forced, constant or ``default`` mode) gets
+  the full window [0, largest Ip window bound of the design] (``_ip_upper_A``;
+  ``IP_UPPER_DEFAULT_A`` = 20 MA when the design has none), never 0-0;
 * UUIDs: ``uuid5`` of fixed names, so a rerun gives the same ids;
 * outputs are written for the PSPS team: neither file carries IMAS paths, the IMAS
   sign or a DD version. The IDS paths below are internal lookup keys only; the
@@ -111,13 +118,18 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import re
 import uuid
+import warnings
 from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
 import yaml
+
+from .export_psc_config import event_moves, parse_psc
+from .predict_psc_waveform import DT_PSC
 
 ENCODING = "psps-dto/v1.0/JSON"
 #: namespace of the deterministic UUIDs (uuid5 of names below it)
@@ -467,6 +479,8 @@ PLACEHOLDER = "placeholder waveform (zeros)"
 #: name of the placeholder mode written when a segment has no MCLS mode (the PSPS
 #: GUI rejects an empty ``modes`` list, bisection of 2026-11-13)
 DEFAULT_MODE = "default"
+#: upper Ip bound (A) of the full Ip window when the design has no Ip window at all
+IP_UPPER_DEFAULT_A = 20_000_000
 
 
 def _placeholder(duration: float, units: str) -> dict:
@@ -608,6 +622,7 @@ def design_from_pulse_design(design, sources=None) -> dict:
     if "Zpl_ref" in refs:
         waves[CC_Z] = const(refs["Zpl_ref"]["value"])
     lib, seg_modes = _raw_modes(sources)
+    spec = parse_psc(design) if design.events and design.exception_handling else None
     segs = [
         {
             "name": s.name,
@@ -635,6 +650,9 @@ def design_from_pulse_design(design, sources=None) -> dict:
         "mode_library": lib,
         "events": design.events,
         "exception_handling": design.exception_handling,
+        # PSC behaviour-tree event moves and escalation ranks (export_psc_config)
+        "event_moves": event_moves(design, spec) if spec else [],
+        "escalation": spec.escalation if spec else None,
         # raw exception values of the converter YAML: PCS frame with "minus_ip"
         "exception_ip_sign": -1 if design.convention == "imas" else 1,
         "sl_editable": None,
@@ -664,6 +682,142 @@ def _raw_modes(sources) -> tuple[dict, dict]:
         }
         return dict(doc.get("modes") or {}), segs
     return {}, {}
+
+
+# --------------------------------------------------------------------------- coil currents of a run
+#: max deviation of a reduced coil waveform: max(COIL_TOL_REL x its range in the
+#: segment, COIL_TOL_A)
+COIL_TOL_REL, COIL_TOL_A = 0.005, 50.0
+
+
+def reduce_pwl(
+    t: np.ndarray, y: np.ndarray, tol: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """Subset of (t, y), ends kept, whose linear interpolation stays within tol of every y.
+
+    Greedy: from each kept point, the farthest next point that keeps the error <= tol.
+    """
+    keep = [0]
+    while keep[-1] < len(t) - 1:
+        i, j = keep[-1], len(t) - 1
+        while (
+            j > i + 1
+            and np.abs(
+                np.interp(t[i : j + 1], t[[i, j]], y[[i, j]]) - y[i : j + 1]
+            ).max()
+            > tol
+        ):
+            j -= 1
+        keep.append(j)
+    return t[keep], y[keep]
+
+
+def circuit_currents(run_dir) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """(time, {COILS name: conductor current in A, IMAS sign}) of <run_dir>/out_nice pf_active.
+
+    Slices with ``code.output_flag`` < 0 (NICE rejected) are dropped. ``coil.current``
+    is the current of one turn; a name without a coil of that name (CS1) is the
+    pf_active circuit of that name, whose ``connections`` must join coils carrying the
+    same current (series). Needs imas-python.
+    """
+    import imas
+
+    with imas.DBEntry(f"imas:hdf5?path={Path(run_dir) / 'out_nice'}", "r") as e:
+        pf = e.get("pf_active", autoconvert=False)
+    flag = np.asarray(pf.code.output_flag)
+    ok = flag >= 0 if flag.size else slice(None)
+    cur = {str(c.name): np.asarray(c.current.data, float)[ok] for c in pf.coil}
+    names, ns, out = list(cur), len(pf.supply), {}
+    for n in COILS:
+        if n not in cur:
+            (circ,) = [c for c in pf.circuit if c.name == n]
+            side = np.asarray(circ.connections)[:, ns:].any(axis=0)
+            series = [cur[names[k]] for k in np.flatnonzero(side)]
+            if not all(np.allclose(s, series[0]) for s in series):
+                raise ValueError(f"circuit {n}: coil currents differ")
+            cur[n] = series[0]
+        out[n] = cur[n]
+    return np.asarray(pf.time, float)[ok], out
+
+
+def run_ip(run_dir, t0: float) -> float | None:
+    """Prescribed |Ip| in A of a run at run time t0: the Ip knots of its case
+    (ip_knots.csv, header time_s,ip_MA, written by remap_shapes_on_ip.py in the case
+    directory above the waveform_editor.waveforms file of <run_dir>/configuration.ymmsl),
+    linear between the knots; None when the run has no such knots."""
+    m = re.search(
+        r"waveform_editor\.waveforms:\s*(\S+)",
+        (Path(run_dir) / "configuration.ymmsl").read_text(),
+    )
+    if not m:
+        return None
+    case = Path(m.group(1)).parents[1]
+    if (case / "ip_knots.csv").is_file():
+        t, ip = np.loadtxt(case / "ip_knots.csv", delimiter=",", skiprows=1, ndmin=2).T
+    else:  # cases built before ip_knots.csv: the "Ip knots (s, MA): [...]" remap.log line
+        log = case / "remap.log"
+        k = (
+            re.search(r"Ip knots \(s, MA\): (.*)", log.read_text())
+            if log.is_file()
+            else None
+        )
+        if not k:
+            return None
+        nums = re.findall(r"[-+.\de]+", k.group(1).replace("np.float64", ""))
+        t, ip = np.asarray(nums, float).reshape(-1, 2).T
+    return 1e6 * abs(float(np.interp(t0, t, ip)))
+
+
+def coil_currents_from_runs(
+    design: dict, runs: dict, read=circuit_currents, read_ip=run_ip
+) -> dict:
+    """Copy of design whose coil references in the segments of ``runs`` come from a run.
+
+    ``runs``: segment name -> (run dir, run time of segment t = 0, None = the design
+    start of a nominal segment). The run's circuit currents over the segment, reduced
+    by ``reduce_pwl`` (tolerance COIL_TOL_REL / COIL_TOL_A), become overlays of the
+    segment (exception segments: ``design["overlays"]``); provenance in
+    ``design["coil_runs"]``, written to the extended file only. A run that ends before
+    the segment end gives waveforms ending at its last slice (``covered_s``, warning):
+    nothing is extrapolated. A ``from_entry`` hard segment takes its entry value from
+    ``read_ip`` (prescribed run |Ip| at t0, ``run_ip``) into ``design["entry_ip"]``.
+    """
+    out = copy.deepcopy(design)
+    nominal = {s["name"]: s for s in out["segments"]}
+    excs = {e["name"]: e for e in _exceptions(out)}
+    for name, (run, t0) in runs.items():
+        seg = nominal.get(name)
+        if seg:
+            dur, overlay = seg["end"] - seg["start"], seg["overlay"]
+            t0 = seg["start"] if t0 is None else float(t0)
+        else:
+            dur, t0 = _duration(excs[name]), float(t0)
+            overlay = out.setdefault("overlays", {}).setdefault(name, {})
+            if excs[name].get("from_entry") and (ip := read_ip(run, t0)) is not None:
+                out.setdefault("entry_ip", {})[name] = (ip, t0)
+        t, cur = read(run)
+        stats = {}
+        for k, n in enumerate(COILS, 1):
+            x, y = (np.asarray(a) for a in cut(t, cur[n], t0, t0 + dur))
+            if not x.size or x[0] > TOL:
+                raise ValueError(
+                    f"run {run} does not cover the start of segment {name}"
+                )
+            tol = max(COIL_TOL_REL * float(np.ptp(y)), COIL_TOL_A)
+            xr, yr = reduce_pwl(x, y, tol)
+            overlay[COIL.format(k=k)] = [{"time": list(xr), "value": list(yr)}]
+            stats[n.lower()] = (len(xr), float(np.abs(np.interp(x, xr, yr) - y).max()))
+        if x[-1] < dur - TOL:
+            warnings.warn(
+                f"{name}: run {run} covers {x[-1]:g} of {dur:g} s", stacklevel=2
+            )
+        out.setdefault("coil_runs", {})[name] = {
+            "run": str(run),
+            "t0": t0,
+            "covered_s": float(x[-1]),
+            "stats": stats,
+        }
+    return out
 
 
 # --------------------------------------------------------------------------- cutting
@@ -731,6 +885,23 @@ def _entry_boxes(design: dict, k: int) -> dict:
     return out
 
 
+def _ip_upper_A(design: dict) -> int:
+    """Largest |Ip| window bound of the design (A); ``ip_upper_A`` if preset."""
+    if "ip_upper_A" in design:
+        return design["ip_upper_A"]
+    bounds = [
+        abs(float(x))
+        for s in design["segments"]
+        for w in s["modes"].values()
+        for x in (w or {}).get("ip") or []
+    ]
+    return (
+        round(max(bounds) * design["ip_window_unit_A"])
+        if bounds
+        else IP_UPPER_DEFAULT_A
+    )
+
+
 def _mode(
     design: dict, seg: dict, k: int, mname: str, window: dict, unf: _Unfilled
 ) -> dict:
@@ -753,8 +924,7 @@ def _mode(
             round(abs(float(x)) * design["ip_window_unit_A"]) for x in window["ip"]
         )
     else:
-        ip0s, ip0f = 0, 0
-        unf.add("modes[].ip0s/ip0f", [0, 0], "no MCLS Ip window in the design", where)
+        ip0s, ip0f = 0, _ip_upper_A(design)
     lib = {
         k: ("off" if v is False else "on" if v is True else v) for k, v in lib.items()
     }
@@ -1270,8 +1440,9 @@ def _exceptions(design: dict) -> list[dict]:
     sign = float(design.get("exception_ip_sign", 1))
     conv_by: dict[str, dict] = {}
     if conv:
-        sudden = {
-            h.get("target"): h.get("event") for h in conv.get("hard_sudden") or []
+        sudden = {  # one event per target: the first one listed
+            h.get("target"): h.get("event")
+            for h in reversed(conv.get("hard_sudden") or [])
         }
         for s in conv.get("soft") or []:
             pts = s.get("points") or {}
@@ -1293,13 +1464,33 @@ def _exceptions(design: dict) -> list[dict]:
             }
         for h in conv.get("hard") or []:
             ramp, hold = h.get("ramp_s"), float(h.get("hold_s") or 0.0)
-            ip, timeout = None, None
+            ip, timeout, action = None, None, h.get("action")
             if ramp is not None and "from_value" in h and "to_value" in h:
                 a, b = sign * float(h["from_value"]), sign * float(h["to_value"])
+                timeout, rate = float(ramp) + hold, abs(b - a) / float(ramp)
+                if h.get("from_entry"):  # the PSC ramps from the value at entry
+                    fn, op = ("max", "-") if b < a else ("min", "+")
+                    entry, t0 = (design.get("entry_ip") or {}).get(h["name"], (a, None))
+                    a = math.copysign(entry, a)
+                    ramp = abs(a - b) / rate
+                    src = (
+                        f"prescribed |Ip| of its coil run at run time {t0:g} s"
+                        if t0 is not None
+                        else "the design from_value"
+                    )
+                    action = (
+                        f"{action or ''} [from_entry: the PSC computes the reference "
+                        f"on line from its value at entry, Ipl_ref = "
+                        f"{fn}({b:g}, {{Ipl_ref}} {op} {rate * DT_PSC:g}) every {DT_PSC:g} s "
+                        f"tick; this waveform is the example entry {a / 1e6:.6g} MA "
+                        f"({src}): ramp {ramp:.3f} s at {rate / 1e6:g} MA/s, then "
+                        f"{b / 1e6:g} MA to the watchdog {timeout:g} s]"
+                    ).strip()
                 ip = ([0.0, float(ramp)], [a, b])
-                if hold > 0:
-                    ip = (ip[0] + [float(ramp) + hold], ip[1] + [b])
-                timeout = float(ramp) + hold
+                if ramp >= timeout:  # the watchdog ends the ramp
+                    ip = ([0.0, timeout], [a, a + (b - a) * timeout / ramp])
+                elif hold > 0 or h.get("from_entry"):
+                    ip = (ip[0] + [timeout], ip[1] + [b])
             conv_by[h["name"]] = {
                 "pcs_id": h.get("id"),
                 "kind": "hard",
@@ -1308,7 +1499,8 @@ def _exceptions(design: dict) -> list[dict]:
                 "then": h.get("wd_target"),
                 "ip": ip,
                 "recovery": False,
-                "action": h.get("action"),
+                "action": action,
+                "from_entry": bool(h.get("from_entry")),
             }
     if base is None:
         return [{"name": n} | d for n, d in conv_by.items()]
@@ -1327,9 +1519,17 @@ def _exceptions(design: dict) -> list[dict]:
                 "ip": d.get("ip"),
                 "recovery": d.get("recovery", False),
                 "action": e.get("action"),
+                "from_entry": d.get("from_entry", False),
             }
         )
     return out
+
+
+def _duration(e: dict) -> float:
+    """Exception segment duration: its watchdog, else the end of its Ip trajectory, else 0."""
+    if e["timeout_s"] is not None:
+        return e["timeout_s"]
+    return e["ip"][0][-1] if e["ip"] else 0.0
 
 
 def _is_num(v) -> bool:
@@ -1499,8 +1699,13 @@ def _conventions(design: dict, gap_slots: tuple[int, ...]) -> dict:
         "and every setpoint at least one mode (the PSPS GUI rejects an empty "
         "setpoints object and an empty modes list, verified 2026-11-13); a segment "
         f"without MCLS mode gets the placeholder mode '{DEFAULT_MODE}' (whole-segment "
-        "window, Ip window 0, catalogue id 0); exception and STOP segments inherit "
-        "the modes of the last nominal segment (assumption)",
+        "window, catalogue id 0); an exception segment listed in a "
+        "mode's forced_in carries only that mode (whole-segment window); "
+        "the other exception segments and STOP inherit the modes of the last nominal "
+        "segment with their Ip windows there (assumption)",
+        "ip_windows": "every mode has an Ip window: a mode without one in the design "
+        "(forced, constant or placeholder mode) gets [0, largest Ip window bound of "
+        f"the design] ([0, {IP_UPPER_DEFAULT_A} A] if the design has none)",
         "lists": "list nodes hold struct nodes only (the PSPS GUI rejects a list of "
         "string or array nodes, verified 2026-11-13, series 2 variants V02 and V06): "
         "extension paths as path structs, string lists as item or field structs, "
@@ -1520,6 +1725,28 @@ def _conventions(design: dict, gap_slots: tuple[int, ...]) -> dict:
         "exception_duration": "duration of an exception or STOP segment = its watchdog, "
         "or ramp + hold of its reference; 0 when the design gives neither",
     }
+    if any(e.get("from_entry") for e in _exceptions(design)):
+        c["from_entry"] = (
+            "a hard exception segment with from_entry ramps at the design rate "
+            "|to_value - from_value| / ramp_s from its value at entry to to_value, then "
+            "holds to the watchdog; the PSC computes it on line (FUNCTION reference "
+            "max(to, {Ipl_ref} - step), step = rate x 1 ms, every 1 ms tick, {Ipl_ref} "
+            "= the value of the previous tick); the Ip waveform written is the example "
+            "for the entry value stated in the segment action (prescribed |Ip| of its "
+            "--coil-run at the run time of the segment start, from the Ip knots of the "
+            "run's case, else from_value)"
+        )
+    if design.get("event_moves"):
+        c["event_transitions"] = (
+            "pds_additional.event_transitions: one member per event Precondition of "
+            "the PSC behaviour tree (same code as the PSC converter), priority = BT "
+            "order (1 first); from = the segments (current_segment) in which the "
+            "event moves to target; kind sudden = hard move, soft_overlay = overlay "
+            "on the active segment; properties.events.target = the default target; "
+            "exit.on_events mirrors them per source segment; watchdog moves are in "
+            "exit; pds_additional.escalation = the PDS escalation rank per segment "
+            "(an event moves only to a higher escalation; not the BT priority)"
+        )
     return _struct({k: _str(v) for k, v in c.items()})
 
 
@@ -1597,6 +1824,19 @@ def _extended(
     def seg_uuid(n) -> str:
         return uid(name, "segment", n) if n in known else ""
 
+    moves = design.get("event_moves") or []
+
+    def with_on_events(ex: dict | None, seg_name: str) -> dict | None:
+        on = [
+            _struct({"event": _str(e), "target": _str(seg_uuid(t))})
+            for e, _, t, frm in moves
+            if seg_name in frm
+        ]
+        if on:
+            ex = ex or _struct({})
+            ex["value"]["on_events"] = _list(on)
+        return ex
+
     ext: list[str] = []
     seg_props = "segments/*/properties/"
     sp_value = "segments/*/setpoints/*/properties/value/"
@@ -1632,7 +1872,7 @@ def _extended(
         props["successor"] = _str(seg_uuid(nxt) if nxt else "")
         for f in ("order", "role", "successor"):
             _add(ext, seg_props + f)
-        ex = _exit(seg["transitions"], seg_uuid)
+        ex = with_on_events(_exit(seg["transitions"], seg_uuid), seg["name"])
         if ex:
             props["exit"] = ex
             _add(ext, seg_props + "exit")
@@ -1659,40 +1899,62 @@ def _extended(
 
     # exception segments (and STOP) as additional segments; each carries one
     # Magnetics setpoint (the GUI rejects an empty setpoints object) whose modes
-    # are those of the LAST nominal segment (assumption), every waveform a
-    # placeholder except the exception's own Ip trajectory when the design has one
+    # are the mode whose library entry lists the segment in forced_in, else those
+    # of the LAST nominal segment (assumption), every waveform a placeholder except
+    # the exception's own Ip trajectory when the design has one
     only = seg_uuid(nominal[0]["name"]) if len(nominal) == 1 else ""
-    parent = nominal[-1] if nominal else {"name": "", "modes": {}}
+    parent: dict = nominal[-1] if nominal else {"name": "", "modes": {}}
     inherited = ", ".join(parent["modes"]) or DEFAULT_MODE
     inherit_txt = (
         f"modes inherited from nominal segment '{parent['name']}' ({inherited}; "
-        "whole-segment window, Ip window 0)"
+        "whole-segment window, Ip windows of that segment)"
     )
+    forced = {
+        s: m
+        for m, lib in design["mode_library"].items()
+        for s in (lib or {}).get("forced_in") or []
+    }
 
-    def pseudo_setpoint(seg_name: str, dur: float, ip_xy) -> dict:
+    def pseudo_setpoint(seg_name: str, dur: float, ip_xy) -> tuple[dict, list[str]]:
+        """The setpoint and the fields left as placeholders."""
         pid = uid(name, "segment", seg_name, "setpoint", "magnetics")
         pseudo = {
             "name": seg_name,
             "start": 0.0,
             "end": float(dur),
-            "modes": {m: {} for m in parent["modes"]},
+            "modes": (
+                {forced[seg_name]: {}}
+                if seg_name in forced
+                else {
+                    m: {"ip": (w or {}).get("ip")} for m, w in parent["modes"].items()
+                }
+            ),
             "transitions": [],
-            "overlay": {},
+            "overlay": dict(design.get("overlays", {}).get(seg_name, {})),
         }
-        pdesign = dict(design, waveforms={}, segments=[pseudo])
-        value = _setpoint_value(pdesign, pseudo, 0, _Unfilled(), set(), gap_slots)
+        pdesign = dict(
+            design, waveforms={}, segments=[pseudo], ip_upper_A=_ip_upper_A(design)
+        )
+        local = _Unfilled()
+        value = _setpoint_value(pdesign, pseudo, 0, local, set(), gap_slots)
         ip = _waveform(*ip_xy, "A") if ip_xy else _placeholder(dur, "A")
-        pf = {c: _placeholder(dur, "A") for c in EXTRA_CIRCUITS}
+        ph = ([] if ip_xy else ["ip_control.*.parameters.ip"]) + [
+            f for f, v, _ in local.items if v == json.dumps(PLACEHOLDER)
+        ]
+        pf = {}
+        for c in EXTRA_CIRCUITS:
+            xy = _seg_wave(pdesign, pseudo, COIL.format(k=COILS.index(c.upper()) + 1))
+            pf[c] = _wave_node(xy, "A", IMAS_TO_PCS_CURRENT_SIGN, dur)
+            if xy is None:
+                ph.append(f"waveforms_by_circuit.{c}")
         _add_ip_and_pf56(value["value"], ip, _ip_ids(value["value"]), pf, [])
-        return {pid: _setpoint(pid, value)}
+        return {pid: _setpoint(pid, value)}, list(dict.fromkeys(ph))
 
     order = len(nominal)
     for e in excs:
         order += 1
         sid = uid(name, "segment", e["name"])
-        dur = e["timeout_s"]
-        if dur is None:
-            dur = e["ip"][0][-1] if e["ip"] else 0.0
+        dur = _duration(e)
         props = {
             "id": _str(sid, {"id": True}),
             "name": _str(e["name"]),
@@ -1710,7 +1972,7 @@ def _extended(
             trans.append({"to": e["then"], "time_after": e["timeout_s"]})
         elif e["then"] is not None:
             trans.append({"to": e["then"]})
-        ex = _exit(trans, seg_uuid)
+        ex = with_on_events(_exit(trans, seg_uuid), e["name"])
         if ex:
             if "watchdog_target" not in ex["value"] and e["then"] is not None:
                 ex["value"]["watchdog_target"] = _str(seg_uuid(e["then"]))
@@ -1723,23 +1985,29 @@ def _extended(
             props["overlay_of"] = _str(only)
         if e.get("action"):
             props["action"] = _str(e["action"])
-        setpoints = pseudo_setpoint(e["name"], dur, e["ip"])
+        setpoints, ph = pseudo_setpoint(e["name"], dur, e["ip"])
+        modes_txt = (
+            f"mode '{forced[e['name']]}' forced by the PSC (mode library forced_in; "
+            "whole-segment window, full Ip window)"
+            if e["name"] in forced
+            else inherit_txt
+        )
         if e["ip"]:
             unf.add(
                 "exception segment setpoint (all but ip_control.*.parameters.ip)",
                 PLACEHOLDER,
-                f"{PLACEHOLDER} for every waveform and one placeholder point: an "
-                f"exception segment carries only its Ip trajectory; {inherit_txt}",
+                f"{PLACEHOLDER} (one placeholder point per point list) for "
+                f"{', '.join(ph)}; the other waveforms are filled; {modes_txt}",
                 e["name"],
             )
         else:
             unf.add(
                 "exception segment setpoint (incl. ip_control.*.parameters.ip)",
                 PLACEHOLDER,
-                f"{PLACEHOLDER} for every waveform, the Ip reference included, and "
-                "one placeholder point: this exception segment has no Ip trajectory "
-                "in the design (the GUI rejects an empty setpoints object); "
-                f"{inherit_txt}",
+                f"{PLACEHOLDER} (one placeholder point per point list) for "
+                f"{', '.join(ph)}: this exception segment has no Ip trajectory in "
+                "the design (the GUI rejects an empty setpoints object); "
+                f"{modes_txt}",
                 e["name"],
             )
         segs_node[sid] = _struct(
@@ -1759,7 +2027,7 @@ def _extended(
         }
         if stop.get("id") is not None:
             props["pcs_segment_id"] = _node("int32", int(stop["id"]))
-        setpoints = pseudo_setpoint(stop["name"], 0.0, None)
+        setpoints, _ = pseudo_setpoint(stop["name"], 0.0, None)
         unf.add(
             "STOP segment setpoint",
             PLACEHOLDER,
@@ -1850,6 +2118,37 @@ def _extended(
         )
     if scalars:
         add["scalars_without_slot"] = _keyed_struct(scalars)
+    runs = [
+        (
+            member_key(n),
+            _struct(
+                {
+                    "segment": _str(seg_uuid(n)),
+                    "run": _str(r["run"]),
+                    "run_time_at_segment_start_s": _node("float64", r["t0"]),
+                    "covered_until_s": _node("float64", r["covered_s"]),
+                    "max_error_rule": _str(
+                        f"max({COIL_TOL_REL * 100:g} % of the circuit range in the "
+                        f"segment, {COIL_TOL_A:g} A)"
+                    ),
+                    "circuits": _struct(
+                        {
+                            c: _struct(
+                                {
+                                    "points": _node("int32", p),
+                                    "max_error_A": _f32_units(err, "A"),
+                                }
+                            )
+                            for c, (p, err) in r["stats"].items()
+                        }
+                    ),
+                }
+            ),
+        )
+        for n, r in (design.get("coil_runs") or {}).items()
+    ]
+    if runs:
+        add["coil_current_runs"] = _keyed_struct(runs)
     kc = _kcurr((additional or {}).get("kcurr"))
     if kc:
         add["kcurr"] = kc
@@ -1859,6 +2158,35 @@ def _extended(
                 role: _list([_struct({"field": _str(x)}) for x in items])
                 for role, items in design["sl_editable"].items()
                 if items
+            }
+        )
+    if moves:
+        add["event_transitions"] = _keyed_struct(
+            [
+                (
+                    member_key(e, "to", t),
+                    _struct(
+                        {
+                            "event": _str(e),
+                            "from": _list(
+                                [_struct({"segment": _str(seg_uuid(n))}) for n in frm]
+                            ),
+                            "target": _str(seg_uuid(t)),
+                            "kind": _str(kind),
+                            "priority": _node("int32", i),
+                        }
+                    ),
+                )
+                for i, (e, kind, t, frm) in enumerate(moves, 1)
+            ]
+        )
+    if design.get("escalation"):
+        add["escalation"] = _struct(
+            {
+                member_key(n): _struct(
+                    {"segment": _str(seg_uuid(n)), "escalation": _node("int32", v)}
+                )
+                for n, v in design["escalation"].items()
             }
         )
     add["mcls_field_map"] = _struct({k: _str(v) for k, v in MCLS_MAP.items()})

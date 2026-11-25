@@ -93,7 +93,9 @@ signals:
 # exporter; catalogue ids of the psps-dto mock: shape_ip gaps = 4, ip kcurr = "Integrated CS/PF" = 1, vs vs1_vs3 =
 # "VS1+VS3" = 4; shape_ip none -> id "0"). The executed table is mcls_table.yaml of this folder (MCM index,
 # SCIpScaling, VSIpScaling, NextEnabledModes); the keys
-# mcm / scip_scaling / vsip_scaling / forced_in document it and are not read by the exporter. All values OURS.
+# mcm / scip_scaling / vsip_scaling document it and are not read by the exporter; forced_in (segments where the PSC forces the
+# mode, ForceControlMode in psc_config/PS.xml) is read by the exporter: those exception segments carry only that mode in the
+# extended psps-dto file. All values OURS.
 modes:
   flattop_gaps: {mcm: 1, shape_ip: gaps, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1,
                  references: [plasma_current, gaps]}

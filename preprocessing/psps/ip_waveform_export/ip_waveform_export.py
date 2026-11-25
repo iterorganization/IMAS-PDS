@@ -3,7 +3,7 @@
 
     python3 ip_waveform_export.py --yaml examples/ip_105073_like.yaml --out-dir out \
         [--refgen] [--psps-json] [--psps-dto] [--ids [--dd-version 4.0.0]] [--stop-id 99] \
-        [--refgen-eh-example] [--psc-config] [--cut-at T] \
+        [--refgen-eh-example] [--psc-config] [--cut-at T] [--coil-run SEG=RUN] \
         [--validate [--limits limits/ip_limits_example.yaml]]
 
 Without an export flag, --refgen and --psps-json are written (unless --validate
@@ -63,6 +63,15 @@ def main(argv: list[str] | None = None) -> int:
         "--psps-dto",
         action="store_true",
         help="write <name>_psps_dto.json (psps-dto/v1.0/JSON) + <name>_psps_dto_extended.json",
+    )
+    ap.add_argument(
+        "--coil-run",
+        action="append",
+        default=[],
+        metavar="SEGMENT=RUN_DIR[@T0]",
+        help="--psps-dto: coil currents of SEGMENT from the inverse run RUN_DIR "
+        "(out_nice pf_active, needs imas-python); T0 = run time of the segment start "
+        "(default: its design start)",
     )
     ap.add_argument(
         "--ids",
@@ -186,6 +195,15 @@ def main(argv: list[str] | None = None) -> int:
         )
 
         dto_design = design_from_pulse_design(design, {args.yaml: "converter YAML"})
+        if args.coil_run:
+            from ip_waveform_export.export_psps_dto import coil_currents_from_runs
+
+            runs = {}
+            for spec in args.coil_run:
+                seg, _, run = spec.partition("=")
+                run, _, t0 = run.partition("@")
+                runs[seg] = (run, float(t0) if t0 else None)
+            dto_design = coil_currents_from_runs(dto_design, runs)
         for p in write_psps_dto(dto_design, out):
             print("PSPS DTO   :", p)
     if args.ids:
