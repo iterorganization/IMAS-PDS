@@ -25,9 +25,9 @@ imports:
 - from imas_muscle3 import implementation olc_component
 - from lib.easybuild_programs import implementation loop
 - from lib.easybuild_programs import implementation waveform_editor
-- from lib.local_programs import implementation torax
+#- from lib.local_programs import implementation torax
 - from lib.local_programs import implementation nice_inv
-#- from lib.easybuild_programs import implementation torax
+- from lib.easybuild_programs import implementation torax
 #- from lib.easybuild_programs import implementation nice_inv
 - from lib.easybuild_programs import implementation psi_anchor
 - from lib.local_programs import implementation diagnostics
@@ -59,7 +59,7 @@ models:
       recorder_equilibrium:
         description: distill recorder (NICE inverse outputs)
         implementation: recorder_component
-        ports: {s: [equilibrium_in, pf_active_in]}
+        ports: {f_init: [equilibrium_in, pf_active_in]}
     conduits:
       equilibrium_in: psi_anchor.equilibrium_in
       psi_anchor.equilibrium_out: nice.equilibrium_in
@@ -155,7 +155,7 @@ models:
         description: distill recorder (TORAX per-step outputs)
         implementation: recorder_component
         optional: true
-        ports: {s: [equilibrium_in, core_profiles_in]}
+        ports: {f_init: [equilibrium_in, core_profiles_in]}
 
       validator:
         description: imas-validator on the converged coil currents
