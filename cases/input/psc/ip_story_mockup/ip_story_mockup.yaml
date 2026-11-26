@@ -97,11 +97,11 @@ signals:
 # mode, ForceControlMode in psc_config/PS.xml) is read by the exporter: those exception segments carry only that mode in the
 # extended psps-dto file. All values OURS.
 modes:
-  flattop_gaps: {mcm: 1, shape_ip: gaps, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1,
+  flattop_gaps: {mcm: 1, shape_ip: gaps, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1.5,
                  references: [plasma_current, gaps]}
-  rampdown_position: {mcm: 2, shape_ip: none, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1,
+  rampdown_position: {mcm: 2, shape_ip: none, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1.5,
                       references: [plasma_current]}
-  termination: {mcm: 3, shape_ip: none, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1,
+  termination: {mcm: 3, shape_ip: none, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1.5,
                 references: [plasma_current], forced_in: [ip_termination, eof_termination]}
 psc:
   supervisor_name: PSC

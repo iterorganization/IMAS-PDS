@@ -33,7 +33,8 @@ The MCLS block (controllers/CCS/mcls/third_party/MCLS.m lines 19-23) applies ``i
 is non-zero, on every tick; 0 = the MCLS decides.
 
 The ``mcm`` index is what the MCLS executes: the 1-based position of the mode in the MCLS table. With
-``--mcls-table`` every forcing mode must sit at that position under the same Name.
+``--mcls-table`` every forcing mode must sit at that position under the same Name, and every library mode
+present in the table (by Name) must have ``vs_kz_scaling`` equal to the row's ``VSKzScaling`` (both default 1).
 
 usage: make_mcls_psc_config.py <src_dir> <dst_dir> --design <yaml> [--mcls-table <mcls_table.yaml>]
 example: cases/input/psc/test12_story (README.md of that folder).
@@ -68,9 +69,16 @@ def forced_modes(design, table=None):
     lib = yaml.safe_load(Path(design).read_text()).get("modes") or {}
     names = None
     if table:
-        names = [m["Name"] for m in yaml.safe_load(Path(table).read_text())["modes"]]
+        rows = yaml.safe_load(Path(table).read_text())["modes"]
+        names = [m["Name"] for m in rows]
+        kz_table = {m["Name"]: m.get("VSKzScaling", 1) for m in rows}
     forced, by = {}, {}
     for mode, e in lib.items():
+        kz = (e or {}).get("vs_kz_scaling", 1)
+        if names is not None and mode in kz_table and kz != kz_table[mode]:
+            sys.exit(
+                f"mode {mode!r}: vs_kz_scaling {kz} != VSKzScaling {kz_table[mode]} of {table}"
+            )
         segs = (e or {}).get("forced_in") or []
         if not segs:
             continue

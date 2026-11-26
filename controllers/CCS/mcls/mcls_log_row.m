@@ -11,6 +11,7 @@ persistent off
 if isempty(off)
     off = evalin('base', 't_offset');
 end
+assignin('base', 'mcls_mode', u(1));     % actual mode, for the VS zdot gain scale (controller_input_preprocess.m)
 f = fopen(fullfile(getenv('RUN_DIR'), 'mcls_log.csv'), 'a');
 if f < 0, return; end
 fprintf(f, '%.6f,%.6f', t + off, t);

@@ -17,6 +17,7 @@
 # |Ip| < 13.5 MA, MCM2 never returns to MCM1, MCM3 only by force. Each mode lists itself first so that the priority
 # index of lines 150-153 stays aligned. Time windows are wide: the block time is the pulse time.
 # Units: time in s, currents in A (PCS frame, positive). Integers without exponent (YAML 1.1 reads "1e6" as a string).
+# VSKzScaling (PDS field, not an MCLS field; mcls_load_table.m): scale of the VS zdot gain KZ in the mode, 1 = FC016 as shipped.
 StartingMode: 1
 modes:
   - Name: flattop_gaps
@@ -40,6 +41,7 @@ modes:
     VS1MCAllocatorMode: 0
     SCIpScaling: 1
     VSIpScaling: 1
+    VSKzScaling: 1.5
   - Name: rampdown_position
     CCSVCSmodes: 0
     VSControlMode: 3
@@ -61,6 +63,7 @@ modes:
     VS1MCAllocatorMode: 0
     SCIpScaling: 1
     VSIpScaling: 1
+    VSKzScaling: 1.5
   - Name: termination
     CCSVCSmodes: 0
     VSControlMode: 3
@@ -82,3 +85,4 @@ modes:
     VS1MCAllocatorMode: 0
     SCIpScaling: 2
     VSIpScaling: 1
+    VSKzScaling: 1.5

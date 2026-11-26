@@ -970,6 +970,26 @@ def test_forced_in_mode_replaces_the_inherited_modes() -> None:
     _check_pseudo_setpoint(segs["STOP"], DIV, 0.0)
 
 
+def test_vs_kz_scaling_in_every_mode_of_the_extended_file_only() -> None:
+    design = two_file_design()
+    design["mode_library"]["div"]["vs_kz_scaling"] = 1.5
+    dto, ext = build_dto(design)
+    got = {
+        (seg_name, m["value"]["name"]["value"]): m["value"]["vs_kz_scaling"]
+        for seg_name, seg in by_name(ext).items()
+        for m in setpoint_value(seg)["modes"]["value"]
+    }
+    assert {"ip_termination", "z_hold", "STOP"} <= {s for s, _ in got}
+    assert {k: (n["type"], n["value"]) for k, n in got.items()} == {
+        k: ("float32", 1.5 if k[1] == "div" else 1.0) for k in got
+    }
+    assert ("modes[].vs_kz_scaling", "FC016 as shipped (1)") in {
+        (u["field"], u["reason"]) for u in unfilled(ext)
+    }
+    assert not [p for p, _ in walk_nodes(dto[1]) if p.endswith("/vs_kz_scaling")]
+    assert strip_extensions(ext) == dto
+
+
 #: {mode: (ip0s, ip0f)} of the inherited modes: two-file 'div', placeholder 'default'
 DIV, DEFAULT = {"div": (14_000_000, 15_500_000)}, {"default": (0, IP_UPPER_DEFAULT_A)}
 

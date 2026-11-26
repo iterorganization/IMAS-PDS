@@ -21,7 +21,9 @@ function [MCMode, StartingMode, NAlarms, NEnablingConditions, info] = mcls_load_
 %   be numeric with the same size in every mode and converted to double (a struct-array Parameter of a MATLAB
 %   Function block needs that).
 %   info: MCModeNames, AlarmNames, EnablingConditionNames, MCModeUser (the table before completion), table_yaml,
-%   defaults_yaml, diaryfile.
+%   defaults_yaml, diaryfile, VSKzScaling (row, one per mode: the PDS field VSKzScaling of the table, scale of the VS
+%   zdot gain KZ applied by controller_input_preprocess.m; 1 = FC016 as shipped when absent or empty; not an MCLS
+%   field, removed from MCMode).
 %
 % YAML is read through Python (pyyaml in the controller's pyenv, PCS module muscle3_venv):
 % jsondecode(char(py.json.dumps(py.yaml.safe_load(...)))). jsondecode returns numeric lists as COLUMN vectors and an
@@ -54,6 +56,16 @@ for k = 1:numel(modes)
     for j = 1:numel(fn)
         MCMode(k).(fn{j}) = table_value(m.(fn{j}), sprintf('%s: modes(%d).%s', table_yaml, k, fn{j}));
     end
+end
+VSKzScaling = ones(1, numel(MCMode));
+if isfield(MCMode, 'VSKzScaling')
+    for k = 1:numel(MCMode)
+        if ~isempty(MCMode(k).VSKzScaling), VSKzScaling(k) = MCMode(k).VSKzScaling; end
+    end
+    MCMode = rmfield(MCMode, 'VSKzScaling');
+end
+if any(~isfinite(VSKzScaling) | VSKzScaling <= 0)
+    error('mcls_load_table:VSKzScaling', '%s: VSKzScaling must be finite and > 0, got %s', table_yaml, mat2str(VSKzScaling));
 end
 if isfield(T, 'StartingMode')
     StartingMode = double(T.StartingMode);
@@ -88,7 +100,7 @@ if StartingMode < 1 || StartingMode > numel(MCMode) || StartingMode ~= round(Sta
 end
 info = struct('MCModeNames', {MCModeNames}, 'AlarmNames', {{AlarmsStructure.Name}}, ...
     'EnablingConditionNames', {{EnablingConditions.Name}}, 'MCModeUser', {MCModeUser}, ...
-    'table_yaml', table_yaml, 'defaults_yaml', defaults_yaml, 'diaryfile', diaryfile);
+    'table_yaml', table_yaml, 'defaults_yaml', defaults_yaml, 'diaryfile', diaryfile, 'VSKzScaling', VSKzScaling);
 end
 
 function s = read_yaml(file)

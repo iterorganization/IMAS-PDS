@@ -32,6 +32,8 @@ Two outputs per design:
     ``pcs_segment_id`` (``exit.on_events``: the event moves leaving the segment),
     the exception and STOP segments as additional segments,
     ``properties.events``, ``properties.conventions``, ``properties.unfilled``,
+    ``vs_kz_scaling`` in every mode (scale of the VS zdot gain KZ, mode library
+    ``vs_kz_scaling``, 1 = FC016 as shipped when absent),
     ``properties.pds_additional`` (incl. ``event_transitions``, one member per event
     Precondition of the PSC behaviour tree from ``export_psc_config.event_moves``,
     and the ``escalation`` ranks) and ``properties.extensions`` (the list of every
@@ -2041,6 +2043,21 @@ def _extended(
         )
         _add(ext, f"segments/{sid}")
 
+    # every mode of every setpoint: the scale of the VS zdot gain KZ
+    for seg in segs_node.values():
+        seg_name = seg["value"]["properties"]["value"]["name"]["value"]
+        for sp in seg["value"]["setpoints"]["value"].values():
+            sp_val = sp["value"]["properties"]["value"]["value"]["value"]
+            for m in sp_val["modes"]["value"]:
+                mname = m["value"]["name"]["value"]
+                kz = (design["mode_library"].get(mname) or {}).get("vs_kz_scaling")
+                if kz is None:
+                    unf.add(
+                        "modes[].vs_kz_scaling", 1, "FC016 as shipped (1)", seg_name
+                    )
+                m["value"]["vs_kz_scaling"] = _f32(1.0 if kz is None else kz)
+    _add(ext, sp_value + "modes/*/vs_kz_scaling")
+
     # schedule-level additions
     pp = root["properties"]["value"]
     targets: dict[str, str] = {}
@@ -2199,7 +2216,11 @@ def _extended(
 
 
 def _remove(node: dict, parts: list[str]) -> None:
-    """Delete the struct members matching a path pattern ('*' = any key) below node."""
+    """Delete the struct members matching a path pattern ('*' = any key or list element) below node."""
+    if node.get("type") == "list" and parts[0] == "*":
+        for item in node["value"]:
+            _remove(item, parts[1:])
+        return
     if node.get("type") != "struct":
         return
     kids = node["value"]

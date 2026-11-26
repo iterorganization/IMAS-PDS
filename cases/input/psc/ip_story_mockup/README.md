@@ -38,6 +38,7 @@ watchdog 30.3 s -> STOP; segment 0 watchdog 60.6 s -> STOP.
 The force field is the PSC output `force_control_mode` added by `preprocessing/psps/make_mcls_psc_config.py`
 (3 in segments 41 and 42, 0 in segment 0 and in the overlays, held in STOP). Gap shape control is dispatched by the
 MCLS (`mcls_shape_enable: 1`). The transition rule of the block is summarised in the header of `mcls_table.yaml`.
+VS ż gain KZ scaled ×1.5 per MCM for 105073 (`VSKzScaling: 1.5` in `mcls_table.yaml`, `vs_kz_scaling: 1.5` in the mode library of `ip_story_mockup.yaml`; read by `controllers/CCS/mcls/mcls_load_table.m` and the psps-dto exporter): FC016 as shipped (×1) gives a growing 1.7 Hz vertical oscillation with NICE, see the study in `/scratch/users/schneim/claude_tmp/slowgrow` (2026-11-25, runs `a` and `e_kz15`).
 
 ## Files
 
@@ -71,6 +72,9 @@ extended file is the strict content plus the PDS extensions. Generated on 2026-1
 `--cut-at 115.817598`, exported with the converter's PSPS DTO exporter (not yet committed). Both files pass the CODAC
 parser `parse-psps-file` (psps-dto 1.4.0); the strict file is identical (839 values) to the export of 2026-11-16 made
 for the reference run.
+Regenerated on 2026-11-25 with the committed exporter (same command) for `vs_kz_scaling` (extended file, every mode):
+the strict file is unchanged; the extended file also takes the exporter changes since 2026-11-21 (Ip windows of every
+mode, `event_transitions`, `exit.on_events`); both pass `parse-psps-file -v -f`.
 
 ## How to run
 

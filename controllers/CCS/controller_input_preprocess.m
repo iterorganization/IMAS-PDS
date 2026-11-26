@@ -9,7 +9,8 @@ function [Icspf,Ivs3,Ipl,zdot] = controller_input_preprocess(coil_currents,ip,zd
 %          VS investigation of 2026-11-24/25, runs and linear checks in /scratch/users/schneim/claude_tmp/vsinv);
 % - Ipl:   the plasma current;
 % - zdot:  current-centre vertical velocity, with optional noise (zdot_disturbance) and
-%          low-pass filter 1/(tau s + 1) (zdot_filter); both are settings read by the init.
+%          low-pass filter 1/(tau s + 1) (zdot_filter); both are settings read by the init. Then times
+%          vs_kz_scaling(mcls_mode) (init, mcls_log_row.m): zdot feeds only VS, where it enters as KZ*Ipl_scale*zdot.
 
 persistent last_t last_zdot_in last_zdot
 tau = 0.0075;       % [s] filter time constant
@@ -48,4 +49,5 @@ end
 last_t = t;
 last_zdot_in = zdot_in;
 last_zdot = zdot;
+zdot = evalin('base','vs_kz_scaling(mcls_mode)') * zdot;
 end

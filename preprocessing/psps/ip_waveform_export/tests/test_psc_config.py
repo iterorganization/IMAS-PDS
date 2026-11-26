@@ -608,9 +608,14 @@ def _make_mcls(files, tmp_path, modes, table=None):
 def test_mcls_forced_in_sets_force_control_mode(files, tmp_path):
     modes = {
         "a": {"mcm": 1},
-        "term": {"mcm": 2, "forced_in": ["ip_termination", "eof_termination"]},
+        "term": {
+            "mcm": 2,
+            "vs_kz_scaling": 1.5,
+            "forced_in": ["ip_termination", "eof_termination"],
+        },
     }
-    got = _make_mcls(files, tmp_path, modes, [{"Name": "a"}, {"Name": "term"}])
+    table = [{"Name": "a"}, {"Name": "term", "VSKzScaling": 1.5}]
+    got = _make_mcls(files, tmp_path, modes, table)
     assert got == {
         "flat-top": "0.0",
         "eof_rampdown": "0.0",
@@ -634,6 +639,11 @@ def test_mcls_forced_in_sets_force_control_mode(files, tmp_path):
             {"m": {"mcm": 1, "forced_in": ["ip_termination"]}},
             [{"Name": "x"}],
             "is not MCM1",
+        ),
+        (
+            {"m": {"mcm": 1, "vs_kz_scaling": 1.5, "forced_in": ["ip_termination"]}},
+            [{"Name": "m"}],
+            "VSKzScaling 1 of",
         ),
     ],
 )

@@ -63,6 +63,8 @@ if instance.reuse_instance()
     logger.info(sprintf('exchange period in_out_dt = %g s', in_out_dt));
 
     controller_model = 'pcssp_controller_and_ps';
+    vs_kz_scaling = 1;      % scale of the VS zdot gain KZ per MCLS mode (controller_input_preprocess.m); MCLS: the table's
+    mcls_mode = 1;          % actual MCLS mode (mcls_log_row.m)
     if mcls_enabled
         if ~psc_enabled
             error('muscle_controller_NICE_IMAS_iter_init:mcls', 'mcls_enabled = 1 needs psc_enabled = 1');
@@ -75,8 +77,11 @@ if instance.reuse_instance()
         % mode table = the four Parameter data of the MCLS block
         [MCMode, StartingMode, NAlarms, NEnablingConditions, mcls_info] = mcls_load_table(mcls_config, ...
             fullfile(mcls_dir, 'mcls_library_defaults.yaml'), fullfile(getenv('RUN_DIR'), 'mcls_diary.txt'));
-        logger.info(sprintf('MCLS table %s: %d mode(s) [%s], StartingMode %d, shape guard enable %d; model %s', ...
-            mcls_config, numel(MCMode), strjoin(strtrim(mcls_info.MCModeNames), ', '), StartingMode, mcls_shape_enable, controller_model));
+        vs_kz_scaling = mcls_info.VSKzScaling;
+        mcls_mode = StartingMode;
+        logger.info(sprintf('MCLS table %s: %d mode(s) [%s], StartingMode %d, VS KZ scaling %s, shape guard enable %d; model %s', ...
+            mcls_config, numel(MCMode), strjoin(strtrim(mcls_info.MCModeNames), ', '), StartingMode, mat2str(vs_kz_scaling), ...
+            mcls_shape_enable, controller_model));
     end
 
     %% shape control: controlled gaps, isoflux control points, limiter point
