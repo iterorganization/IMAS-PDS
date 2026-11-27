@@ -312,6 +312,9 @@ if instance.reuse_instance()
                'gaps', numel(GAP_LIST); 'gaps_ref', numel(GAP_LIST); 'rxp', 1; 'zxp', 1; 'rxp_ref', 1; 'zxp_ref', 1
                'flux_ctrl', 8; 'flux_lim', 1; 'flux_xp', 1
                'psc_segment', 1; 'psc_ip_too_high', 1; 'psc_end_of_flux', 1; 'psc_z_excursion', 1};
+        if mcls_enabled     % the logger Mux of pcssp_controller_and_ps_mcls (SID 2566, 25 inputs) has no flux signals
+            sig(ismember(sig(:,1), {'flux_ctrl', 'flux_lim', 'flux_xp'}), :) = [];
+        end
         h = cell(1, size(sig, 1));      % columns of each signal: its name, or name_1 ... name_n
         for k = 1:size(sig, 1)
             h{k} = sig(k, 1);

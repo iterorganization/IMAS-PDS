@@ -244,9 +244,12 @@ def test_btree_priorities_and_watchdogs_match_schedule(files):
         assigns[-1].get("source") == "41"
         and assigns[-1].get("target") == "{current_segment}"
     )
-    par = top[1]
-    assert par.get("mainTask") == "1" and par[1].get("mainTask") == "-1"
-    soft_conds = [p.get("condition", "") for p in par[1]]
+    par = top[1]  # soft overlays before the nominal list, STOP last of the hard list:
+    # every watchdog target is entered in the tick of the watchdog (no re-exposed base)
+    assert par.get("mainTask") == "2" and par[0].get("mainTask") == "-1"
+    assert [p.get("condition") for p in top[2]][-1] == "{current_segment} == 99"
+    assert "99" not in str([p.get("condition") for p in par[1]])
+    soft_conds = [p.get("condition", "") for p in par[0]]
     assert soft_conds[0].startswith("{glb_ps__end_of_flux} == 1") and soft_conds[
         1
     ].startswith("{glb_ps__z_excursion} == 1")

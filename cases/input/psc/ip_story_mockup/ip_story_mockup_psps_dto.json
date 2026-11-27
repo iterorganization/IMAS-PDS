@@ -14,18 +14,18 @@
         "value": {
           "id": {
             "type": "string",
-            "value": "67d9cc4c-a22c-5ca7-839c-74c04c74d3bb",
+            "value": "e13bb6a6-f08d-50e9-8bba-c71a09655095",
             "constraints": {
               "id": true
             }
           },
           "name": {
             "type": "string",
-            "value": "ip_105073_psc_F_story"
+            "value": "ip_story_mockup"
           },
           "description": {
             "type": "string",
-            "value": "PDS export of ip_105073_psc_F_story (pulse 105073); see the _psps_dto_extended.json companion"
+            "value": "PDS export of ip_story_mockup (pulse 105073); see the _psps_dto_extended.json companion"
           },
           "author": {
             "type": "string",
@@ -140,7 +140,7 @@
       "segments": {
         "type": "struct",
         "value": {
-          "e9d43f02-95f4-5928-a4a0-33a8a83e5dc6": {
+          "e6f50bdd-e117-529d-a6f1-4037dd215c00": {
             "type": "struct",
             "value": {
               "properties": {
@@ -148,7 +148,7 @@
                 "value": {
                   "id": {
                     "type": "string",
-                    "value": "e9d43f02-95f4-5928-a4a0-33a8a83e5dc6",
+                    "value": "e6f50bdd-e117-529d-a6f1-4037dd215c00",
                     "constraints": {
                       "id": true
                     }
@@ -159,7 +159,7 @@
                   },
                   "duration": {
                     "type": "float64",
-                    "value": 60.6,
+                    "value": 102.236826,
                     "constraints": {
                       "range": {
                         "min": 0,
@@ -172,7 +172,7 @@
               "setpoints": {
                 "type": "struct",
                 "value": {
-                  "f3f0abc6-bff5-5cfe-94f8-3f208ec93905": {
+                  "5ffc9327-c773-5b0e-b74c-d48de6ef19bd": {
                     "type": "struct",
                     "value": {
                       "properties": {
@@ -180,7 +180,7 @@
                         "value": {
                           "id": {
                             "type": "string",
-                            "value": "f3f0abc6-bff5-5cfe-94f8-3f208ec93905",
+                            "value": "5ffc9327-c773-5b0e-b74c-d48de6ef19bd",
                             "constraints": {
                               "id": true
                             }
@@ -233,7 +233,7 @@
                                                 "element_type": "float32",
                                                 "value": [
                                                   0.0,
-                                                  60.599998474121094
+                                                  102.23682403564453
                                                 ],
                                                 "display": {
                                                   "units": "s"
@@ -260,7 +260,7 @@
                                                 "element_type": "float32",
                                                 "value": [
                                                   0.0,
-                                                  60.599998474121094
+                                                  102.23682403564453
                                                 ],
                                                 "display": {
                                                   "units": "s"
@@ -308,7 +308,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      60.599998474121094
+                                                      102.23682403564453
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -335,7 +335,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      60.599998474121094
+                                                      102.23682403564453
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -370,7 +370,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -397,7 +397,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -453,7 +453,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      60.599998474121094
+                                                      102.23682403564453
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -480,7 +480,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      60.599998474121094
+                                                      102.23682403564453
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -515,7 +515,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -542,7 +542,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -580,7 +580,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      60.599998474121094
+                                                      102.23682403564453
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -607,7 +607,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      60.599998474121094
+                                                      102.23682403564453
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -664,7 +664,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -700,7 +700,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -736,7 +736,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -772,7 +772,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -808,7 +808,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -844,7 +844,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          60.599998474121094
+                                                          102.23682403564453
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -972,7 +972,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -999,7 +999,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1026,7 +1026,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1053,7 +1053,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1080,7 +1080,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1107,7 +1107,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1134,7 +1134,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1161,7 +1161,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1188,7 +1188,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          60.599998474121094
+                                          102.23682403564453
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1232,7 +1232,7 @@
                                       },
                                       "t0f": {
                                         "type": "float32",
-                                        "value": 60.599998474121094,
+                                        "value": 102.23682403564453,
                                         "display": {
                                           "units": "s"
                                         }
@@ -1673,7 +1673,7 @@
                                       },
                                       "t0f": {
                                         "type": "float32",
-                                        "value": 60.599998474121094,
+                                        "value": 102.23682403564453,
                                         "display": {
                                           "units": "s"
                                         }

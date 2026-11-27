@@ -126,12 +126,11 @@ def test_hard_segment_by_watchdog_and_stop(tmp_path):
     t41 = _first(pred, 41)
     assert abs(t41 - 7.0) <= 2 * DT  # overlay watchdog 4 s -> hard 41
     k = _at(pred, t41)
-    # watchdog tick: the overlay is removed before RefGen.execute, the silenced
-    # nominal base is re-exposed for one tick (D28, PathHandler.m:144-151)
-    np.testing.assert_allclose(pred.value[k], 1.0e6 + 1.0e5 * pred.time[k], atol=1e-3)
-    assert pred.active_path[k] == "s0"
-    # the hard path loads at the next tick and blends from that value
-    assert pred.active_path[k + 1] == "term" and pred.value[k + 1] < pred.value[k]
+    # watchdog tick: the overlay is removed (PathHandler.m:144-151) and the hard path,
+    # later in the BT than the soft list, loads in the same tick: the silenced nominal
+    # base below the overlay is never emitted (it was for one tick before 2026-11-27)
+    assert pred.active_path[k - 1] == "ov" and pred.active_path[k] == "term"
+    assert abs(pred.value[k] - pred.value[k - 1]) <= 0.25e6 * DT + 1e-3
     m = (pred.time > t41 + 0.6) & (pred.time < t41 + 1.9)
     t_loc = pred.time[m] - (t41 + DT) + DT
     np.testing.assert_allclose(pred.value[m], 0.5e6 * (1 - t_loc / 2.0), atol=1e-3)
@@ -146,8 +145,11 @@ def test_sudden_hard_event(tmp_path):
     assert pred.active_path[_at(pred, 4.0) + 1] == "term"
 
 
-def test_stop_without_trajectory_holds_reexposed_base(tmp_path):
-    """v1 schedules (before F_story v2): STOP without a trajectory holds lastValue."""
+def test_hidden_base_never_reexposed(tmp_path):
+    """Trip during the overlay: the hard 'replace' overwrites only the top of the stack
+    [ov, s0] -> [term, s0] (SignalGenClass.m:189-200). STOP (here without a trajectory, as
+    v1 schedules, so it would hold any re-exposed s0) is last in the hard list and loads
+    in the tick of the hard watchdog, overwriting s0 (run F_story v1: 15.08 MA after STOP)."""
     d = _design(tmp_path)
     spec = parse_psc(d)
     ps = copy.deepcopy(build_schedule(d, spec).getroot())
@@ -155,21 +157,11 @@ def test_stop_without_trajectory_holds_reexposed_base(tmp_path):
         if seg.get("name") == "STOP":
             for tr in seg.findall("SIGNAL_TRAJECTORIES"):
                 seg.remove(tr)
-    bt = build_btree(d, spec)
-    for a in bt.iter("Action"):
-        if a.get("name") == "PathSegStop":
-            del a.attrib["entryRule"]
-    # trip during the overlay: the hard 'replace' path overwrites only the top of
-    # the stack [ov, s0] -> [term, s0] (SignalGenClass.m:189-200); s0 stays below,
-    # its time frozen at the trip (only a 'silence' overlay advances it, l.406-410)
     ev = {"eof": [(3.0, None)], "trip": [(4.0, None)]}
-    pred = simulate(parse_schedule(ps), bt, 0, ev, 0.0, 12.0, dt=DT)
+    pred = simulate(parse_schedule(ps), build_btree(d, spec), 0, ev, 0.0, 12.0, dt=DT)
     k = _at(pred, _first(pred, 99))
-    # hard watchdog tick: s0 is re-exposed (value at LocalTime ~4 s) and STOP,
-    # without a trajectory, holds it (run F_story v1: 15.08 MA after 137.88 s)
-    assert pred.active_path[k] == "s0"
-    np.testing.assert_allclose(pred.value[k], 1.0e6 + 1.0e5 * 4.0, atol=1.0e5 * 3 * DT)
-    assert np.all(pred.value[k:] == pred.value[k]) and pred.segment_name[-1] == "STOP"
+    assert pred.active_path[k - 1] == "term" and pred.active_path[k] == "STOP"
+    assert np.all(pred.value[k - 1 :] == 0.0)
 
 
 def test_scale_overlay_composition(tmp_path):

@@ -1,33 +1,40 @@
-# Designer Ip waveform of the scenario story 105073 (README.md of this folder): one closed-loop pulse of ITER 105073
-# (evolutive_controller) in which the PSC pulse schedule exercises, at physical times, several events, segment changes
-# and MCLS mode changes. Written by hand on 2026-11-16 from the earlier end-of-flux case of the PSC study (designer
-# file ip_105073_psc_E_eof_phys.yaml, 2026-11-15) and the results of its full run (trip at 130.58 s with threshold
-# 2.5 kA, CS headroom 5.27 kA at 115.8 s and 4.6 kA at 121.5 s, Ipl_ref jump at the hard-segment entry, 0.61 MA/s
-# exhausting the CS1 headroom, Z drift in termination, NICE abort at 149.53 s; note
-# docs/psps/work_notes/psc7_E_eof_phys_full_run_2026-11-15.md in the PDS main repository).
-# Window 115.8-176.4 s (PSC clock 0 = designer 115.817598 s = first NICE inverse slice at or after 115 s; the
-# controller glue takes that slice time as t_start). The nominal design carries the DINA ramp-down (from ~147.7 s at
-# 0.21 MA/s) in the waveform, extended with the inverse slices 171.0 and 176.4 s so that a late trip still ends inside
-# the window. Coil-current feed-forward stays off; the controller modes change through the MCLS: MCM1 flattop_gaps ->
-# MCM2 rampdown_position automatically when |Ip| < 13.5 MA, MCM3 termination forced by the PSC force field in the hard
-# segments 41 / 42 (mode table mcls_table.yaml of this folder; force field added by
-# preprocessing/psps/make_mcls_psc_config.py).
-# EVERY threshold, rate, window and watchdog time below is OURS (chosen for this study from the DINA data and earlier
-# runs), not an ITER operational value. The globals name/comment below are kept as generated on 2026-11-16 (the
-# generated file names and the schedule name in psc_config/PS.xml derive from them).
-# Converter call (preprocessing/psps/ip_waveform_export, the converter version of 2026-11-16 is archived with the
-# reference run, see README.md):
-#   --yaml this file --out-dir <dir> --cut-at 115.817598 --psc-config --refgen --psps-dto --ids
-# then: preprocessing/psps/make_mcls_psc_config.py <dir>/psc_config_ip_105073_psc_F_story <dir>/psc_config_mcls
-#         --force eof_termination=3 --force ip_termination=3        (result: psc_config/ of this folder)
+# Ip mockup story (the single PDS story case of ITER 105073; status = Test 12 of 2026-11-24..27, see README.md)
+# Test 12 (2026-11-24) = Test 11 (../test11_story/, earlier result) + four fixes made on 2026-11-23:
+# (a) z_excursion in the hard segments 21 or 42 -> sudden hard move to 41 (exception_handling.hard_sudden 'from',
+#     psc_config/BTree.xml line 28); in 0 it still arms the soft z_hold 22;
+# (b) segment 41: Ip reference from the entry value to exactly 0 at 2 MA/s (from_entry: PSC FUNCTION
+#     max(0.0, {Ipl_ref} - 2000.0)), replacing the relative offset segment 141, which ended below 0;
+# (c) workflow stop-on-loss guard in controllers/CCS/muscle_nice2control.m (settings magnetic_controller.stop_on_loss,
+#     stop_rejected_steps 3, stop_frozen_time 0.1 s, stop_frozen_tol 1e-6 m, stop_z_error 0.5 m; not in this file);
+# (d) extended psps-dto JSON: pds_additional.event_transitions, pds_additional.escalation, exit.on_events, an Ip window for
+#     every MCLS mode (exporter; not in this file).
+# Test 12 run: job 1341473, 2026-11-23 23:16 (see docs/psps/work_notes/psc12_test12_run_2026-11-24.md in the pds repo).
+# Base (Test 11): the Test 9 story of ITER 105073 (the former ip_story_mockup.yaml of this folder, replaced by this file on 2026-11-27)
+# with, decided 2026-11-23: (1) end of flux enters segment 21 as a HARD segment (replace, sets current_segment)
+# instead of the soft overlay; (2) the termination segment 42 is a RELATIVE hard segment: no Ipl_ref
+# trajectory (the value at the entry is held) plus, in parallel, a 'silence,offset' action playing a delta segment
+# (142) Delta(tau) = 0 -> -from_value at 0.4 MA/s, held 0.5 s, with the same watchdog as the hard action (replaced on
+# 2026-11-26 by a FUNCTION reference from the entry value at 0.4 MA/s, like 41, see eof_termination below); 41 ramps
+# from its entry value to exactly 0 at 2 MA/s (FUNCTION reference, from_entry, see ip_termination below);
+# (3) escalation ranks instead of the "only from segment 0" gating: an event moves only to a higher escalation
+# (exception_handling.escalation; called "priority levels"/"levels" until 2026-11-24); (4) the nominal waveform is extended to Ip = 0 (inverse slices to 202.564264 s, then
+# the last DINA rate 0.2123 MA/s to 0 at 218.054424 s); segment 0 ends there, STOP follows at Ip = 0.
+# Unchanged from Test 9: segment ids 0 / 21 / 22 / 41 / 42 / 99, events and thresholds, MCLS table
+# (mcls_table.yaml of this folder), PSC clock 0 = designer 115.817598 s (first NICE inverse slice at or after
+# 115 s). EVERY threshold, rate, window and watchdog time below is OURS, not an ITER operational value.
+# Converter call (preprocessing/psps/ip_waveform_export, from the repository root):
+#   python preprocessing/psps/ip_waveform_export/ip_waveform_export.py --yaml <this file> --out-dir <dir>
+#       --cut-at 115.817598 --psc-config --refgen
+#   python preprocessing/psps/make_mcls_psc_config.py <dir>/psc_config_ip_story_mockup <dir>/psc_config
+#       --design <this file> --mcls-table mcls_table.yaml        (result: psc_config/ of this folder)
 # Frames: Ip values in the positive PCS frame (= -Ip_IMAS), SI units; event thresholds in the frame of the
-# PSC signal (cs_margin in A per turn, z_meas in m = NICE global_quantities.current_centre.z on this branch; its reference 0.5812 m
+# PSC signal (cs_margin in A per turn, z_meas in m = NICE global_quantities.current_centre.z; its reference 0.5812 m
 # = current centre of the inverse run of 2026-11-16, job 1319725, slice 115.817598 s).
 globals:
   dd_version: 4.0.0
   pulse: 105073
-  name: ip_105073_psc_F_story
-  comment: 'PSC-8 case F_story: end of flux at ~122 s (threshold 4.5 kA), overlay ramp-down 0.21 MA/s, MCLS MCM1->MCM2 at 13.5 MA, hard termination 0.4 MA/s forced to MCM3, window 115.8-176.4 s'
+  name: ip_story_mockup
+  comment: 'Test 12 (= Test 11 + z_excursion -> 41 from 21/42): Test 9 story with hard end-of-flux segment 21, hard termination 42 from the entry value at 0.4 MA/s, 41 from the entry value to 0 at 2 MA/s, escalation ranks, nominal ramp-down to 0 at 218.05 s'
   convention: minus_ip
   time_origin: plasma_initiation
   time_offset_s: 0.0
@@ -53,7 +60,17 @@ references:
     - 160.517598    # inverse_convergence_105073 NICE slice (ramp-down)
     - 165.917598    # inverse_convergence_105073 NICE slice (ramp-down; design end of case E)
     - 171.017598    # inverse_convergence_105073 NICE slice (ramp-down; added for F_story)
-    - 176.417598    # inverse_convergence_105073 NICE slice (ramp-down; design end; allows T_END up to 176.4 s)
+    - 176.417598    # inverse_convergence_105073 NICE slice (ramp-down; design end of Test 9)
+    - 181.517598    # inverse_convergence_105073 NICE slice (ramp-down; Test 11 extension)
+    - 186.917598    # inverse_convergence_105073 NICE slice (ramp-down)
+    - 192.017598    # inverse_convergence_105073 NICE slice (ramp-down)
+    - 197.417598    # inverse_convergence_105073 NICE slice (ramp-down)
+    - 202.564264    # inverse_convergence_105073 NICE slice (ramp-down; last slice of that run)
+    # ours: end of the nominal design, Ip = 0 reached from the last slice at the last DINA rate 0.2123 MA/s (DINA
+    # 105073/6 summary global_quantities.ip, 3.2945 MA at 202.544 s -> 1.5733 MA at 210.649 s; DINA drops to 0 in one
+    # sample at 210.65 s); 202.564264 + 3.2885610/0.2123 = 218.054424 s. Single value: segment 0 end and the MCLS
+    # windows refer to it (anchor seg0_end); a shorter segment 0 also needs the vertices after it removed.
+    - &seg0_end 218.054424
     value:
     - 15080878.1
     - 15077667.7
@@ -69,22 +86,28 @@ references:
     - 11225010.7
     - 10095102.2
     - 8970517.5
+    - 7849119.9
+    - 6737318.1
+    - 5603351.8
+    - 4491669.4
+    - 3288561.0
+    - 0.0
 segments:
 # One nominal segment on purpose, as in the earlier end-of-flux case: the nominal ramp-down lives in the waveform,
 # so that no nominal segment change happens while the end-of-flux overlay is active (a PSC path never exercised in
 # the earlier runs, and a segment change deletes all RefGen paths). After the cut the
-# segment starts at 115.817598 s (watchdog 60.6 s -> STOP at 176.4 s if no event fires).
+# segment starts at 115.817598 s (watchdog 102.236826 s -> STOP at 218.054424 s, at Ip = 0, if no event fires).
 - name: flattop_rampdown
   id: 0
   start: 110.717598
-  end: 176.417598
+  end: *seg0_end
   # MCLS activation windows of the modes of this segment (PROPOSAL format of 105073_segments.yaml, read by the
   # psps-dto exporter only; the PSC files ignore it): t in designer time (s), ip = |Ip| in A (PCS frame, SI as
   # everything in this file). The executed table (mcls_table.yaml of this folder) has no time gating: both windows span the
   # whole segment and the Ip windows alone select MCM1 (|Ip| >= 13.5 MA) or MCM2 (below, no return).
   modes:
-    flattop_gaps: {t: [115.817598, 176.417598], ip: [13500000.0, 20000000.0]}
-    rampdown_position: {t: [115.817598, 176.417598], ip: [0.0, 13500000.0]}
+    flattop_gaps: {t: [115.817598, *seg0_end], ip: [13500000.0, 20000000.0]}
+    rampdown_position: {t: [115.817598, *seg0_end], ip: [0.0, 13500000.0]}
 - name: STOP
   id: 99
 signals:
@@ -182,7 +205,9 @@ events:
       student''s inverse run at 115.817598 s (job 1319725, see Zpl_ref). NOTE: the design current centre of
       that run falls with the nominal ramp-down (0.604 m at 136.8 s, 0.510 m at 155.4 s, 0.446 m at 160.5 s,
       0.306 m at 176.4 s), so if the plasma follows the wrapper''s time-based Z reference the event is
-      expected to fire around 157-160 s (during segment 42): part of the story'
+      expected to fire around 157-160 s (during segment 42): part of the story. Action: in 0 the soft z_hold 22;
+      in the hard segments 21 and 42 (vertical control lost after leaving the nominal segment, cancelled run of
+      2026-11-23 at ~131.2 s in 21) a sudden hard move to the fast termination 41'
     signal: z_meas
     op: '>'
     reference: 0.5812
@@ -190,29 +215,21 @@ events:
     release_threshold: 0.04
     debounce: 0.0
 exception_handling:
+  # Escalation (Test 11; PDS design rank, not the PSC priority = BT branch order): an event-driven move (sudden
+  # hard event, soft overlay) is allowed only from a segment of LOWER escalation; watchdog moves are not gated. So z_hold
+  # (soft) is armed only in 0; end_of_flux -> 21 only from 0; ip_too_high -> 41 from 0, 21 and 42; z_excursion -> 41 only from 21 and 42
+  # (explicit 'from': in 0 the same event arms z_hold). A soft overlay never becomes
+  # current_segment, so during z_hold the current segment is still 0.
+  escalation: {flattop_rampdown: 0, z_hold: 1, eof_rampdown: 2, eof_termination: 2, ip_termination: 3, STOP: 4}
   hard_sudden:
   - event: ip_too_high
     target: ip_termination
+  - event: end_of_flux
+    target: eof_rampdown
+  - event: z_excursion
+    target: ip_termination
+    from: [eof_rampdown, eof_termination]
   soft:
-  - name: eof_rampdown
-    id: 21
-    event: end_of_flux
-    signal: Ipl_ref
-    type_addition: silence,replace
-    entry_rule: Linear
-    # -3.15 MA over 15 s = 0.21 MA/s, the DINA ramp-down rate (as in E); start value = the nominal 15.07-15.12 MA
-    # around 122 s where the event is expected; |Ip| crosses the MCLS window edge 13.5 MA about 7.5 s after the
-    # trip (reference; NICE Ip lags by ~0.06 MA = 0.3 s) -> MCM1 flattop_gaps -> MCM2 rampdown_position; watchdog
-    # 15 s (ours) -> hard segment 42 at trip + 15 s with Ipl_ref 11.92 MA
-    points:
-      time:
-      - 0.0
-      - 15.0
-      value:
-      - 15.07e6
-      - 11.92e6
-    wd_time: 15.0
-    wd_target: eof_termination
   - name: z_hold
     id: 22
     event: z_excursion
@@ -224,31 +241,49 @@ exception_handling:
     wd_time: 2.0
     wd_target: ip_termination
   hard:
-  # ip_termination: 8.0 MA -> 0 over 4 s = 2 MA/s (ours), held 0.5 s, watchdog 4.5 s -> STOP. The from_value is a
-  # design constant (the hard segment can be entered at any Ip): a jump of Ipl_ref at the entry is EXPECTED
-  # (the Linear entry blends from the base schedule value, not from the last emitted reference; the earlier run
-  # showed +3.1 MA for 0.45 s at the entry of segment 42). MCLS forced to MCM3 here (force_control_mode 3).
-  - name: ip_termination
-    id: 41
-    mode: termination
-    action: 'MCLS forced to MCM3 termination (force_control_mode 3, make_mcls_psc_config.py); Ip 8 -> 0 MA at 2 MA/s'
-    from_value: 8.0e6
-    to_value: 0.0
-    ramp_s: 4.0
-    hold_s: 0.5
-    wd_target: STOP
-  # eof_termination: 11.92 MA -> 0 over 29.8 s = 0.4 MA/s (ours, slower than the 0.61 MA/s of E that exhausted
-  # the CS1 headroom 2.7 s after the entry, faster than the 0.25 MA/s variant E2 of the plan), held 0.5 s,
-  # watchdog 30.3 s -> STOP; from_value = the overlay end value (after a watchdog escalation the entry blend
-  # does not join the trajectory; the jump 11.92 -> ~15.06 MA is expected at the entry).
-  # MCLS forced to MCM3 here (force_control_mode 3; the Linear entry rule blends the discrete force field over
-  # about 0.5 s: MCM1 for ~0.17 s, MCM2 for ~0.17 s, then MCM3).
+  # Order matters: a hard segment reached by the watchdog of another one comes after it (21 before 42), so that
+  # the reactive Fallback enters it in the same PSC tick (converter check).
+  # eof_rampdown (HARD in Test 11): 15.07 -> 11.92 MA over 15 s = 0.21 MA/s (the DINA ramp-down rate, as in Test 9),
+  # watchdog 15 s -> 42. Entry rule Step: the expected entry value is the nominal 15.07-15.12 MA around 120-125 s
+  # (trip of the reference run at 119.55 s), within 0.4 % of 15.07 MA; a Linear entry would snap in one tick anyway
+  # for a difference <= 5 % (SignalGenClass.m:462-464) and Step avoids blending the other outputs.
+  - name: eof_rampdown
+    id: 21
+    action: 'Ip 15.07 -> 11.92 MA at 0.21 MA/s, then 42'
+    from_value: 15.07e6
+    to_value: 11.92e6
+    ramp_s: 15.0
+    hold_s: 0.0
+    entry_rule: Step
+    wd_target: eof_termination
+  # eof_termination (FROM THE ENTRY VALUE, changed 2026-11-26 from the relative offset 142: that offset stayed active
+  # after a sudden 42 -> 41 move and 41's FUNCTION subtracted it again every tick, Ipl_ref 11.67 MA -> 0 in 40 ms in
+  # run A of 2026-11-26): Ipl_ref = max(0, {Ipl_ref} - 400 A) per PSC tick of 1 ms = 0.4 MA/s from the entry value
+  # (expected 11.92 MA = end of 21: 0 at 29.8 s), held, watchdog 30.3 s (= 29.8 s + 0.5 s) -> STOP. MCLS forced to MCM3.
   - name: eof_termination
     id: 42
     mode: termination
-    action: 'MCLS forced to MCM3 termination (force_control_mode 3, make_mcls_psc_config.py); Ip 11.92 -> 0 MA at 0.4 MA/s'
+    action: 'MCLS forced to MCM3 termination (force_control_mode 3); Ip ramp-down to 0 at 0.4 MA/s from the entry value'
+    from_entry: true
     from_value: 11.92e6
     to_value: 0.0
     ramp_s: 29.8
     hold_s: 0.5
+    entry_rule: Step
+    wd_target: STOP
+  # ip_termination (FROM THE ENTRY VALUE, changed 2026-11-23 from the relative offset 141, which ended at about
+  # -2.4 MA for an entry at 12.7 MA): Ipl_ref is a FUNCTION reference max(0, {Ipl_ref} - 2000 A) per PSC tick of
+  # 1 ms = 2 MA/s from whatever value 41 is entered with, ending exactly at 0 (entry 15.10 MA: 0 at 7.55 s; 8 MA:
+  # 0 at 4.0 s), then 0 until the watchdog 8.05 s (= 15.10 MA, the largest expected entry, at 2 MA/s + 0.5 s) -> STOP.
+  # An entry above 16.1 MA would not reach 0 before STOP. MCLS forced to MCM3.
+  - name: ip_termination
+    id: 41
+    mode: termination
+    action: 'MCLS forced to MCM3 termination (force_control_mode 3); Ip ramp-down to 0 at 2 MA/s from the entry value'
+    from_entry: true
+    from_value: 15.10e6
+    to_value: 0.0
+    ramp_s: 7.55
+    hold_s: 0.5
+    entry_rule: Step
     wd_target: STOP

@@ -1,170 +1,103 @@
-# ip_story_mockup: scenario story 105073, PSC events, segment changes and MCLS mode changes in one closed-loop pulse
+# Ip mockup story (single PDS story case of ITER 105073)
 
-One closed-loop `evolutive_controller` pulse of ITER 105073 (window 115.817598 s to 138.0 s) in which the PSC pulse
-schedule exercises, at physical times, several events, segment changes and magnetic-control-mode changes: end of flux
-on the CS1 headroom, a soft ramp-down overlay, an automatic MCLS mode change when |Ip| crosses 13.5 MA (gap control
-off), a watchdog escalation to a hard termination segment that forces the MCLS termination mode, and STOP; a Z
-excursion rule on the current centre is armed (z_hold, escalating to ip_termination) and ip_too_high is armed but
-silent. Every threshold, rate, window and watchdog time is a study value, not an ITER operational value. Maturity:
-PDS demonstration.
+This folder is the only story case of the PDS Ip story (flat-top / ramp-down of ITER 105073 with PSC exceptions and MCLS mode
+changes in one closed-loop `evolutive_controller` pulse). Its present content is the state reached as "Test 12" (2026-11-24..27):
+on 2026-11-27 the files of `test12_story/` were copied here with the design name `ip_story_mockup` and every generated file was
+regenerated from the renamed design yaml; the former folders `test11_story/`, `test12_story/` and `test13_story/` are superseded by
+this one. The history below (Test 9 -> Test 11 -> Test 12) is kept as the record of what the case contains.
 
-## Scenario (segments of the PSC schedule)
+Test 12 = Test 11 (earlier result, job 1339553) plus the four fixes of 2026-11-23:
 
-As defined by the user (`scenario.txt`, copied unchanged; the names in `psc_config/` are given in the last column):
+- `z_excursion` in the hard segments 21 or 42 moves suddenly to 41 (`exception_handling.hard_sudden` with `from`,
+  [psc_config/BTree.xml](psc_config/BTree.xml) line 28); in 0 it still arms the soft `z_hold` 22.
+- Segment 41: Ip reference from the entry value to exactly 0 at 2 MA/s (`from_entry: true`, PSC FUNCTION
+  `max(0.0, {Ipl_ref} - 2000.0)`), replacing the relative offset segment 141.
+- Workflow stop-on-loss guard in `controllers/CCS/muscle_nice2control.m` (settings `magnetic_controller.stop_on_loss` 1,
+  `stop_rejected_steps` 3, `stop_frozen_time` 0.1 s, `stop_frozen_tol` 1e-6 m, `stop_z_error` 0.5 m; not in this folder).
+- Extended psps-dto JSON: `pds_additional.event_transitions`, `pds_additional.escalation` (named `levels` until 2026-11-24), `exit.on_events`, an Ip window for every
+  MCLS mode (exporter; not in the yaml).
 
-| id | name | kind | Refgen outputs | name in `psc_config/` |
-|---|---|---|---|---|
-| 0 | ftop_rdwn | Nominal segment | Designer Ip ref ~15MA, then 0.2MA/s ramp-down | flattop_rampdown |
-| 99 | STOP | Nominal end segment | Freezes last values | STOP |
-| 21 | eof_rdwn | Soft overlay on Ipl_ref, triggered by end_of_flux while in 0 | Ip rampdown at 0.2MA/s for 15s, then 42 | eof_rampdown |
-| 22 | z_hold | Soft overlay on Ipl_ref, triggered by z_excursion while in 0 | Hold Ip ref until flag drops, else 41 after 2s | z_hold |
-| 41 | ip_term | Hard exception, triggered by ip_too_high or z_hold watchdog | Ip rampdown from 8MA at 2MA/s, MCM3, then 99 | ip_termination |
-| 42 | eof_term | Hard exception, reached by watchdog 21 | Ip rampdown from 12MA at 0.4MA/s, MCM3, then 99 | eof_termination |
-
-Exact values (from `ip_story_mockup.yaml`): end_of_flux when cs_margin < 4500 A per turn (release 4700 A, latched);
-z_excursion when |z_meas - 0.5812 m| > 0.08 m (release 0.04 m), z_meas = NICE `global_quantities.current_centre.z`;
-ip_too_high when |Ip| > 15.5 MA; 21: Ipl_ref 15.07 -> 11.92 MA over 15 s, watchdog 15 s -> 42; 22: hold, watchdog 2 s
--> 41; 41: 8.0 -> 0 MA over 4 s, hold 0.5 s, watchdog 4.5 s -> STOP; 42: 11.92 -> 0 MA over 29.8 s, hold 0.5 s,
-watchdog 30.3 s -> STOP; segment 0 watchdog 60.6 s -> STOP.
-
-## MCLS modes (`mcls_table.yaml`)
-
-| MCM | Name | VS | Ip | ShapeIp | SCIpScaling | Ip window (A, PCS frame) | NextEnabledModes | reached by |
-|---|---|---|---|---|---|---|---|---|
-| 1 | flattop_gaps | 3 (VS1+VS3) | 1 (KCURR) | 4 (gaps) | 1 | [13.5e6, 20e6] | [1 2] | StartingMode |
-| 2 | rampdown_position | 3 | 1 | 0 (off) | 1 | [0, 13.5e6] | [2] | automatic, \|Ip\| < 13.5 MA |
-| 3 | termination | 3 | 1 | 0 | 2 | [0, 20e6] | [3] | PSC force field 3 in segments 41 and 42 |
-
-The force field is the PSC output `force_control_mode` added by `preprocessing/psps/make_mcls_psc_config.py`
-(3 in segments 41 and 42, 0 in segment 0 and in the overlays, held in STOP). Gap shape control is dispatched by the
-MCLS (`mcls_shape_enable: 1`). The transition rule of the block is summarised in the header of `mcls_table.yaml`.
+Run: job 1341473 (2026-11-23 23:16 to 2026-11-24 01:11), notes in the pds repository
+`docs/psps/work_notes/psc12_test12_run_2026-11-24.md`, report section `docs/psps/psc_mcls_use_cases_report.html#t12`.
+The run used the PSC files of this folder (then still in `test11_story/`, design name `ip_105073_psc_test12`).
+Note (2026-11-24): in `mcls_table.yaml` MCM3 termination equals MCM2 rampdown_position except SCIpScaling 1 -> 2, which scales only the ShapeIp
+command (disabled in both modes); the forced MCM3 in 41/42 therefore changes no actuator command (derived). The effective change at the 41 entry
+is the -2 MA/s Ip reference; the earlier vertical loss than in Test 11 is attributed to it (derived), not to MCM3.
 VS ż gain KZ scaled ×1.5 per MCM for 105073 (`VSKzScaling: 1.5` in `mcls_table.yaml`, `vs_kz_scaling: 1.5` in the mode library of `ip_story_mockup.yaml`; read by `controllers/CCS/mcls/mcls_load_table.m` and the psps-dto exporter): FC016 as shipped (×1) gives a growing 1.7 Hz vertical oscillation with NICE, see the study in `/scratch/users/schneim/claude_tmp/slowgrow` (2026-11-25, runs `a` and `e_kz15`).
+
+Segment 42 from the entry value (2026-11-26): `eof_termination` is now a FUNCTION reference `max(0.0, {Ipl_ref} - 400.0)` per 1 ms PSC tick (`from_entry: true`, 0.4 MA/s as before, watchdog 30.3 s = 29.8 s from the expected entry 11.92 MA + 0.5 s), like 41, instead of the relative hold plus offset segment 142. Reason: in run A of 2026-11-26 the 142 offset stayed active after the sudden 42 -> 41 move (a segment change resets only the PathHandler bookkeeping, `PSCSysObj.m:135-142`) and 41's FUNCTION read the offset-included previous output, so the offset was subtracted every tick (Ipl_ref 11.67 MA -> 0 in 40 ms). Regenerated `psc_config/` (BTree.xml: single RefGen action for 42, no Parallel/offset action; PS.xml: no segment 142), `ids/` and both JSONs (strict file byte-identical, extended file only the 42 action text; `parse-psps-file -v -f` Succes); RefGen file unchanged. Python replay (`predict_psc_waveform.predict`, end_of_flux at 122 s): 21 -> 42 by watchdog at 137.002 s and 42 to 0 at 0.4 MA/s, STOP at 167.303 s; 42 -> 41 by z_excursion at 140 s: 10.720 -> 10.718 MA, then 2 MA/s to 0 (the old files gave 1.2 MA per tick, down to -5.2 MA in the replay). Remaining jump: on 0 -> 22 (z_hold) -> 41 by the 22 watchdog the first 41 tick re-exposes the base value of segment 0 (the held 22 value is dropped): -9.25 kA at 127 s (hold 2 s on the nearly flat nominal), larger where the nominal falls faster.
+
+No re-exposed segment-0 path (2026-11-27, converter `export_psc_config.build_btree`, BTree.xml only): the soft list (`ParSftEHList`) is now ticked before the nominal list (`ParSegNom` mainTask 2) and STOP is the last child of the hard list (`FallHrdEHList`), so every watchdog target is entered in the tick of the watchdog. Reason (pcssp-nightly ebf3ee0, `src/psc`): the z_hold overlay pushes the segment-0 path down the Ipl_ref stack (`SignalGenClass.m:205-214`), a hard `replace` overwrites only the top (l.189-200), a segment change resets only the PathHandler bookkeeping (`PSCSysObj.m:135-142`); a path removed by its watchdog (`PathHandler.m:144-151`) without a same-tick replacement let `RefGen.execute` emit the segment-0 value for one tick. Replay (`predict_psc_waveform`, scripts in `/scratch/users/schneim/claude_tmp/reexpose/replay/`): 0 -> 22 -> 41 by the 22 watchdog now 15.1003 -> 15.0983 MA at 127 s (before -9.25 kA; at 190 s before -445 kA, now -2 kA); z_hold active at a hard entry, 41 -> STOP by watchdog: 0 -> 0 (before one tick of +15.12 MA); all other paths unchanged. PS.xml, PSCIntConfig.xml, PSCGlobalMonConfig.xml, the RefGen file and both JSONs byte-identical (`parse-psps-file -v -f` Succes); `ids/` not regenerated (no BT content).
+
+Renamed to `ip_story_mockup` (2026-11-27): every generated file of this folder was regenerated from
+[ip_story_mockup.yaml](ip_story_mockup.yaml) (converter commands below, `--psps-dto` with and without the four `--coil-run`
+arguments) and compared with the `test12_story/` files: `psc_config/`, the RefGen file, the IDS (`ids_properties/comment`)
+and both JSON pairs differ only by the design name and, in the JSONs, by the deterministic UUIDs (`uuid5` of
+`<name>/...`, so they follow the name).
 
 ## Files
 
-| File | Content |
-|---|---|
-| `ip_story_mockup.yaml` | designer Ip waveform, segments and events (converter input of `preprocessing/psps/ip_waveform_export`); its `name`/`comment` keep the names used at generation time |
-| `psc_config/` | the four PSC files (PSCIntConfig, PSCGlobalMonConfig, BTree, PS) with the `force_control_mode` output, as run |
-| `ip_story_mockup_refgen.xml` | RefGen schedule export of the same design |
-| `ip_story_mockup_psps_dto.json`, `ip_story_mockup_psps_dto_extended.json` | PSPS dataset of the same design (JSON, see below) |
-| `ids/` | `pulse_schedule` IDS of the design (HDF5, DD 4.0.0: nominal Ip reference and the segment events 0 / 99) |
-| `mcls_table.yaml` | MCLS mode table (completed at run time by `controllers/CCS/mcls/mcls_load_table.m`) |
-| `cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl` | case settings (window, PSC, MCLS) |
+| File | What | Source or generated |
+|---|---|---|
+| [ip_story_mockup.yaml](ip_story_mockup.yaml) | design file: Ip waveform, segments, events, exception handling, mode library (`forced_in` = forced MCLS modes, read by `make_mcls_psc_config.py --design` and by the psps-dto exporter) | source (edited by hand): PSC configuration |
+| [psc_config/](psc_config/) | PS.xml, BTree.xml, PSCGlobalMonConfig.xml, PSCIntConfig.xml with the `force_control_mode` output | generated (converter + `make_mcls_psc_config.py`, below); differ from the files of the run of job 1341473 by the name, the escalation wording in comments (2026-11-24), the segment 42 FUNCTION reference (2026-11-26) and the BTree.xml tick order (2026-11-27), see above |
+| [ip_story_mockup_refgen.xml](ip_story_mockup_refgen.xml) | RefGen schedule export of the same design | generated (converter `--refgen`) |
+| [ids/](ids/) | `pulse_schedule` IDS of the design (HDF5, DD 4.0.0: nominal Ip reference 115.817598 -> 218.054424 s, segment events 0 and 99) | generated (converter `--ids`, 2026-11-27) |
+| [mcls_table.yaml](mcls_table.yaml) | MCLS mode table (completed at run time by `controllers/CCS/mcls/mcls_load_table.m`) | source (edited by hand): executed MCLS table, the table the run read |
+| [ip_story_mockup_psps_dto.json](ip_story_mockup_psps_dto.json), [ip_story_mockup_psps_dto_extended.json](ip_story_mockup_psps_dto_extended.json) | psps-dto export without coil currents (strict: only what the psps-dto/v1.0 format holds; extended: the strict content plus the PDS extensions); not read by the run | generated 2026-11-27 (converter `--psps-dto`); `parse-psps-file -v -f` Succes for both |
+| [ip_story_mockup_psps_dto_coilff.json](ip_story_mockup_psps_dto_coilff.json), [ip_story_mockup_psps_dto_extended_coilff.json](ip_story_mockup_psps_dto_extended_coilff.json) | psps-dto export with coil-current feedforward; not read by the run | generated 2026-11-27 (converter `--psps-dto` plus the four `--coil-run` arguments of the script below; coil currents from the `--coil-run` inverse runs); `parse-psps-file -v -f` Succes for both |
+| [ip_story_mockup_nominal_ip.csv](ip_story_mockup_nominal_ip.csv) | nominal Ip | copy |
+| [cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl](../../../overrides/evolutive_controller_105073_ip_story_mockup.ymmsl) | case settings (window 115.817598 -> 167.0 s, PSC, MCLS, shape control, stop-on-loss guard) | source (edited by hand): run settings |
+| `--cut-at 115.817598` (converter argument) | PSC clock 0 = designer time 115.817598 s | source (command line, below) |
 
-How the PSC files were made: converter with `--cut-at 115.817598 --psc-config --refgen --ids` on the
-designer file, then `python preprocessing/psps/make_mcls_psc_config.py <converter output>/psc_config_<design name>
-<dir> --force eof_termination=3 --force ip_termination=3` (re-run on 2026-11-21 with the committed script: identical
-files except three label words in XML comments and one description attribute). Since 2026-11-24 the forced modes come
-from the mode library of the designer file (`forced_in`, value = `mcm`): `--design ip_story_mockup.yaml --mcls-table
-mcls_table.yaml` replaces the `--force` arguments (same output on the same converter files).
+## Regenerate (from the repository root)
 
-The PSC files were generated by the converter of 2026-11-16 and are kept as run. Regenerating them with the
-committed converter changes the behaviour: in BTree.xml the sudden `ip_too_high` exception fires only from the
-nominal segment and the `PathSegStop` action gets `entryRule="Step"`; in PS.xml the STOP segment carries an explicit
-Ipl_ref = 0 trajectory (the v1 files freeze the last values in STOP, as in the reference run).
+```
+python preprocessing/psps/ip_waveform_export/ip_waveform_export.py --yaml cases/input/psc/ip_story_mockup/ip_story_mockup.yaml \
+    --out-dir <dir> --cut-at 115.817598 --psc-config --refgen --ids
+python preprocessing/psps/make_mcls_psc_config.py <dir>/psc_config_ip_story_mockup <dir>/psc_config \
+    --design cases/input/psc/ip_story_mockup/ip_story_mockup.yaml --mcls-table cases/input/psc/ip_story_mockup/mcls_table.yaml
+```
 
-### PSPS dataset (JSON)
+then copy `<dir>/psc_config/`, `<dir>/ip_story_mockup_refgen.xml` and `<dir>/ids/` to `cases/input/psc/ip_story_mockup/`
+(`--ids` needs imas-python, e.g. the module `IMAS-MUSCLE3/1.0.0-intel-2025b-pds`). The forced MCLS modes come from the design
+yaml's mode library `forced_in` (value = the mode's `mcm`, checked against its position in `mcls_table.yaml` by `--mcls-table`),
+the same field the psps-dto exporter writes into the JSON (changed 2026-11-24; regenerated PSC files byte-identical). Checked on
+2026-11-27: psc_config/ and the RefGen file come out identical to the files here.
 
-`ip_story_mockup_psps_dto.json` and `ip_story_mockup_psps_dto_extended.json` hold the design in the psps-dto/v1.0 JSON
-format of the ITER PSPS editor (DTO = Data Transfer Object): the strict file has only what that format holds, the
-extended file is the strict content plus the PDS extensions. Generated on 2026-11-21 from `ip_story_mockup.yaml` with
-`--cut-at 115.817598`, exported with the converter's PSPS DTO exporter (not yet committed). Both files pass the CODAC
-parser `parse-psps-file` (psps-dto 1.4.0); the strict file is identical (839 values) to the export of 2026-11-16 made
-for the reference run.
-Regenerated on 2026-11-25 with the committed exporter (same command) for `vs_kz_scaling` (extended file, every mode):
-the strict file is unchanged; the extended file also takes the exporter changes since 2026-11-21 (Ip windows of every
-mode, `event_transitions`, `exit.on_events`); both pass `parse-psps-file -v -f`.
+psps-dto without coil currents: the same converter call with `--psps-dto` (files `ip_story_mockup_psps_dto.json` and
+`ip_story_mockup_psps_dto_extended.json` in `<dir>`). psps-dto with coil currents (strict + extended, copied here as
+`*_psps_dto_coilff.json` / `*_psps_dto_extended_coilff.json`): the same call plus four `--coil-run` arguments, as in the pds
+repository script `docs/psps/work_notes/test11_story_results/json_make_test12_dto_coilff.sh [<out dir>]` (written for the
+`test12_story/` names; flattop_rampdown = design run, eof_rampdown / eof_termination = T1 run @119.55 / @134.55, ip_termination =
+`inverse_convergence_105073_T3_z_exc_termination_psibtorax_20261124_011648@130.654`). Segment 41 in these files: Ip written
+from the T3 entry value 12.7367 MA (prescribed Ip knot of T3 at 130.654 s, from_entry; an earlier 12.6035 MA, interpolated from the NICE slices across the Ip kink, is SUPERSEDED) to 0 at 2 MA/s (6.37 s), held to 8.05 s, coil currents of T3 only up to 5.86 of 8.05 s; details in
+`README_json.md` of that folder.
 
-## How to run
+Renamed 2026-11-24: the PDS "priority levels" (`exception_handling.levels`) are now `exception_handling.escalation`
+(PDS design rank 0 nominal ... 4 STOP; an event only moves to a higher escalation), to keep them apart from the PSC
+priority = branch order of the reactive Fallback in BTree.xml. The converter still accepts `levels` as a deprecated alias.
+Regenerated: PS.xml, PSCIntConfig.xml, PSCGlobalMonConfig.xml, the RefGen file and the strict JSON identical; BTree.xml
+and the IDS comment differ only in text; the extended JSON only in the key `pds_additional.escalation` (members
+`{segment, escalation}`) and the conventions text (parse-psps-file -v: Succes for both JSONs).
 
-The controller model with the MCLS (`controllers/CCS/pcssp_controller_and_ps_mcls.slx`) must exist (build:
-`controllers/CCS/mcls/model_build/build_mcls_controller.sh`). From the repository root:
+Every threshold, rate, window and watchdog time is ours (PDS study values), not an ITER operational value.
+
+## How to run (from the pds-student root)
+
+The controller model with the MCLS (`controllers/CCS/pcssp_controller_and_ps_mcls.slx`, build:
+`controllers/CCS/mcls/model_build/build_mcls_controller.sh`) and `cases/runs/inverse_convergence_105073/out_nice` must exist.
 
 ```bash
 mkdir -p cases/runs/psc_logs
 DRY_RUN=1 VARIANT=ip_story_mockup bash workflows/evolutive_controller/run_psc_cases.sh
-sbatch --time=01:30:00 --chdir=$PWD --export=ALL,PDS_REPO=$PWD,VARIANT=ip_story_mockup,SHORT_WINDOW=1 workflows/evolutive_controller/run_psc_cases.sh
-sbatch --time=03:30:00 --chdir=$PWD --export=ALL,PDS_REPO=$PWD,VARIANT=ip_story_mockup workflows/evolutive_controller/run_psc_cases.sh
+sbatch --partition=all --time=10:00:00 --nodes=1 --ntasks=1 --cpus-per-task=24 --mem=96G --chdir=$PWD \
+    --export=ALL,PDS_REPO=$PWD,VARIANT=ip_story_mockup,PSC_INIT_LOCK=$PWD/cases/runs/psc5_init.lockdir \
+    workflows/evolutive_controller/run_psc_cases.sh
 ```
 
-The launcher builds `cases/evolutive_controller_105073_ip_story_mockup` (with `SHORT_WINDOW=1`:
-`cases/evolutive_controller_105073_ip_story_mockup_smoke`, window 115.817598 -> 116.02 s, a smoke check of the
-initialisation and of the exchange with NICE), expands the override, switches the controller to the standard program
-`magnetic_controller_psc` and runs the case (about 2.5 h of wall time for the 22.2 s of plasma at ~6.5 min per plasma
-second, plus ~10 min of MATLAB/PSC init; `RUN_TIMEOUT` default 3 h). Outputs: the run directory
-`cases/runs/evolutive_controller_105073_ip_story_mockup_<stamp>/` with `mcls_log.csv`, `mcls_diary.txt` and
-`simulink_log.csv`.
-
-## End of the run (138.0 s)
-
-`torax.t_final` and `nice_evo_rd.t_end` are 138.0 s, shortly after the PSC STOP of the reference run (137.88 s, below).
-The plasma of that run was lost by an upward VDE at 131.45 s and the data are not physically valid from 131.46 s: **the
-results after 131.46 s are not physical**; the remaining 6.5 s only show the PSC and MCLS sequence (z_hold, hard segment
-41, forced MCM3, STOP) acting on that non-physical state. The reference run went on to 176.5 s, 45 s of plasma time
-spent on that state.
-
-The run cannot stop by itself at the PSC STOP today, so the end is a fixed time:
-
-- the controller (`controllers/CCS/muscle_controller_NICE_IMAS_iter_init.m:48` `reuse_instance`, `:344` `sim(in)`) runs
-  the Simulink model once and stops it on `stop_signal` from `controllers/CCS/muscle_nice2control.m:36-62`, i.e. when
-  NICE sends its last message (no `next_timestamp`) or closes its port;
-- NICE evo_rd (`local_installs/nice` at `3fc04ac9`, `src/main_imas_evo_rd_muscle3.cc`) bounds itself only by its
-  `t_end` setting (`:110`, `:185`) and, while `t_next <= t_end`, receives `pf_active_s`, `core_profiles_s` and
-  `equilibrium_s` every exchange step (`:174-203`) through `receive_imas_data` (`src/nice_imas_muscle3.h:144-157`),
-  which has no closed-port handling;
-- an early end of the controller at the PSC STOP would therefore close the port NICE still receives on, so NICE would
-  fail and the manager would shut the whole run down, recorders included; TORAX and the temporal coupler would also
-  need a coordinated end. Analysis of 2026-11-16 in the PDS main repository,
-  `docs/psps/work_notes/psc10_F_story_v2_2026-11-16.md` section 2.5 (line numbers re-verified on 2026-11-21).
-
-## Reference run (v1, 2026-11-16, Slurm job 1319834)
-
-Run directory (not in the repository; the case was then called `psc_mcls_story`):
-`cases/runs/evolutive_controller_105073_psc_mcls_story_20261116_131529`. This run used the window end 176.5 s.
-Notes in the PDS main repository: `docs/psps/work_notes/psc8_F_story_design_2026-11-16.md` (design) and
-`docs/psps/work_notes/psc10_F_story_v2_2026-11-16.md` (section 1: results of this run).
-
-- end_of_flux at 119.55 s -> soft overlay 21 (eof_rampdown);
-- MCLS MCM1 -> MCM2 at 127.23 s (|Ip| < 13.5 MA; `mcls_log.csv`, gap control off from then on); a vertical
-  oscillation that had started growing at about 123.5-124 s, still in MCM1, grew faster after the switch;
-- plasma lost by an upward VDE at 131.45 s; the data are not physically valid from 131.46 s (|Zcc - Zref| > 0.5 m);
-- z_hold 22 -> watchdog -> hard segment 41 (ip_termination) at 133.38 s; MCM3 forced at 133.79 s (the Linear entry
-  of the hard segment blends the force field over about 0.4 s, so the forced mode passes through 1 and 2 first);
-- STOP at 137.88 s with Ipl_ref held at 15.08 MA (`simulink_log.csv`: psc_segment 41 at t = 137.876598 s, 99 at
-  137.877598 s); segment 42 never entered;
-- the simulation continued on the non-physical state to the end of the window (176.5 s) and the MUSCLE3 manager
-  reported "The simulation finished without error" (21:08); the launcher's post-processing was then stopped by the
-  9.5 h timeout (`pds-run-case rc=124`, `cases/runs/mcls1_logs/mcls1_evo_mcls1_evo_1319834.log`).
-
-Rerun with the 138.0 s end on 2026-11-21 (Slurm job 1335811, module `PDS/1.0` pinned in the launcher):
-`cases/runs/evolutive_controller_105073_ip_story_mockup_20261121_211620`. The simulation finished without error at
-137.998598 s; the PSC and MCLS logs (`simulink_log.csv`, `mcls_log.csv`) are bit-identical to the v1 run up to
-137.999 s, with the same transitions (41 at 133.376598 s, STOP at 137.877598 s, MCM2 at 127.228598 s, MCM3 at
-133.793598 s). `pds-run-case rc=124` is again the post-processing timeout only, as in v1.
-
-Code that produced it: worktree commit `95785e6` (branch `torax-evolutive` of the fork, with the PSC inside the
-controller model) plus the untracked files of 2026-11-16: the controller init copy with the MCLS
-(`muscle_controller_NICE_IMAS_iter_init_mcls.m`, now the `mcls_enabled` branch of the standard init), the program
-`magnetic_controller_mcls` (= `magnetic_controller_psc` with `PCS_PATH` dereferenced; `local_installs/pcs-nightly` was a
-real directory, the run resolved to the same path; renamed `local_installs/pcs-with-pcssp-nightly` on 2026-11-21), the model `controllers/CCS/pcssp_controller_and_ps_mcls.slx` built
-2026-11-16 12:41 by build job 1319743 (the committed file, unchanged since), the MCLS table as a `.mat` (same values
-as `mcls_table.yaml`), PSC framework `local_installs/pcs-nightly` (now `local_installs/pcs-with-pcssp-nightly`), module `PCS/2026.08-pds`. Copies of the run inputs
-and scripts of that day are archived outside the repository in `cases/input/psc/F_story/_v1_2026-11-16/`.
-
-## Differences of the committed set-up from the reference run
-
-- controller program `magnetic_controller_psc` with `mcls_enabled: 1` instead of the separate program and init copy
-  (same model, same PSC handling, same VS gain update path; the model is fixed by `mcls_enabled`, the former setting
-  `controller_model` is gone);
-- MCLS table read from `mcls_table.yaml` with `mcls_load_table.m` instead of a `.mat` (same completion code; the
-  settings report is now written at run time to `RUN_DIR/mcls_diary.txt`);
-- run end 138.0 s instead of 176.5 s (`torax.t_final`, `nice_evo_rd.t_end`; section "End of the run");
-- PSC files and table in this folder (PSC files byte-identical to those run); the designer YAML and the RefGen export
-  renamed `ip_story_mockup.yaml` / `ip_story_mockup_refgen.xml` (content unchanged, names inside unchanged);
-- launcher `workflows/evolutive_controller/run_psc_cases.sh` (`VARIANT=ip_story_mockup`): case and run directory names
-  `..._ip_story_mockup` (the reference run: `..._psc_mcls_story`), logs in `cases/runs/psc_logs`, and the init-lock wait
-  only accepts a run directory of the current submission (fix of 2026-11-16 evening; it changes when the lock is
-  released, not the simulation);
-- `controllers/CCS/mcls/third_party/MCLS.m`: one comment line reworded (the script embedded in the model is the one
-  of 2026-11-16).
+`RUN_TIMEOUT` defaults to 30000 s for this variant. The run of job 1341473 was launched from a scratch copy of the
+repository with the same settings, but with `controllers/CCS/controller_input_preprocess.m` and
+`controllers/CCS/muscle_controller_NICE_IMAS_iter_init.m` at 093bf3d (old VS3 current reading). This repository has the
+VS3 polarity change of 3203a01, so a run from here does not reproduce job 1341473 exactly. The stop-on-loss settings are
+explicit in the overlay with the values the run took from the code defaults (`controllers/CCS/muscle_nice2control.m:71-72`).

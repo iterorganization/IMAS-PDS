@@ -5,9 +5,9 @@
 # with the PSC added by the init when psc_enabled = 1; with mcls_enabled = 1 the init runs
 # controllers/CCS/pcssp_controller_and_ps_mcls.slx, built once by controllers/CCS/mcls/model_build/build_mcls_controller.sh).
 # The case settings otherwise (1 ms exchange, VS1+VS3, PS model). VARIANT =
-#   ip_story_mockup  scenario story 105073 with the MCLS (cases/input/psc/ip_story_mockup/README.md): window
-#                    115.817598 -> 138.0 s, three MCLS modes, gap control dispatched by the MCLS;
-#                    overlay cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl;
+#   ip_story_mockup  the single Ip story case (cases/input/psc/ip_story_mockup/README.md): window 115.817598 -> 167.0 s,
+#                    three MCLS modes, gap control dispatched by the MCLS;
+#                    overlay cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl (RUN_TIMEOUT default 30000 s);
 #                    case folder cases/evolutive_controller_105073_ip_story_mockup
 #   test12_story     Test 12 of the story (cases/input/psc/test12_story/README.md): window 115.817598 -> 167.0 s;
 #                    overlay cases/overrides/evolutive_controller_105073_test12_story.ymmsl (RUN_TIMEOUT default 30000 s)
@@ -19,20 +19,20 @@
 #                    model initialises and exchanges with NICE; case folder cases/evolutive_controller_105073_ip_story_mockup_smoke
 #   DRY_RUN=1        login node, no Slurm: builds the case folder, expands the overlays and generates the workflow, then
 #                    stops before the lock and the run
-#   RUN_TIMEOUT=<s>  time limit of the run inside the job (default 10800 s = 3 h: 22.2 s of plasma at ~6.5 min of wall
-#                    time per plasma second = 2.4 h, plus ~10 min of MATLAB/PSC init and the post-processing;
-#                    5100 s with SHORT_WINDOW=1)
+#   RUN_TIMEOUT=<s>  time limit of the run inside the job (default 30000 s = 8.3 h for ip_story_mockup: 51.2 s of plasma
+#                    at ~6.5 min of wall time per plasma second, plus ~10 min of MATLAB/PSC init and the post-processing;
+#                    the sbatch --time must cover it, e.g. --time=10:00:00 as in the case README; 5100 s with SHORT_WINDOW=1)
 # MATLAB controller inits are serialised with a mkdir lock (cases/runs/psc5_init.lockdir or PSC_INIT_LOCK, shared with
 # controllers/CCS/mcls/model_build/build_mcls_controller.sh: the inits regenerate the same PCS *.sldd).
 #SBATCH -J psc_evo
 #SBATCH --partition=all
-#SBATCH --time=03:30:00
+#SBATCH --time=10:00:00
 #SBATCH --nodes=1 --ntasks=1 --cpus-per-task=24 --mem=96G
 #SBATCH -o cases/runs/psc_logs/psc_evo_%x_%j.log
 # The -o path is relative to the submission directory and its folder must exist:
 #   mkdir -p <repo>/cases/runs/psc_logs
 #   sbatch --chdir=<repo> --export=ALL,PDS_REPO=<repo>,VARIANT=ip_story_mockup workflows/evolutive_controller/run_psc_cases.sh
-# The 03:30:00 above covers RUN_TIMEOUT (3 h) plus the job set-up; the smoke check fits in --time=01:30:00:
+# The 10:00:00 above covers RUN_TIMEOUT (30000 s = 8.3 h) plus the job set-up; the smoke check fits in --time=01:30:00:
 #   sbatch --time=01:30:00 --chdir=<repo> --export=ALL,PDS_REPO=<repo>,VARIANT=ip_story_mockup,SHORT_WINDOW=1 workflows/evolutive_controller/run_psc_cases.sh
 # Dry run:  DRY_RUN=1 VARIANT=ip_story_mockup PDS_REPO=<repo> bash workflows/evolutive_controller/run_psc_cases.sh
 # The case override holds ${PDS_REPO} (repo root) and ${CASE_DIR} (case folder) placeholders: they are expanded
@@ -60,7 +60,7 @@ OVD=$PDS_REPO/cases/overrides
 # per variant: case input folder, overlays, MCLS or not, default timeout of the run (s), case folder
 case $V in
   ip_story_mockup)
-    IN=cases/input/psc/ip_story_mockup;  OVS=(evolutive_controller_105073_ip_story_mockup.ymmsl);  RT=10800; MCLS=1
+    IN=cases/input/psc/ip_story_mockup;  OVS=(evolutive_controller_105073_ip_story_mockup.ymmsl);  RT=30000; MCLS=1
     C=cases/evolutive_controller_105073_ip_story_mockup ;;
   test12_story)
     IN=cases/input/psc/test12_story;  OVS=(evolutive_controller_105073_test12_story.ymmsl);  RT=30000; MCLS=1
