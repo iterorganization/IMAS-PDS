@@ -64,6 +64,16 @@ function build_mcls_controller_wrapper(ccs, cfgdir, mcls_table, opts)
 % Variant Sources 2691/2701 leave the PSC inactive when psc_enabled == 0, a direct Bus Selector would re-activate
 % an unconfigured PSC, and an API-built Variant Source cannot be tested without MATLAB here. Hence a model built
 % with force_from_psc = true REQUIRES psc_enabled = 1 (the controller init refuses mcls_enabled = 1 otherwise).
+% Coil references (2026-11-27): KCURR's CSPF_curr_ref comes from the PSC bus field psc_ref__CSPF_curr_ref (11, PCS
+% frame, circuit order CS3U CS2U CS1 CS2L CS3L PF1..PF6 = the order of Selector2) through a Bus Selector PSC_cspf_sel
+% on PSC/1, replacing the source model's From Workspace CSPF_curr_FromWS1 (SID 2743, base variable CSPF_curr_ref = the
+% init's timeseries of the nominal inverse run, 14 coils) and Selector2 (SID 2748, Indices [0 1 2 4 5 6 7 8 9 10 11],
+% 14 -> 11), both deleted: PSC_cspf_sel/1 -> Goto42 (tag CSPF_curr_ref: logger Mux, From18 -> pcssp_VS in:8) and
+% Sum2/2 (+ CSPF_curr_cmd From73 + CSPF_curr_ref_RZIp From72 -> Goto43 CSPF_curr_ref_compensated -> From17 -> KCURR
+% Model in:2). Same decision as the force field (no Variant Source: the model requires psc_enabled = 1; with
+% force_from_psc false the From Workspace path is kept). The PSC puts every o: SIGNAL of PSCIntConfig.xml on
+% PSC_Out_Bus (pcssp-nightly ebf3ee0 BBoard.m:138-177, bus element Dimensions 11); the trajectories come from PS.xml
+% (converter --coil-run, PCS frame).
 % Neutral constants (no PDS source yet): VS1_curr_meas 0, islimiter_est 0 (-> isdiverted true,
 % 105073 flat-top is diverted), betapol_est 0, RXP/ZXP/RXPup/ZXPup 0, dsep_est 1 m (large), RplContrErr 0,
 % ZplContrErr 0, GapContrErr 0, FluxContrErr 0, isHmode 0, isVS3Failure 0, HL/LH/FWHLP/EmShutDown cmd 0,
@@ -112,8 +122,9 @@ chk(p('Constant'), 'Value', 'IpControlMode_KCURR'); chk(p('Constant8'), 'Value',
 chk(p('Constant6'), 'Value', 'VSControlMode'); chk(p('Constant14'), 'Value', 'ShapeIpControlMode');
 chk(p('Constant13'), 'Value', 'IpControlMode'); chk(p('Constant12'), 'Value', 'SCIpScaling');
 chk(p('Constant11'), 'Value', 'VSIpScaling');
+chk(p('CSPF_curr_FromWS1'), 'VariableName', 'CSPF_curr_ref'); chk(p('Selector2'), 'Indices', '[0 1 2 4 5 6 7 8 9 10 11]');
 chk(p('PSC'), 'ReferencedSubsystem', 'PSC');
-for b = {'Constant', 'Constant8', 'Constant6', 'Constant14', 'Constant13', 'Constant12', 'Constant11', 'Model', 'Model1', 'Model2', 'Model3', 'Equal4', 'PSC', 'Clock'}
+for b = {'Constant', 'Constant8', 'Constant6', 'Constant14', 'Constant13', 'Constant12', 'Constant11', 'Model', 'Model1', 'Model2', 'Model3', 'Equal4', 'PSC', 'Clock', 'CSPF_curr_FromWS1', 'Selector2'}
     fprintf('SOURCE %-10s SID %s\n', b{1}, get_param(p(b{1}), 'SID'));
 end
 delete_line(mdl, 'Constant/1', 'Model/6');      delete_block(p('Constant'));
@@ -212,6 +223,13 @@ L('MCLS_From_CSPFErr/1', 'MCLS_dly_CSPFErr/1'); L('MCLS_dly_CSPFErr/1', 'MCLS/21
 if opts.force_from_psc, L('PSC/1', 'MCLS_force_sel/1'); end
 L('MCLS_force_sel/1', 'MCLS/22');       % ForceControlMode
 for k = 23:29, L('MCLS_c_zero/1', sprintf('MCLS/%d', k)); end % isHmode, isVS3Failure, HL/LH/FWHLP/EmShutDown cmd, TriggerControlAction
+if opts.force_from_psc    % KCURR coil references from the PSC (see the header): replaces CSPF_curr_FromWS1 + Selector2
+    pos = get_param(p('CSPF_curr_FromWS1'), 'Position');
+    delete_line(mdl, 'CSPF_curr_FromWS1/1', 'Selector2/1'); delete_block(p('CSPF_curr_FromWS1'));
+    delete_line(mdl, 'Selector2/1', 'Goto42/1'); delete_line(mdl, 'Selector2/1', 'Sum2/2'); delete_block(p('Selector2'));
+    add_block('simulink/Signal Routing/Bus Selector', p('PSC_cspf_sel'), 'OutputSignals', 'psc_ref__CSPF_curr_ref', 'Position', [pos(1) pos(2) pos(1)+10 pos(2)+40]);
+    L('PSC/1', 'PSC_cspf_sel/1'); L('PSC_cspf_sel/1', 'Goto42/1'); L('PSC_cspf_sel/1', 'Sum2/2');
+end
 % outputs: 1 ControlModeIndex 2 ShapeIpControlMode 3 IpControlMode 4 VSControlMode 5 SCIpScaling 6 VSIpScaling
 % 7 SNUControl 8 CurrentLimitAvoidance 9 VS3_kick_volt_on 10 RefSmoothTrans 11 HL 12 LH 13 FWHLP 14 EmShutDown
 % 15 Alarms_MCLS 16 EnablingConditions_MCLS
@@ -255,6 +273,7 @@ new = {'MCLS', 'MCLS_time', 'MCLS_clock_offset', 'MCLS_From_CSPF', 'MCLS_c_vs1',
     'MCLS_From_IplErr', 'MCLS_dly_IplErr', 'MCLS_c_zero', 'MCLS_From_CSPFErr', 'MCLS_dly_CSPFErr', 'MCLS_force_sel', 'MCLS_c_one', 'MCLS_c_two', 'MCLS_ip_is1', ...
     'MCLS_ip_is2', 'MCLS_ip_kcurr', 'MCLS_ip_rzip', 'MCLS_shape_en', 'MCLS_shape_sw', 'MCLS_ipmode_sw', 'MCLS_mux', ...
     'MCLS_logger', 'MCLS_term', 'Alarms_MCLS'};
+if opts.force_from_psc, new{end+1} = 'PSC_cspf_sel'; end
 for b = new, fprintf('BLOCK %-18s SID %s\n', b{1}, get_param(p(b{1}), 'SID')); end
 save_system(mdl);
 fprintf('RESULT build OK %s\n', which([mdl '.slx']));

@@ -172,13 +172,16 @@ psc:
     CSPF_curr_ref:
       description: References for CSPF coil currents [CS3U, CS2U, CS1, CS2L, CS3L,
         PF1..PF6]
-      source: inverse_convergence 105073 out_nice pf_active.h5, slice t = 115.817598 s
-        (IMAS-PDS-fork-nicefix cases/runs/inverse_convergence_105073, 37 slices), coil[].current.data
-        per turn (554 turns per CS module), IMAS sign as passed by the fork glue
-        (muscle_controller_NICE_IMAS_iter_init.m:96-99,150); CS1 = CS1U (= CS1L, series);
-        constant only - the converter writes constant references, while the wrapper's From Workspace
-        CSPF_curr_ref follows the whole inverse trace over the window (PSC output not wired); same
-        values as case E (not re-read for the student's branch inverse run, which is still running)
+      source: constant fallback, used only in a segment without --coil-run (since 2026-11-27 the
+        converter writes per-segment CSPF_curr_ref trajectories from the inverse runs given with
+        --coil-run, and the MCLS wrapper takes KCURR's reference from the PSC output
+        psc_ref__CSPF_curr_ref, README section '2026-11-27 coil references from the PSC'); IMAS sign
+        (as the psps-dto exporter reads it; the converter writes the PS.xml constant x
+        IMAS_TO_PCS_CURRENT_SIGN = -1 = the PCS frame of the wrapper, ip_sign x IMAS,
+        muscle_controller_NICE_IMAS_iter_init.m:147-150); values = slice t = 115.817598 s of
+        inverse_convergence 105073 out_nice pf_active.h5 (IMAS-PDS-fork-nicefix
+        cases/runs/inverse_convergence_105073, case E; the student's branch run gives CS3U -18303.4 A
+        at that slice), coil[].current.data per turn, CS1 = CS1U (= CS1L, series)
       value:
       - -18058.5
       - 15961.4

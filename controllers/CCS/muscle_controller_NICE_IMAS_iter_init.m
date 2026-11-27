@@ -8,7 +8,9 @@
 %    plasma time = Simulink time + t_start.
 %
 % Options: psc_enabled = 1 configures the PSC block (pulse supervision) from psc_config_dir. 
-%          mcls_enabled = 1 (needs psc_enabled) runs pcssp_controller_and_ps_mcls: the same model plus the MCLS
+%          mcls_enabled = 1 (needs psc_enabled) runs pcssp_controller_and_ps_mcls: the same model plus the MCLS, with
+%          KCURR's coil references from the PSC output psc_ref__CSPF_curr_ref (PS.xml trajectories) instead of the
+%          From Workspace CSPF_curr_ref
 
 fprintf('Controller Initialization\n')
 DEBUG_LOG = true;       % writes simulink_log.csv in the run directory (columns: sig, below)
@@ -216,7 +218,7 @@ if instance.reuse_instance()
     Zxp_ref = timeseries(zxp_ref, t_ref);
     Gaps_ref = timeseries(gaps_ref, t_ref);
     dPsi_ref = timeseries(dpsi_ref, t_ref);
-    CSPF_curr_ref = timeseries(reference_current, t_ref);
+    CSPF_curr_ref = timeseries(reference_current, t_ref);   % From Workspace reference of pcssp_controller_and_ps (14 coils); the MCLS wrapper takes psc_ref__CSPF_curr_ref (11) from the PSC (2026-11-27)
 
     %% fixed parameters (Constant blocks on the module inputs)
     schedulingVar_KCURR = 0;                    % KCURR gain region

@@ -18,7 +18,9 @@ from ip_waveform_export.export_psc_config import (
     parse_psc,
     write_psc_config,
 )
+from ip_waveform_export.export_psps_dto import COILS, IMAS_TO_PCS_CURRENT_SIGN
 from ip_waveform_export.export_refgen_xml import IMAS_TO_PCS_IP_SIGN, write_refgen_xml
+from ip_waveform_export.predict_psc_waveform import predict
 from psxml_rules import parse_psxml, reconstruct, req
 
 TOOL = Path(__file__).resolve().parent.parent
@@ -41,6 +43,24 @@ def files(cut, tmp_path):
 
 def _strip(tag: str) -> str:
     return tag.split("}")[-1]
+
+
+def _cli():
+    import importlib.util
+
+    import ip_waveform_export as pkg  # noqa: F401  (package importable)
+
+    spec = req(
+        importlib.util.spec_from_file_location("cli", TOOL / "ip_waveform_export.py")
+    )
+    cli = importlib.util.module_from_spec(spec)
+    req(spec.loader).exec_module(cli)
+    return cli
+
+
+def _coil_run():
+    t = np.arange(70.0, 200.0, 2.5)
+    return t, {n: 1e3 * (k + 1) + 10.0 * k * t for k, n in enumerate(COILS)}
 
 
 # ----------------------------------------------------------------------------- D20 cut
@@ -331,15 +351,7 @@ def test_debounce_warns(tmp_path):
 
 
 def test_cli_psc_config_with_cut(tmp_path, capsys):
-    import importlib.util
-
-    import ip_waveform_export as pkg  # noqa: F401  (package importable)
-
-    spec = importlib.util.spec_from_file_location("cli", TOOL / "ip_waveform_export.py")
-    spec = req(spec)
-    cli = importlib.util.module_from_spec(spec)
-    req(spec.loader).exec_module(cli)
-    rc = cli.main(
+    rc = _cli().main(
         [
             "--yaml",
             str(PSC_EXAMPLE),
@@ -354,6 +366,106 @@ def test_cli_psc_config_with_cut(tmp_path, capsys):
     d = tmp_path / "psc_config_ip_105073_psc"
     assert sorted(p.name for p in d.iterdir()) == sorted(FILES.values())
     assert "D20 window cut" in capsys.readouterr().out
+
+
+# ----------------------------------------------------------------------------- coil references
+def test_coil_constant_is_written_in_the_pcs_frame(files):
+    c, f = files
+    by_id = {s["attrib"]["id"]: s for s in parse_psxml(f["refgen"])["segments"]}
+    _, v = by_id["0"]["trajectories"]["CSPF_curr_ref"]["points"][0]
+    yaml_vals = req(c.psc)["references"]["CSPF_curr_ref"]["value"]
+    assert v == pytest.approx(IMAS_TO_PCS_CURRENT_SIGN * np.asarray(yaml_vals))
+    assert "PCS frame" in f["refgen"].read_text(encoding="ISO-8859-1")
+
+
+def test_schedule_comments_survive_a_double_dash_in_the_source(tmp_path):
+    def mutate(doc):
+        doc["psc"]["references"]["CSPF_curr_ref"]["source"] += " (--coil-run)"
+
+    d = write_psc_config(cut_design(_variant(tmp_path, mutate), T_CUT), tmp_path)
+    ET.parse(d / FILES["refgen"])
+    assert "- -coil-run" in (d / FILES["refgen"]).read_text(encoding="ISO-8859-1")
+
+
+def test_coil_runs_replace_constants_per_segment(cut, tmp_path):
+    t, cur = _coil_run()
+    d = write_psc_config(
+        cut,
+        tmp_path,
+        {"flat-top": ("runA", None), "ip_termination": ("runB", 90.0)},
+        read=lambda run: (t, cur),
+    )
+    by_id = {s["attrib"]["id"]: s for s in parse_psxml(d / FILES["refgen"])["segments"]}
+    for sid, t0, end in (("0", T_CUT, 10.5), ("41", 90.0, 2.5)):
+        pts = by_id[sid]["trajectories"]["CSPF_curr_ref"]["points"]
+        x, v = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
+        assert x[0] == 0 and x[-1] == pytest.approx(end)
+        for k, n in enumerate(COILS):
+            assert v[:, k] == pytest.approx(
+                IMAS_TO_PCS_CURRENT_SIGN * np.interp(x + t0, t, cur[n])
+            )
+    assert len(by_id["0"]["trajectories"]["CSPF_curr_ref"]["points"]) > 2
+    assert by_id["41"]["trajectories"]["CSPF_curr_ref"]["ENTRY_RULE"] == "Step"
+    assert "CSPF_curr_ref" not in by_id["42"]["trajectories"]
+    assert "CSPF_curr_ref" not in by_id["99"]["trajectories"]
+    assert by_id["22"]["trajectories"] == {}
+    text = (d / FILES["refgen"]).read_text(encoding="ISO-8859-1")
+    assert "trajectories of inverse runs in flat-top, ip_termination" in text
+    assert "runB at run time 90 s" in text
+    p = predict(cut, {"ip_too_high": [(T_CUT + 3.0, None)]}, psc_config_dir=d)
+    assert p.segment_id[-1] == 99
+
+
+def test_coil_runs_coverage_and_validation(cut, tmp_path):
+    t = np.linspace(T_CUT, T_CUT + 5.0, 4)
+    with pytest.warns(UserWarning, match="covers"):
+        d = write_psc_config(
+            cut,
+            tmp_path,
+            {"flat-top": ("runA", None)},
+            read=lambda run: (t, dict.fromkeys(COILS, t)),
+        )
+    seg0 = parse_psxml(d / FILES["refgen"])["segments"][0]
+    assert seg0["trajectories"]["CSPF_curr_ref"]["points"][-1][0] == pytest.approx(5.0)
+    with pytest.raises(ValidationError):
+        write_psc_config(
+            cut,
+            tmp_path,
+            {"nope": ("runA", None)},
+            read=lambda run: (t, dict.fromkeys(COILS, t)),
+        )
+    with pytest.raises(ValueError, match="cover the start"):
+        write_psc_config(
+            cut,
+            tmp_path,
+            {"flat-top": ("runA", None)},
+            read=lambda run: (t + 1.0, dict.fromkeys(COILS, t)),
+        )
+
+
+def test_cli_coil_run_feeds_psc_config(tmp_path, monkeypatch):
+    t, cur = _coil_run()
+    monkeypatch.setattr(
+        "ip_waveform_export.export_psps_dto.circuit_currents", lambda run: (t, cur)
+    )
+    rc = _cli().main(
+        [
+            "--yaml",
+            str(PSC_EXAMPLE),
+            "--out-dir",
+            str(tmp_path),
+            "--psc-config",
+            "--cut-at",
+            str(T_CUT),
+            "--coil-run",
+            "flat-top=runA",
+            "--coil-run",
+            "ip_termination=runB@90",
+        ]
+    )
+    assert rc == 0
+    ps = parse_psxml(tmp_path / "psc_config_ip_105073_psc" / FILES["refgen"])
+    assert len(ps["segments"][0]["trajectories"]["CSPF_curr_ref"]["points"]) > 2
 
 
 def test_ids_records_psc_clock_offset(cut, tmp_path):
@@ -506,8 +618,6 @@ def _test11(doc):
 
 
 def test_relative_hard_segments_and_escalation(tmp_path):
-    from ip_waveform_export.predict_psc_waveform import predict
-
     c = cut_design(_variant(tmp_path, _test11), T_CUT)
     d = write_psc_config(c, tmp_path)
     bt = ET.parse(d / FILES["bt"]).getroot()

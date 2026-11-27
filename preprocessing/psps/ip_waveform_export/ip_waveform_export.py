@@ -14,7 +14,8 @@ examples/ip_105073_like_with_exceptions.yaml. --psc-config (PROPOSAL, PSC-3)
 writes the four PSC mask files into <out-dir>/psc_config_<name>/ from the
 'psc:', 'events:' and 'exception_handling:' blocks (examples/ip_105073_psc.yaml).
 --cut-at T (D20) starts the schedule at designer time T (PSC clock t = 0) for
-every export. --psps-dto writes <name>_psps_dto.json in the implemented PSPS
+every export. --coil-run SEG=RUN[@T0] gives --psps-dto and --psc-config the coil
+currents of a segment from an inverse run (needs imas-python). --psps-dto writes <name>_psps_dto.json in the implemented PSPS
 exchange format psps-dto/v1.0/JSON (schema of the 2026-11-09 qualification-server
 mock) and <name>_psps_dto_extended.json (the same typed document plus what that
 schema cannot hold, listed in its properties.extensions). With
@@ -69,9 +70,9 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=[],
         metavar="SEGMENT=RUN_DIR[@T0]",
-        help="--psps-dto: coil currents of SEGMENT from the inverse run RUN_DIR "
-        "(out_nice pf_active, needs imas-python); T0 = run time of the segment start "
-        "(default: its design start)",
+        help="--psps-dto and --psc-config: coil currents of SEGMENT from the inverse "
+        "run RUN_DIR (out_nice pf_active, needs imas-python); T0 = run time of the "
+        "segment start (default: its design start)",
     )
     ap.add_argument(
         "--ids",
@@ -150,6 +151,11 @@ def main(argv: list[str] | None = None) -> int:
             print(e, file=sys.stderr)
             return 2
         print("Cut        :", cut_note(design))
+    runs = {}
+    for spec in args.coil_run:
+        seg, _, run = spec.partition("=")
+        run, _, t0 = run.partition("@")
+        runs[seg] = (run, float(t0) if t0 else None)
     if args.validate:
         limits = load_limits(args.limits)
         violations = check(design, limits)
@@ -179,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
         from ip_waveform_export.export_psc_config import write_psc_config
 
         try:
-            d = write_psc_config(design, out)
+            d = write_psc_config(design, out, runs or None)
         except ValidationError as e:
             print(e, file=sys.stderr)
             return 2
@@ -195,14 +201,9 @@ def main(argv: list[str] | None = None) -> int:
         )
 
         dto_design = design_from_pulse_design(design, {args.yaml: "converter YAML"})
-        if args.coil_run:
+        if runs:
             from ip_waveform_export.export_psps_dto import coil_currents_from_runs
 
-            runs = {}
-            for spec in args.coil_run:
-                seg, _, run = spec.partition("=")
-                run, _, t0 = run.partition("@")
-                runs[seg] = (run, float(t0) if t0 else None)
             dto_design = coil_currents_from_runs(dto_design, runs)
         for p in write_psps_dto(dto_design, out):
             print("PSPS DTO   :", p)

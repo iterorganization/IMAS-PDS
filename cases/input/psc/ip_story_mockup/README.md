@@ -116,12 +116,70 @@ window will be extended when the coil feedforward makes a full premature termina
 
 Also updated: `docs/mcm_pds.txt` of the pds repository (PDS modes block: windows, NextEnabledModes, wording ramp-down vs premature termination).
 
+## 2026-11-27 coil references from the PSC
+
+The PSC now delivers the 11 CS/PF coil-current references per segment. `psc_config/PS.xml` carries a `CSPF_curr_ref`
+SIGNAL_TRAJECTORY in every nominal and hard segment (11-dimensional POINTs `[CS3U, CS2U, CS1, CS2L, CS3L, PF1..PF6]` in the PCS
+frame = -1 x the IMAS-sign conductor current per turn, ENTRY_RULE Step; the PSC parser `parsePSXML.m` `extractTraj` splits the value
+on ',' and `trajGenClass.m:173-180` interpolates elementwise), written by the converter from the inverse runs given with
+`--coil-run` (new in `export_psc_config.py`, same syntax and reader `circuit_currents` as the psps-dto exporter). The MCLS wrapper
+`controllers/CCS/pcssp_controller_and_ps_mcls.slx` now reads KCURR's reference from the PSC bus field `psc_ref__CSPF_curr_ref`
+through a Bus Selector `PSC_cspf_sel` (SID 2756) on `PSC/1`, feeding the Goto `CSPF_curr_ref` (logger Mux, `pcssp_VS` in:8) and
+`Sum2` in:2 (-> `CSPF_curr_ref_compensated` -> KCURR `Model` in:2), in place of the From Workspace `CSPF_curr_FromWS1` (SID 2743,
+the init's `timeseries(reference_current, t_ref)` of the nominal inverse run `cases/runs/inverse_convergence_105073`, 14 coils) and
+`Selector2` (SID 2748, 14 -> 11), both deleted. Same decision as the force field: no Variant Source, the MCLS model requires
+`psc_enabled = 1` (the init refuses `mcls_enabled = 1` otherwise); the wrapper without MCLS (`pcssp_controller_and_ps.slx`) keeps
+the From Workspace reference, and the init still defines it. The builder
+`controllers/CCS/mcls/model_build/build_mcls_controller_wrapper.m` was updated (same delta under `opts.force_from_psc`); the saved
+model was edited by MATLAB job 1346814 (all_debug, scratch script `wire_cspf_from_psc.m`, pre-edit backup
+`/scratch/users/schneim/claude_tmp/coilref_wire/pcssp_controller_and_ps_mcls.pre-edit.slx`, scratch purged after 60 days), verified
+statically by unzipping and comparing the block and line lists before and after (exactly the three blocks and six lines above
+change; the other changed members are metadata) and by `test_mcls_block_standalone` part 2 (diagram update OK in 38 s with this
+folder's `psc_config/`, so the 11-dimensional trajectories parse in the real PSC).
+
+Sign finding: the yaml constants `psc.references.CSPF_curr_ref` are in the IMAS sign (slice values of the case-E inverse run; the
+psps-dto exporter reads them as IMAS-sign IDS waveforms and negates them on writing). Until today PS.xml wrote them unchanged, i.e.
+opposite to the frame KCURR works in (`ip_sign` x IMAS = -IMAS for 105073: CS3U +18.3 kA at 115.8 s,
+`muscle_controller_NICE_IMAS_iter_init.m:147-150`, `controller_input_preprocess.m:19-20`); harmless while the PSC output was not
+wired. The converter now writes the constant x `IMAS_TO_PCS_CURRENT_SIGN` (= -1); the constant is only the fallback for a segment
+without `--coil-run` (none in this case). Verified on the data: segment 0's first POINT is CS3U +18443 A = -1 x the design run's
+-18443.2 A at 115.8176 s.
+
+Mapping and coverage: `flattop` and `rampdown` from the design run `cases/runs/inverse_convergence_105073_design_20261122_224152` at
+the design start (run time = designer time; 7 and 13 points, rampdown covered 60.06 of 70.35 s, the last value held after);
+`eof_rampdown_a` (21) from the T1 run `cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814` at 119.55 s (27
+points); `eof_rampdown_b` (23) from T1 at 127.026 s (27 points); `prem_term_slow` (42) from T1 at 134.55 s (90 points, 26.87 of 60.1
+s covered); `prem_term_fast` (41) from the T3 run
+`cases/runs/inverse_convergence_105073_T3_z_exc_termination_psibtorax_20261124_011648` at 130.654 s (18 points, 5.86 of 8.05 s
+covered). `z_hold` (22, soft, Ipl_ref only) and STOP carry no coil trajectory (hold last; STOP holds the last value of the segment
+before it). Nothing is extrapolated.
+
+Replay (the Python PSC replay `predict_psc_waveform` internals on this folder's `psc_config/`, 1 ms ticks, CSPF_curr_ref read per
+tick; steps in A at a segment entry, order CS3U CS2U CS1 CS2L CS3L PF1 PF2 PF3 PF4 PF5 PF6): nominal 0 -> 1 at 147.702 s continuous
+(0 A), largest one-tick change inside the segments 1.1 A. `end_of_flux` at 119.55 s: 21 entered at 119.551 s with +548 -33 -148 +78
++8 -169 -587 +414 -555 +736 -352 (largest 0.74 kA on PF5: design-run value vs T1-run value at 119.55 s); 21 -> 23 at 127.029 s and
+23 -> 42 at 134.554 s within 1 A (same T1 trace, continuous); largest one-tick change 8.6 A; STOP at 194.656 s. `z_excursion` at 130
+s inside 23 -> 41 at 130.001 s: +257 +381 +775 +269 +33 +491 +72 +393 +597 -250 -3 (largest 0.78 kA, CS1). `z_excursion` at 140 s
+inside 42 -> 41 at 140.001 s: -1191 -4112 -9955 -998 -1221 -2336 -2494 -3914 -8759 +3597 +316 (largest 10 kA on CS1): the 41
+trajectory is the T3 run re-timed at its design entry 130.654 s (12.74 MA), while 42 at 140 s is at 10.83 MA, so a 41 entered late
+from 42 steps to the coil currents of a 12.7 MA plasma. Open point: the Ipl_ref of 41 ramps from the entry value (FUNCTION), the
+coil vector cannot (no vector FUNCTION in the PSC), so either one T3-like run per expected entry or an entry-rule Linear blend (0.5
+s, which would also blend force_control_mode) would be needed.
+
+Regenerated on 2026-11-27 with the converter call of the "Regenerate" section plus the six `--coil-run` arguments and
+`make_mcls_psc_config.py`: only `psc_config/PS.xml` changed (243 -> 449 lines, `xmllint --noout` OK); BTree.xml, PSCIntConfig.xml,
+PSCGlobalMonConfig.xml, the RefGen file and the four JSONs are byte-identical to the previous files; the `pulse_schedule` IDS has
+identical content (Ip reference, time, 3 events; the HDF5 bytes differ only internally, the files in `ids/` were kept). Converter
+tests +5 (`tests/test_psc_config.py`), CI checks equal to the baseline. No simulation was run for these changes; the run is `sbatch
+--chdir=<repo> --export=ALL,PDS_REPO=<repo>,VARIANT=ip_story_mockup workflows/evolutive_controller/run_psc_cases.sh` (after `mkdir
+-p cases/runs/psc_logs`), to be launched on the user's go.
+
 ## Files
 
 | File | What | Source or generated |
 |---|---|---|
 | [ip_story_mockup.yaml](ip_story_mockup.yaml) | design file: Ip waveform, segments, events, exception handling, mode library (`forced_in` = forced MCLS modes, read by `make_mcls_psc_config.py --design` and by the psps-dto exporter) | source (edited by hand): PSC configuration |
-| [psc_config/](psc_config/) | PS.xml, BTree.xml, PSCGlobalMonConfig.xml, PSCIntConfig.xml with the `force_control_mode` output | generated (converter + `make_mcls_psc_config.py`, below); differ from the files of the run of job 1341473 by the name, the escalation wording in comments (2026-11-24), the segment 42 FUNCTION reference (2026-11-26), the BTree.xml tick order, the segment splits 0/1 and 21/23, 0.2 MA/s and the renames (2026-11-27), see above |
+| [psc_config/](psc_config/) | PS.xml, BTree.xml, PSCGlobalMonConfig.xml, PSCIntConfig.xml with the `force_control_mode` output; since 2026-11-27 PS.xml carries the per-segment `CSPF_curr_ref` trajectories of the `--coil-run` inverse runs (PCS frame) | generated (converter + `make_mcls_psc_config.py`, below); differ from the files of the run of job 1341473 by the name, the escalation wording in comments (2026-11-24), the segment 42 FUNCTION reference (2026-11-26), the BTree.xml tick order, the segment splits 0/1 and 21/23, 0.2 MA/s and the renames (2026-11-27), see above |
 | [ip_story_mockup_refgen.xml](ip_story_mockup_refgen.xml) | RefGen schedule export of the same design | generated (converter `--refgen`) |
 | [ids/](ids/) | `pulse_schedule` IDS of the design (HDF5, DD 4.0.0: nominal Ip reference 115.817598 -> 218.054424 s, segment events 0, 1 and 99) | generated (converter `--ids`, 2026-11-27, after the split) |
 | [mcls_table.yaml](mcls_table.yaml) | MCLS mode table (completed at run time by `controllers/CCS/mcls/mcls_load_table.m`) | source (edited by hand): executed MCLS table; option A windows in pulse time and MCM3 `premature_termination` since 2026-11-27 (the run of job 1341473 read the wide windows and the name `termination`) |
@@ -139,6 +197,9 @@ python preprocessing/psps/ip_waveform_export/ip_waveform_export.py --yaml cases/
 python preprocessing/psps/make_mcls_psc_config.py <dir>/psc_config_ip_story_mockup <dir>/psc_config \
     --design cases/input/psc/ip_story_mockup/ip_story_mockup.yaml --mcls-table cases/input/psc/ip_story_mockup/mcls_table.yaml
 ```
+
+Since 2026-11-27 the first command also takes the six `--coil-run` arguments listed below (they feed `--psc-config` as well as
+`--psps-dto`; without them PS.xml falls back to the constant `CSPF_curr_ref`).
 
 then copy `<dir>/psc_config/`, `<dir>/ip_story_mockup_refgen.xml` and `<dir>/ids/` to `cases/input/psc/ip_story_mockup/`
 (`--ids` needs imas-python, e.g. the module `IMAS-MUSCLE3/1.0.0-intel-2025b-pds`). The forced MCLS modes come from the design
