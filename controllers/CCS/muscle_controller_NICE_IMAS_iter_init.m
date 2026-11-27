@@ -221,9 +221,16 @@ if instance.reuse_instance()
     %% fixed parameters (Constant blocks on the module inputs)
     schedulingVar_KCURR = 0;                    % KCURR gain region
     IpControlMode_RZIp = 0;                     % RZIp without Ip control (its scheduling variable is measured)
-    VSIpScaling = 1;                            % VS action scaled with 1 Ip_ref, 2 Ip_est
+    VSIpScaling = 1;                            % VS action scaled with 1 Ip_ref, 2 Ip_est (wrapper without MCLS only; the MCLS model takes both scalings from its table, the VS mode in:12 unguarded: no check)
     SchedulingVar_ShapeContr = VSControlMode;   % gain region of shapeIp_CCS (its two regions are identical today)
-    SCIpScaling = setting('SC_Ip_scaling', 1);  % shape action scaled with 0 nominal Ip, 1 Ip_ref, 2 Ip_est
+    SCIpScaling = setting('SC_Ip_scaling', 1);  % shape action scaled with 0 nominal Ip, 1 Ip_ref, 2 Ip_est (wrapper without MCLS only)
+    if mcls_enabled && ~mcls_shape_enable && any([MCMode.SCIpScaling] ~= SCIpScaling)
+        k = find([MCMode.SCIpScaling] ~= SCIpScaling);
+        error('muscle_controller_NICE_IMAS_iter_init:mcls', ['mode(s) %s: table SCIpScaling %s differs from SC_Ip_scaling %g; the MCLS model ' ...
+              'always takes the Ip-scaling selector from the table (MCLS out:5 -> ShapeIp in:17), so with the shape mode held by the ' ...
+              'overlay setting shape_control the table SCIpScaling must equal SC_Ip_scaling (or set mcls_shape_enable 1)'], ...
+              strjoin(strtrim(mcls_info.MCModeNames(k)), ', '), mat2str([MCMode(k).SCIpScaling]), SCIpScaling);
+    end
     xp_flux_at_ref = setting('xp_flux_at_ref', 0);   % 1: mode-3 psi_xp at the reference X-point (muscle_nice2control.m)
     if xp_flux_at_ref && ShapeIpControlMode == 3
         logger.info(['xp_flux_at_ref = 1: psi_xp read at the reference X-point; without a saddle in NICE, ' ...

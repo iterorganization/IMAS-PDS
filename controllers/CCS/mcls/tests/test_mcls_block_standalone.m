@@ -3,15 +3,19 @@ function test_mcls_block_standalone(repo, ccs, do_update)
 %
 % Part 1 (no Simulink): the block script controllers/CCS/mcls/third_party/MCLS.m (chart_150 of the pcssp-iter library,
 % modified in 4 lines for R2025b code generation, see PROVENANCE.md there) is called as a plain MATLAB function (its
-% persistent iactualmode reset with `clear MCLS`) over t = 0:0.1:10 s with synthetic inputs, for the committed mode
-% table of the case ip_story_mockup, loaded with controllers/CCS/mcls/mcls_load_table.m:
-%   story       cases/input/psc/ip_story_mockup/mcls_table.yaml: Ipl_est = 15.02 MA - 0.5 MA/s * t (PCS frame),
-%               ForceControlMode 0, then 3 for 7 <= t < 9 s, then 0 again: mode 1 (flattop_gaps: VS 3, Ip 1, Shape 4,
-%               SCIp 1) while Ipl_est >= 13.5 MA (t <= 3.0 s), mode 2 (rampdown_position: 3/1/0/1) from the first tick
-%               below 13.5 MA (t = 3.1 s), mode 3 (termination: 3/1/0/2) from t = 7 s (forced), still 3 after the
-%               force returns to 0 (MCM3 lists only itself). A note line prints, for the record, the Ip-window and
-%               Ipmin tests of mode 1 for an IMAS-signed Ip (-15 MA, the sign the wrapper would feed WITHOUT its
-%               Gain -1): it documents why the wrapper negates Ip (printed only, not checked).
+% persistent iactualmode reset with `clear MCLS`) over pulse time t = 150:0.1:160 s (the wrapper feeds the MCLS
+% Clock + t_offset = pulse time), for the committed mode table of the case ip_story_mockup, loaded with
+% controllers/CCS/mcls/mcls_load_table.m:
+%   story       cases/input/psc/ip_story_mockup/mcls_table.yaml: Ipl_est (PCS frame) along the nominal ramp-down knots
+%               of the table header (150.017598 s 14.581 MA, 155.417598 s 13.473 MA, extended linearly), ForceControlMode
+%               0, then the last mode for 157 <= t < 159 s, then 0 again. The expected mode sequence comes from the
+%               table itself (expected_modes: the transition rule of MCLS.m lines 19-23, 28, 56-62, 141-153, for a table
+%               without enabling conditions whose modes list themselves first in NextEnabledModes): mode 1 (flattop_gaps)
+%               while its time/Ip windows hold, mode 2 (rampdown_position) from the first tick where only its windows
+%               hold (155.3 s), the forced mode from 157 s, still forced after the force returns to 0 (it lists only
+%               itself); VS/Ip/Shape/SCIpScaling of each tick = the table row of the expected mode. A note line prints,
+%               for the record, the Ip-window and Ipmin tests of mode 1 for an IMAS-signed Ip (-15 MA, the sign the
+%               wrapper would feed WITHOUT its Gain -1): it documents why the wrapper negates Ip (printed only, not checked).
 % Part 2 (Simulink, needs PCS_PATH and the module chain of ../model_build/build_mcls_controller.sh): load_system of
 % controllers/CCS/pcssp_controller_and_ps_mcls.slx, print the port connections of the MCLS block (only if the optional
 % debug helper mcls_print_ports.m is on the path) and of the modules it drives and, when do_update, a diagram update
@@ -33,7 +37,7 @@ fprintf('MCLS script %s\n', which('MCLS'));
 diary_dir = tempname; mkdir(diary_dir);
 nfail = 0;
 % ------------------------------------------------------------------ part 1: the script as a function
-tv = 0:0.1:10;
+tv = 150:0.1:160;
 % story (case ip_story_mockup)
 Sx = table_struct(fullfile(repo, 'cases', 'input', 'psc', 'ip_story_mockup', 'mcls_table.yaml'), fullfile(diary_dir, 'story_diary.txt'));
 % the IMAS-sign case, shown for the record (printed, not checked): with Ipl_est = -15 MA the Ip-window test of mode 1
@@ -41,24 +45,26 @@ Sx = table_struct(fullfile(repo, 'cases', 'input', 'psc', 'ip_story_mockup', 'mc
 fprintf('  note: with Ipl_est = -15 MA, Ip0intervals test of mode 1 (MCLS.m:61) is %d; Ipmin test (:66) would be alarm 2 = %d\n', ...
     -15e6 >= Sx.MCMode(1).Ip0intervals, -15e6 < Sx.MCMode(1).Ipmin);
 clear MCLS
-ipl = 15.02e6 - 0.5e6 * tv;
-force = zeros(size(tv)); force(tv >= 7 - 1e-9 & tv < 9 - 1e-9) = 3;
+M = Sx.MCMode;
+ipl = interp1([150.017598 155.417598], [14.581e6 13.473e6], tv, 'linear', 'extrap');
+force = zeros(size(tv)); force(tv >= 157 - 1e-9 & tv < 159 - 1e-9) = numel(M);
 out = run_script(Sx, tv, ipl, force);
-exp_cmi = ones(size(tv)); exp_cmi(ipl < 13.5e6) = 2; exp_cmi(tv >= 7 - 1e-9) = 3;
+exp_cmi = expected_modes(M, Sx.StartingMode, tv, ipl, force);
 bad = out.cmi ~= exp_cmi;
 if any(bad)
-    fprintf('  FAIL story: ControlModeIndex differs at t = %s\n', mat2str(tv(bad)));
+    fprintf('  FAIL story: ControlModeIndex differs at t = %s (expected %s, got %s)\n', mat2str(tv(bad)), mat2str(exp_cmi(bad)), mat2str(out.cmi(bad)));
     nfail = nfail + 1;
 else
-    fprintf('  OK   story: mode 1 (|Ip| >= 13.5 MA) -> 2 (t = %.1f s) -> 3 (forced, t = 7 s) -> 3 (held after the force, t >= 9 s)\n', tv(find(exp_cmi == 2, 1)));
+    ch = [true diff(exp_cmi) ~= 0];
+    fprintf('  OK   story: modes %s at t = %s s\n', mat2str(exp_cmi(ch)), mat2str(tv(ch)));
 end
-tab = [1 3 1 4 1; 2 3 1 0 1; 3 3 1 0 2];   % mode, VS, Ip, Shape, SCIpScaling (mcls_table.yaml of the story)
+tab = [[M.VSControlMode]' [M.IpControlMode]' [M.ShapeIpControlMode]' [M.SCIpScaling]'];   % one row per mode
 got = [out.vs; out.ip; out.shape; out.scip]';
-wantt = tab(exp_cmi, 2:5);
+wantt = tab(exp_cmi, :);
 if any(got(:) ~= wantt(:))
     fprintf('  FAIL story: VS/Ip/Shape/SCIpScaling do not follow the mode table\n'); nfail = nfail + 1;
 else
-    fprintf('  OK   story: VS/Ip/Shape/SCIpScaling follow the table (1: 3/1/4/1, 2: 3/1/0/1, 3: 3/1/0/2)\n');
+    fprintf('  OK   story: VS/Ip/Shape/SCIpScaling follow the table %s\n', mat2str(tab));
 end
 fprintf('RESULT part1 %s (%d failure(s))\n', pick(nfail == 0, 'OK', 'FAIL'), nfail);
 % ------------------------------------------------------------------ part 2: the wrapper
@@ -111,13 +117,28 @@ function T = table_struct(yml, diaryfile)
 fprintf('table %s: %d mode(s) [%s]\n', yml, numel(T.MCMode), strjoin(strtrim(T.info.MCModeNames), ', '));
 end
 
+function cmi = expected_modes(M, m, tv, ipl, force)
+% mode per tick from the table: a non-zero force sets the mode; then, among the modes of NextEnabledModes whose time and
+% Ip windows hold at this tick, the first listed wins; none holding: the mode stays (MCLS.m lines 19-23, 56-62, 136,
+% 141-153; the enabling conditions do not enter TransitionMatrix, line 136)
+assert(all(arrayfun(@(j) M(j).NextEnabledModes(1) == j, 1:numel(M))), 'expected_modes: every mode must list itself first in NextEnabledModes');
+cmi = zeros(size(tv));
+for k = 1:numel(tv)
+    if round(force(k)) ~= 0, m = round(force(k)); end
+    nx = M(m).NextEnabledModes(M(m).NextEnabledModes > 0);
+    ok = arrayfun(@(j) tv(k) >= M(j).time0intervals && tv(k) <= M(j).time0intervalf && ipl(k) >= M(j).Ip0intervals && ipl(k) <= M(j).Ip0intervalf, nx);
+    if any(ok), m = nx(find(ok, 1)); end
+    cmi(k) = m;
+end
+end
+
 function out = run_script(T, tv, ipl, force)
-% call MCLS.m (chart_150, 33 arguments) with neutral inputs as the wrapper feeds them
+% call MCLS.m (chart_150, 33 arguments) with neutral inputs as the wrapper feeds them (tv = pulse time)
 n = numel(tv);
 out = struct('cmi', zeros(1, n), 'vs', zeros(1, n), 'ip', zeros(1, n), 'shape', zeros(1, n), 'scip', zeros(1, n), ...
     'alarms', false(T.NAlarms, n), 'actions', zeros(5, n));
 for k = 1:n
-    [cmi, shape, ip, vs, scip, ~, ~, ~, kick, ~, hl, lh, fwhlp, esd, alarms, ~] = MCLS(tv(k) + 84.317598, ...
+    [cmi, shape, ip, vs, scip, ~, ~, ~, kick, ~, hl, lh, fwhlp, esd, alarms, ~] = MCLS(tv(k), ...
         zeros(11, 1), 0, 0, ipl(k), 6.2, 0.25, 0, 0.9, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, zeros(11, 1), force(k), ...
         T.MCMode, T.StartingMode, T.NAlarms, T.NEnablingConditions, 0, 0, 0, 0, 0, 0, 0);
     out.cmi(k) = cmi; out.vs(k) = vs; out.ip(k) = ip; out.shape(k) = shape; out.scip(k) = scip;
@@ -141,7 +162,7 @@ w('Rxp_ref', timeseries([5.12 5.12], t)); w('Zxp_ref', timeseries([-3.30 -3.30],
 w('Gaps_ref', timeseries(zeros(62, 2), t)); w('dPsi_ref', timeseries(zeros(62, 2), t)); w('CSPF_curr_ref', timeseries(zeros(2, 14), t));
 w('enable_KCURR', 1); w('IpControlMode_KCURR', 1); w('schedulingVar_KCURR', 0);
 w('enable_RZIp', 0); w('IpControlMode_RZIp', 0); w('enable_VS', 1); w('VSControlMode', 3);
-w('VSIpScaling', 1); w('SchedulingVar_ShapeContr', 3); w('ShapeIpControlMode', 4); w('SCIpScaling', 1);
+w('SchedulingVar_ShapeContr', 3); w('ShapeIpControlMode', 4);
 w('IpControlMode', 0); w('AllocatorMode', 1); w('usePSModel', 1); w('in_out_dt', 0.001);
 w('zdot_disturbance', 0); w('zdot_filter', 0); w('nice_signs', 1); w('DEBUG_LOG', false);
 w('t_start', 84.317598); w('t_max', 86.9986); w('psc_enabled', 1); w('t_offset', 84.317598);

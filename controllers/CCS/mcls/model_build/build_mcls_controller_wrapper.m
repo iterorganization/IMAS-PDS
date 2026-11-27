@@ -43,11 +43,13 @@ function build_mcls_controller_wrapper(ccs, cfgdir, mcls_table, opts)
 %   (shapeIp_CCS) in:16; Constant13 2217 'IpControlMode' -> Model2 in:18 (both constants kept as the "guard off"
 %   inputs of two Switch blocks; shapeIp_CCS compares its mode input every tick: Enabled subsystems with reset,
 %   output ramped over Time2Enable = 1 s, so an MCLS output can drive in:16 at run time).
-%   untouched (MCLS values logged only): Constant12 2216 'SCIpScaling' -> Model2 in:17 (coding
-%   mismatch VERIFIED in shapeIp_CCS.slx system_201.xml: Multiport Switch SID 208 'Zero-based contiguous', control
-%   EnableIplScaling 202, data ports 0 = Ipl_nominal 203, 1 = Ipl_ref 204, 2 = Ipl_est 205, output / Ipl_nominal
-%   (Divide6 207); the controller init sets SCIpScaling = 1 = Ip_ref, whereas the MCLS table's SCIpScaling follows the
-%   old-framework mask coding 0 off / 1 nominal / 2 estimated); Constant11 2212 'VSIpScaling' -> Model3 in:13.
+%   scalings replaced, unguarded (first wired on 2026-11-27 by wire_mcls_scalings.m, job 1346739): Constant12 2216
+%   'SCIpScaling' -> Model2 in:17 becomes MCLS/5; Constant11 2212 'VSIpScaling' -> Model3 in:13 becomes MCLS/6. Codings
+%   VERIFIED: shapeIp_CCS.slx system_201.xml Multiport Switch SID 208 'Zero-based contiguous', control EnableIplScaling
+%   202, data ports 0 = Ipl_nominal 203, 1 = Ipl_ref 204, 2 = Ipl_est 205, output / Ipl_nominal (Divide6 207);
+%   pcssp_VS.slx Switch5 SID 394 'u2 > 1.5': Ipl_est, else Ipl_ref. The MCLS library mask text calls 1 'nominal Ip'
+%   (mcls_library_defaults.yaml), which both modules read as Ip_ref; the init's SCIpScaling (SC_Ip_scaling) and
+%   VSIpScaling act only in the wrapper without MCLS.
 % Dispatch (pcs XPT02 MCA_CCS, fenix_iter.slx system_8688.xml SIDs 12278/12284; mode note
 % docs/psps/work_notes/magnetic_mode_variables_decoded_2026-11-04.md section 3 in the PDS main repository):
 % KCURR in:6 = (IpControlMode == 1), RZIp in:9 = (IpControlMode == 2), both boolean as the constants were (job 1317139).
@@ -109,8 +111,9 @@ p = @(b) [mdl '/' b];
 chk(p('Constant'), 'Value', 'IpControlMode_KCURR'); chk(p('Constant8'), 'Value', 'IpControlMode_RZIp');
 chk(p('Constant6'), 'Value', 'VSControlMode'); chk(p('Constant14'), 'Value', 'ShapeIpControlMode');
 chk(p('Constant13'), 'Value', 'IpControlMode'); chk(p('Constant12'), 'Value', 'SCIpScaling');
+chk(p('Constant11'), 'Value', 'VSIpScaling');
 chk(p('PSC'), 'ReferencedSubsystem', 'PSC');
-for b = {'Constant', 'Constant8', 'Constant6', 'Constant14', 'Constant13', 'Constant12', 'Model', 'Model1', 'Model2', 'Model3', 'Equal4', 'PSC', 'Clock'}
+for b = {'Constant', 'Constant8', 'Constant6', 'Constant14', 'Constant13', 'Constant12', 'Constant11', 'Model', 'Model1', 'Model2', 'Model3', 'Equal4', 'PSC', 'Clock'}
     fprintf('SOURCE %-10s SID %s\n', b{1}, get_param(p(b{1}), 'SID'));
 end
 delete_line(mdl, 'Constant/1', 'Model/6');      delete_block(p('Constant'));
@@ -118,6 +121,8 @@ delete_line(mdl, 'Constant8/1', 'Model1/9');    delete_block(p('Constant8'));
 delete_line(mdl, 'Constant6/1', 'Equal4/1');    delete_line(mdl, 'Constant6/1', 'Model3/12'); delete_block(p('Constant6'));
 delete_line(mdl, 'Constant14/1', 'Model2/16');  % kept as "guard off" input of MCLS_shape_sw
 delete_line(mdl, 'Constant13/1', 'Model2/18');  % kept as "guard off" input of MCLS_ipmode_sw
+delete_line(mdl, 'Constant12/1', 'Model2/17');  delete_block(p('Constant12'));
+delete_line(mdl, 'Constant11/1', 'Model3/13');  delete_block(p('Constant11'));
 % ---- layout: below the lowest block of the source model (Clock 2526 at y 2125-2145)
 x0 = -1250; y0 = 2300;
 C = @(nm, val, x, y) add_block('simulink/Sources/Constant', p(nm), 'Value', val, 'Position', [x y x+70 y+20]);
@@ -226,7 +231,7 @@ add_block('simulink/Signal Routing/Switch', p('MCLS_shape_sw'), 'Criteria', 'u2 
 add_block('simulink/Signal Routing/Switch', p('MCLS_ipmode_sw'), 'Criteria', 'u2 > Threshold', 'Threshold', '0.5', 'Position', [xd+200 y0+200 xd+240 y0+260]);
 L('MCLS/2', 'MCLS_shape_sw/1'); L('MCLS_shape_en/1', 'MCLS_shape_sw/2'); L('Constant14/1', 'MCLS_shape_sw/3'); L('MCLS_shape_sw/1', 'Model2/16');
 L('MCLS/3', 'MCLS_ipmode_sw/1'); L('MCLS_shape_en/1', 'MCLS_ipmode_sw/2'); L('Constant13/1', 'MCLS_ipmode_sw/3'); L('MCLS_ipmode_sw/1', 'Model2/18');
-% SCIpScaling (MCLS/5) stays unconnected to Model2/17 (coding mismatch, see header); logged below.
+L('MCLS/5', 'Model2/17'); L('MCLS/6', 'Model3/13');               % SCIpScaling -> shapeIp_CCS, VSIpScaling -> pcssp_VS
 % logger: [ControlModeIndex Shape Ip VS SCIp VSIp SNU CLA kick RST HL LH FWHLP ESD force Ipl_est time], alarms, conditions
 add_block('simulink/Signal Routing/Mux', p('MCLS_mux'), 'Inputs', '17', 'Position', [xd y0+300 xd+10 y0+640]);
 for k = 1:14, L(sprintf('MCLS/%d', k), sprintf('MCLS_mux/%d', k)); end
@@ -319,7 +324,7 @@ w('Rxp_ref', timeseries([5.12 5.12], t)); w('Zxp_ref', timeseries([-3.30 -3.30],
 w('Gaps_ref', timeseries(zeros(62, 2), t)); w('dPsi_ref', timeseries(zeros(62, 2), t)); w('CSPF_curr_ref', timeseries(zeros(2, 14), t));
 w('enable_KCURR', 1); w('IpControlMode_KCURR', 1); w('schedulingVar_KCURR', 0);
 w('enable_RZIp', 0); w('IpControlMode_RZIp', 0); w('enable_VS', 1); w('VSControlMode', 3);
-w('VSIpScaling', 1); w('SchedulingVar_ShapeContr', 3); w('ShapeIpControlMode', 4); w('SCIpScaling', 1);
+w('SchedulingVar_ShapeContr', 3); w('ShapeIpControlMode', 4);
 w('IpControlMode', 0); w('AllocatorMode', 1); w('usePSModel', 1); w('in_out_dt', 0.001);
 w('zdot_disturbance', 0); w('zdot_filter', 0); w('nice_signs', 1); w('DEBUG_LOG', false);
 w('t_start', 84.317598); w('t_max', 86.9986); w('psc_enabled', 1); w('t_offset', 84.317598);
