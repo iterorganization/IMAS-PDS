@@ -25,8 +25,8 @@ build_schedule):
   trajectory and give the same result).
   The BT (unchanged) plays a segment's trajectories with ``signal="all"`` for the nominal and the
   HARD segments only; the SOFT overlays name ``Ipl_ref`` and leave force_control_mode on the base
-  trajectory (0). Hence a non-zero value is effective in HARD segments (ip_termination,
-  eof_termination): "the PSC forces a magnetic control mode from a hard segment".
+  trajectory (0). Hence a non-zero value is effective in HARD segments (prem_term_fast,
+  prem_term_slow, eof_rampdown_b): "the PSC forces a magnetic control mode from a hard segment".
 * BTree.xml, PSCGlobalMonConfig.xml: copied unchanged.
 
 The MCLS block (controllers/CCS/mcls/third_party/MCLS.m lines 19-23) applies ``iactualmode = round(ForceControlMode)`` whenever it
@@ -34,7 +34,8 @@ is non-zero, on every tick; 0 = the MCLS decides.
 
 The ``mcm`` index is what the MCLS executes: the 1-based position of the mode in the MCLS table. With
 ``--mcls-table`` every forcing mode must sit at that position under the same Name, and every library mode
-present in the table (by Name) must have ``vs_kz_scaling`` equal to the row's ``VSKzScaling`` (both default 1).
+present in the table (by Name) must have ``vs_kz_scaling`` equal to the row's ``VSKzScaling`` (both default 1)
+and, when either side gives it, ``next`` equal to the row's ``NextEnabledModes``.
 
 usage: make_mcls_psc_config.py <src_dir> <dst_dir> --design <yaml> [--mcls-table <mcls_table.yaml>]
 example: cases/input/psc/test12_story (README.md of that folder).
@@ -72,12 +73,23 @@ def forced_modes(design, table=None):
         rows = yaml.safe_load(Path(table).read_text())["modes"]
         names = [m["Name"] for m in rows]
         kz_table = {m["Name"]: m.get("VSKzScaling", 1) for m in rows}
+        next_table = {m["Name"]: m.get("NextEnabledModes") for m in rows}
     forced, by = {}, {}
     for mode, e in lib.items():
         kz = (e or {}).get("vs_kz_scaling", 1)
         if names is not None and mode in kz_table and kz != kz_table[mode]:
             sys.exit(
                 f"mode {mode!r}: vs_kz_scaling {kz} != VSKzScaling {kz_table[mode]} of {table}"
+            )
+        nxt = (e or {}).get("next")
+        if (
+            names is not None
+            and mode in next_table
+            and (nxt is not None or next_table[mode] is not None)
+            and list(nxt or []) != list(next_table[mode] or [])
+        ):
+            sys.exit(
+                f"mode {mode!r}: next {nxt} != NextEnabledModes {next_table[mode]} of {table}"
             )
         segs = (e or {}).get("forced_in") or []
         if not segs:

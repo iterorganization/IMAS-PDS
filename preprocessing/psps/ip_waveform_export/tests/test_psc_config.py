@@ -610,14 +610,17 @@ def _make_mcls(files, tmp_path, modes, table=None):
 
 def test_mcls_forced_in_sets_force_control_mode(files, tmp_path):
     modes = {
-        "a": {"mcm": 1},
+        "a": {"mcm": 1, "next": [1, 2]},
         "term": {
             "mcm": 2,
             "vs_kz_scaling": 1.5,
             "forced_in": ["ip_termination", "eof_termination"],
         },
     }
-    table = [{"Name": "a"}, {"Name": "term", "VSKzScaling": 1.5}]
+    table = [
+        {"Name": "a", "NextEnabledModes": [1, 2]},
+        {"Name": "term", "VSKzScaling": 1.5},
+    ]
     got = _make_mcls(files, tmp_path, modes, table)
     assert got == {
         "flat-top": "0.0",
@@ -647,6 +650,16 @@ def test_mcls_forced_in_sets_force_control_mode(files, tmp_path):
             {"m": {"mcm": 1, "vs_kz_scaling": 1.5, "forced_in": ["ip_termination"]}},
             [{"Name": "m"}],
             "VSKzScaling 1 of",
+        ),
+        (
+            {"m": {"mcm": 1, "next": [1, 2], "forced_in": ["ip_termination"]}},
+            [{"Name": "m", "NextEnabledModes": [1]}],
+            "NextEnabledModes",
+        ),
+        (
+            {"m": {"mcm": 1, "forced_in": ["ip_termination"]}},
+            [{"Name": "m", "NextEnabledModes": [1]}],
+            "NextEnabledModes",
         ),
     ],
 )

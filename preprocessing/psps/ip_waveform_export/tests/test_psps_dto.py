@@ -404,7 +404,9 @@ def test_modes_windows_and_catalogue_refs() -> None:
     _, v = segment_values(build_dto(two_file_design())[0])[1]
     (mode,) = v["modes"]["value"]
     m = mode["value"]
-    assert m["t0s"]["value"] == 0.0 and m["t0f"]["value"] == pytest.approx(45.0)
+    assert m["t0s"]["value"] == 0.0 and m["t0f"]["value"] == pytest.approx(
+        40.0
+    )  # [10, 55] clipped to the 40 s segment
     assert (m["ip0s"]["value"], m["ip0f"]["value"]) == (2_000_000, 15_000_000)
     assert m["shape_control_ref"]["value"]["name"]["value"] == "Gaps"
     assert m["ip_control_ref"]["value"]["name"]["value"] == "Integrated CS/PF"
@@ -412,6 +414,56 @@ def test_modes_windows_and_catalogue_refs() -> None:
     assert m["current_limit_avoidance"]["value"] is True
     xp = m["transition_conditions"]["value"]["transition_conditions_xp_in_box"]["value"]
     assert xp["enabled"]["value"] is True and xp["r"]["value"] == pytest.approx(5.05)
+
+
+def test_mode_windows_clipped_overlapping_and_priority() -> None:
+    """Windows are clipped to the segment; a mode whose t window misses it is skipped;
+    overlapping_modes = the other modes with intersecting t AND Ip windows (indices =
+    mcm, else library position), overlapping_modes_priority = the library 'next'."""
+    design = two_file_design()
+    design["mode_library"]["lim"]["next"] = [1, 2]
+    design["mode_library"]["div"]["mcm"] = 7
+    s0, s1, s2 = design["segments"][:3]
+    s0["modes"]["div"] = {"t": [20, 30], "ip": [0, 2]}  # misses [0, 10]: skipped
+    s1["modes"]["lim"] = {
+        "t": [0, 20],
+        "ip": [16, 17],
+    }  # clipped to [10, 20]; Ip disjoint
+    s2["modes"]["lim"] = {
+        "t": [95, 120],
+        "ip": [15, 16],
+    }  # t [95, 100] and Ip [15, 15.5]
+    dto, ext = build_dto(design)
+    vals = [v for _, v in segment_values(dto)]
+
+    def modes(v):
+        return {m["value"]["name"]["value"]: m["value"] for m in v["modes"]["value"]}
+
+    assert list(modes(vals[0])) == ["lim"]
+    assert any(
+        u["field"] == "modes[]" and "rampup/div" in u["where"] for u in unfilled(ext)
+    )
+    m1 = modes(vals[1])
+    assert (m1["lim"]["t0s"]["value"], m1["lim"]["t0f"]["value"]) == (0.0, 10.0)
+    assert (
+        m1["lim"]["overlapping_modes"]["value"] == []
+        and m1["div"]["overlapping_modes"]["value"] == []
+    )
+    m2 = modes(vals[2])
+    assert (m2["lim"]["t0s"]["value"], m2["lim"]["t0f"]["value"]) == pytest.approx(
+        (45.0, 50.0)
+    )
+    assert m2["div"]["overlapping_modes"]["value"] == [
+        1
+    ]  # lim: no mcm, library position 1
+    assert m2["lim"]["overlapping_modes"]["value"] == [7]  # div: mcm 7
+    assert m2["lim"]["overlapping_modes_priority"]["value"] == [1, 2]
+    # div has no 'next': empty, then padded with 0 to lim's length (one array type per list)
+    assert m2["div"]["overlapping_modes_priority"]["value"] == [0, 0]
+    assert {u["field"] for u in unfilled(ext)} >= {
+        "modes[].overlapping_modes_priority",
+        "modes[]",
+    }
 
 
 def test_mode_window_display_units() -> None:

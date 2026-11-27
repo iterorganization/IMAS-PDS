@@ -64,7 +64,16 @@ Two outputs per design:
 Decisions (derived from the mock, to be confirmed by the PSPS team):
 
 * time base: ``xValues`` and the mode windows ``t0s``/``t0f`` are written in s
-  RELATIVE TO THE SEGMENT START (mock: every x and t0 lies inside the 5 s segment);
+  RELATIVE TO THE SEGMENT START and clipped to the segment (mock: every x and t0
+  lies inside the 5 s segment); a listed mode whose t window misses the segment
+  is skipped (``properties.unfilled``);
+* ``overlapping_modes`` = the segment's other modes whose clipped t window AND Ip
+  window both intersect the mode's (mode indices = ``mcm`` of the mode library, else
+  the 1-based position there), ``overlapping_modes_priority`` = the mode's library
+  ``next`` (NextEnabledModes, the mode itself first); both empty without such a
+  double overlap (the PSPS GUI offers the priority edit only then); within one
+  segment's modes list both arrays are padded with 0 (= no mode) to a common length
+  (parser: one array type, length included, per list);
 * ``ip0s``/``ip0f`` (int32) are written in A, positive |Ip| (PCS frame). Source of the
   unit: pcs@04e9b7f (branch XPT02) assessment/TestCases/IntegratedAssessments/
   XPTL02_105033_mod1/setup_MCLS_01.m:20 ``MCMode(1).Ip0intervals = 1.8*1e6; % ...
@@ -304,7 +313,10 @@ MCLS_MAP = {
     "transition_conditions_any": "EnablingConditions 1-3 with BoxForCentroid / BoxForXP",
     "control_conditions_any": "BoxForXPUP, dsepmin, VS3Kicks, VS3FailureManagControl",
     "alarms_any": "timemax, Ipmin, Ipmax, Max*ContrError, AlarmsEnabled",
-    "overlapping_modes_priority": "NextEnabledModes + priority pick (UNVERIFIED)",
+    "overlapping_modes": "modes of the segment whose t and Ip windows both intersect "
+    "(mode indices = mcm)",
+    "overlapping_modes_priority": "NextEnabledModes (mode library next, the mode "
+    "itself first)",
 }
 
 #: Allowed struct keys. The PSPS GUI rejects a document whose struct keys contain
@@ -904,29 +916,62 @@ def _ip_upper_A(design: dict) -> int:
     )
 
 
-def _mode(
-    design: dict, seg: dict, k: int, mname: str, window: dict, unf: _Unfilled
-) -> dict:
-    where = f"{seg['name']}/{mname}"
-    lib = design["mode_library"].get(mname, {})
+def _clipped(design: dict, seg: dict, window: dict) -> tuple | None:
+    """(t0s, t0f, ip0s, ip0f) of a mode window clipped to the segment; None if its t window misses it."""
     dur = seg["end"] - seg["start"]
+    t0s, t0f = 0.0, dur
     if window.get("t"):
         t0s, t0f = (float(x) - seg["start"] for x in window["t"])
-    else:
-        t0s, t0f = 0.0, dur
+        if t0s >= dur or t0f <= 0.0:
+            return None
+    # PCS frame: Ip,PCS = -Ip,IMAS > 0, so the window bounds are |Ip| (positive)
+    ip = (
+        [round(abs(float(x)) * design["ip_window_unit_A"]) for x in window["ip"]]
+        if window.get("ip")
+        else [0, _ip_upper_A(design)]
+    )
+    return (max(0.0, t0s), min(dur, t0f), *ip)
+
+
+def _mode_index(design: dict, mname: str) -> int:
+    lib = design["mode_library"]
+    mcm = (lib.get(mname) or {}).get("mcm")
+    return int(mcm) if mcm else list(lib).index(mname) + 1 if mname in lib else 0
+
+
+def _mode(
+    design: dict, seg: dict, k: int, mname: str, window: dict, unf: _Unfilled
+) -> dict | None:
+    where = f"{seg['name']}/{mname}"
+    lib = design["mode_library"].get(mname, {})
+    win = _clipped(design, seg, window)
+    if win is None:
+        unf.add(
+            "modes[]",
+            mname,
+            "listed mode whose t window misses the segment: skipped",
+            where,
+        )
+        return None
+    t0s, t0f, ip0s, ip0f = win
+    if not window.get("t"):
         unf.add(
             "modes[].t0s/t0f",
             [0.0, "duration"],
             "no MCLS time window in the design (constant mode): whole segment assumed",
             where,
         )
-    if window.get("ip"):
-        # PCS frame: Ip,PCS = -Ip,IMAS > 0, so the window bounds are |Ip| (positive)
-        ip0s, ip0f = (
-            round(abs(float(x)) * design["ip_window_unit_A"]) for x in window["ip"]
-        )
-    else:
-        ip0s, ip0f = 0, _ip_upper_A(design)
+    others = (
+        (m, _clipped(design, seg, w or {}))
+        for m, w in seg["modes"].items()
+        if m != mname
+    )
+    overlap = [
+        _mode_index(design, m)
+        for m, o in others
+        if o and max(t0s, o[0]) < min(t0f, o[1]) and max(ip0s, o[2]) < min(ip0f, o[3])
+    ]
+    prio = [int(x) for x in lib.get("next") or []] if overlap else []
     lib = {
         k: ("off" if v is False else "on" if v is True else v) for k, v in lib.items()
     }
@@ -990,12 +1035,20 @@ def _mode(
         ("vs1_mc_allocator_mode", False),
     ):
         unf.add(f"modes[].{f}", v, "not in the PDS mode library", where)
-    unf.add(
-        "modes[].overlapping_modes(_priority)",
-        [],
-        "no overlapping modes in the design",
-        where,
-    )
+    if not overlap:
+        unf.add(
+            "modes[].overlapping_modes(_priority)",
+            [],
+            "no other mode of the segment with intersecting t and Ip windows",
+            where,
+        )
+    elif not prio:
+        unf.add(
+            "modes[].overlapping_modes_priority",
+            [],
+            "no 'next' (NextEnabledModes) in the mode library",
+            where,
+        )
     on = {"on", "true", "1"}
     return _struct(
         {
@@ -1007,8 +1060,8 @@ def _mode(
                 ip0s, MODE_WINDOW_UNITS["ip0s"]
             ),  # A, setup_MCLS_01.m:20
             "ip0f": _int32_units(ip0f, MODE_WINDOW_UNITS["ip0f"]),
-            "overlapping_modes": _array([], "int32"),
-            "overlapping_modes_priority": _array([], "int32"),
+            "overlapping_modes": _array(overlap, "int32"),
+            "overlapping_modes_priority": _array(prio, "int32"),
             "shape_control_ref": _ref(
                 SHAPE_CATALOGUE, shape, str(lib.get("shape_ip", "none"))
             ),
@@ -1184,7 +1237,24 @@ def _setpoint_value(
             {i: _struct({"id": _str(i), "name": _str(n)}) for i, n in cat.items()}
         )
 
-    modes = [_mode(design, seg, k, m, w or {}, unf) for m, w in seg["modes"].items()]
+    modes = [
+        n
+        for m, w in seg["modes"].items()
+        if (n := _mode(design, seg, k, m, w or {}, unf))
+    ]
+    # one sup-dto array type (length included) per list: pad with 0 (= no mode)
+    for f in ("overlapping_modes", "overlapping_modes_priority"):
+        arrays = [m["value"][f]["value"] for m in modes]
+        n = max(map(len, arrays), default=0)
+        for a in arrays:
+            if len(a) < n:
+                a += [0] * (n - len(a))
+                unf.add(
+                    f"modes[].{f}",
+                    0,
+                    "padded with 0 to the common array length of the segment's modes (parser: one array type per list)",
+                    seg["name"],
+                )
     if not modes:  # the GUI rejects an empty modes list: one placeholder mode
         modes = [_mode(design, seg, k, DEFAULT_MODE, {}, unf)]
         unf.add(
@@ -1677,7 +1747,8 @@ def _conventions(design: dict, gap_slots: tuple[int, ...]) -> dict:
         "circuit_current_unit": "conductor current in A per circuit, not ampere-turns; "
         "cs1 = CS1U + CS1L in series",
         "time_origin": "xValues, t0s/t0f and watchdog_s in s relative to the start of "
-        "their segment",
+        "their segment; t0s/t0f clipped to the segment (a listed mode whose t window "
+        "misses the segment is skipped, properties.unfilled)",
         "design_time_origin": "design times (pds_additional.design_start_s): " + origin,
         "gap_slots": f"gap01..gap06 = PDS gaps {slots}"
         + (
@@ -1720,7 +1791,13 @@ def _conventions(design: dict, gap_slots: tuple[int, ...]) -> dict:
         "keys": "struct keys contain only letters, digits, '_' and '-' (the GUI "
         "rejects other characters; verified 2026-11-13)",
         "mode_windows": "ip0s/ip0f in A (|Ip|), t0s/t0f in s; transition_conditions = "
-        "entry conditions of the mode (assumption)",
+        "entry conditions of the mode (assumption); overlapping_modes = indices (mcm) "
+        "of the segment's other modes whose t and Ip windows both intersect this "
+        "mode's, overlapping_modes_priority = the mode's NextEnabledModes (mode "
+        "library next, the mode itself first), both empty without such a double overlap; "
+        "within one segment's modes list both arrays are padded with 0 (= no mode) to a "
+        "common length (the PSPS parser rejects a list whose elements differ in array "
+        "length)",
         "segment_ids": "uuid5 of '<name>/segment/<segment name>', identical on every "
         "rerun; the PSPS may replace them",
         "overlay_of": '"" = the nominal segment active when the event fires',

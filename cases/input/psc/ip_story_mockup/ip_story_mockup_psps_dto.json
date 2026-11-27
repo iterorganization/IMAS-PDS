@@ -140,7 +140,7 @@
       "segments": {
         "type": "struct",
         "value": {
-          "e6f50bdd-e117-529d-a6f1-4037dd215c00": {
+          "a85df76e-b4cd-5d4e-9931-740298697794": {
             "type": "struct",
             "value": {
               "properties": {
@@ -148,18 +148,18 @@
                 "value": {
                   "id": {
                     "type": "string",
-                    "value": "e6f50bdd-e117-529d-a6f1-4037dd215c00",
+                    "value": "a85df76e-b4cd-5d4e-9931-740298697794",
                     "constraints": {
                       "id": true
                     }
                   },
                   "name": {
                     "type": "string",
-                    "value": "flattop_rampdown"
+                    "value": "flattop"
                   },
                   "duration": {
                     "type": "float64",
-                    "value": 102.236826,
+                    "value": 31.882402,
                     "constraints": {
                       "range": {
                         "min": 0,
@@ -172,7 +172,7 @@
               "setpoints": {
                 "type": "struct",
                 "value": {
-                  "5ffc9327-c773-5b0e-b74c-d48de6ef19bd": {
+                  "d494101e-466c-5b1f-83c4-f1f46bc66b87": {
                     "type": "struct",
                     "value": {
                       "properties": {
@@ -180,7 +180,7 @@
                         "value": {
                           "id": {
                             "type": "string",
-                            "value": "5ffc9327-c773-5b0e-b74c-d48de6ef19bd",
+                            "value": "d494101e-466c-5b1f-83c4-f1f46bc66b87",
                             "constraints": {
                               "id": true
                             }
@@ -233,7 +233,7 @@
                                                 "element_type": "float32",
                                                 "value": [
                                                   0.0,
-                                                  102.23682403564453
+                                                  31.882402420043945
                                                 ],
                                                 "display": {
                                                   "units": "s"
@@ -260,7 +260,7 @@
                                                 "element_type": "float32",
                                                 "value": [
                                                   0.0,
-                                                  102.23682403564453
+                                                  31.882402420043945
                                                 ],
                                                 "display": {
                                                   "units": "s"
@@ -308,7 +308,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      102.23682403564453
+                                                      31.882402420043945
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -335,7 +335,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      102.23682403564453
+                                                      31.882402420043945
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -370,7 +370,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -397,7 +397,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -453,7 +453,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      102.23682403564453
+                                                      31.882402420043945
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -480,7 +480,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      102.23682403564453
+                                                      31.882402420043945
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -515,7 +515,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -542,7 +542,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -580,7 +580,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      102.23682403564453
+                                                      31.882402420043945
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -607,7 +607,7 @@
                                                     "element_type": "float32",
                                                     "value": [
                                                       0.0,
-                                                      102.23682403564453
+                                                      31.882402420043945
                                                     ],
                                                     "display": {
                                                       "units": "s"
@@ -664,7 +664,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -700,7 +700,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -736,7 +736,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -772,7 +772,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -808,7 +808,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -844,7 +844,7 @@
                                                         "element_type": "float32",
                                                         "value": [
                                                           0.0,
-                                                          102.23682403564453
+                                                          31.882402420043945
                                                         ],
                                                         "display": {
                                                           "units": "s"
@@ -972,7 +972,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -999,7 +999,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1026,7 +1026,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1053,7 +1053,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1080,7 +1080,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1107,7 +1107,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1134,7 +1134,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1161,7 +1161,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1188,7 +1188,7 @@
                                         "element_type": "float32",
                                         "value": [
                                           0.0,
-                                          102.23682403564453
+                                          31.882402420043945
                                         ],
                                         "display": {
                                           "units": "s"
@@ -1232,7 +1232,7 @@
                                       },
                                       "t0f": {
                                         "type": "float32",
-                                        "value": 102.23682403564453,
+                                        "value": 31.882402420043945,
                                         "display": {
                                           "units": "s"
                                         }
@@ -1246,7 +1246,7 @@
                                       },
                                       "ip0f": {
                                         "type": "int32",
-                                        "value": 20000000,
+                                        "value": 16000000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -1260,6 +1260,1540 @@
                                         "type": "array",
                                         "element_type": "int32",
                                         "value": []
+                                      },
+                                      "shape_control_ref": {
+                                        "type": "struct",
+                                        "value": {
+                                          "id": {
+                                            "type": "string",
+                                            "value": "4"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "value": "Gaps"
+                                          }
+                                        }
+                                      },
+                                      "ip_control_ref": {
+                                        "type": "struct",
+                                        "value": {
+                                          "id": {
+                                            "type": "string",
+                                            "value": "1"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "value": "Integrated CS/PF"
+                                          }
+                                        }
+                                      },
+                                      "vs_control_ref": {
+                                        "type": "struct",
+                                        "value": {
+                                          "id": {
+                                            "type": "string",
+                                            "value": "4"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "value": "VS1+VS3"
+                                          }
+                                        }
+                                      },
+                                      "transition_conditions": {
+                                        "type": "struct",
+                                        "value": {
+                                          "transition_conditions_diverted": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "r": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "z": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dr": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dz": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              }
+                                            }
+                                          },
+                                          "transition_conditions_control_in_box": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "r": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "z": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dr": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dz": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              }
+                                            }
+                                          },
+                                          "transition_conditions_xp_in_box": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "r": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "z": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dr": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dz": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "control_conditions": {
+                                        "type": "struct",
+                                        "value": {
+                                          "control_conditions_xp_up_in_box": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "r": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "z": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dr": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dz": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              }
+                                            }
+                                          },
+                                          "control_conditions_dsep_min": {
+                                            "type": "float32",
+                                            "value": 0.0
+                                          },
+                                          "control_conditions_vs3_failure_management": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "r": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "z": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dr": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dz": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              }
+                                            }
+                                          },
+                                          "control_conditions_vs3_kicks": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "r": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "z": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dr": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              },
+                                              "dz": {
+                                                "type": "float32",
+                                                "value": 0.0
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "alarms": {
+                                        "type": "struct",
+                                        "value": {
+                                          "maximum_time": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "s"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "ip_less_than_min_ip": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "a"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "ip_more_than_min_ip": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "a"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "max_ip_ctrl_error": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "a"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "max_rpl_ctrl_error": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "m"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "max_zpl_ctrl_error": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "m"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "max_gap_ctrl_error": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "m"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "max_flux_ctrl_error": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "wb"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "max_cs_pf_ctrl_error": {
+                                            "type": "struct",
+                                            "value": {
+                                              "enabled": {
+                                                "type": "bool",
+                                                "value": false
+                                              },
+                                              "threshold": {
+                                                "type": "float32",
+                                                "value": 0.0,
+                                                "display": {
+                                                  "units": "a"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "snu": {
+                                        "type": "bool",
+                                        "value": false
+                                      },
+                                      "vs1_mc_allocator_mode": {
+                                        "type": "bool",
+                                        "value": false
+                                      },
+                                      "scp_ip_scaling": {
+                                        "type": "string",
+                                        "value": "off",
+                                        "constraints": {
+                                          "choice": [
+                                            "off",
+                                            "ip_nominal",
+                                            "ip_measured"
+                                          ]
+                                        }
+                                      },
+                                      "vs_ip_scaling": {
+                                        "type": "string",
+                                        "value": "off",
+                                        "constraints": {
+                                          "choice": [
+                                            "off",
+                                            "ip_nominal",
+                                            "ip_measured"
+                                          ]
+                                        }
+                                      },
+                                      "ref_smooth": {
+                                        "type": "bool",
+                                        "value": false
+                                      },
+                                      "current_limit_avoidance": {
+                                        "type": "bool",
+                                        "value": false
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "enabled": {
+                            "type": "bool",
+                            "value": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "d4a1ecae-4555-589c-9f85-7a2c352d89e8": {
+            "type": "struct",
+            "value": {
+              "properties": {
+                "type": "struct",
+                "value": {
+                  "id": {
+                    "type": "string",
+                    "value": "d4a1ecae-4555-589c-9f85-7a2c352d89e8",
+                    "constraints": {
+                      "id": true
+                    }
+                  },
+                  "name": {
+                    "type": "string",
+                    "value": "rampdown"
+                  },
+                  "duration": {
+                    "type": "float64",
+                    "value": 70.354424,
+                    "constraints": {
+                      "range": {
+                        "min": 0,
+                        "max": 100000
+                      }
+                    }
+                  }
+                }
+              },
+              "setpoints": {
+                "type": "struct",
+                "value": {
+                  "44d352a5-cef4-5e70-8c83-44fdb7a64f34": {
+                    "type": "struct",
+                    "value": {
+                      "properties": {
+                        "type": "struct",
+                        "value": {
+                          "id": {
+                            "type": "string",
+                            "value": "44d352a5-cef4-5e70-8c83-44fdb7a64f34",
+                            "constraints": {
+                              "id": true
+                            }
+                          },
+                          "name": {
+                            "type": "string",
+                            "value": "Magnetics Controller Setpoint"
+                          },
+                          "value": {
+                            "type": "struct",
+                            "value": {
+                              "id": {
+                                "type": "string",
+                                "value": "controller-magnetics-1"
+                              },
+                              "name": {
+                                "type": "string",
+                                "value": "Magnetics Controller"
+                              },
+                              "type": {
+                                "type": "string",
+                                "value": "magnetics"
+                              },
+                              "scheme": {
+                                "type": "string",
+                                "value": "current"
+                              },
+                              "shape_control": {
+                                "type": "struct",
+                                "value": {
+                                  "1": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "1"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "RZIp"
+                                      },
+                                      "parameters": {
+                                        "type": "struct",
+                                        "value": {
+                                          "rcentroid": {
+                                            "type": "struct",
+                                            "value": {
+                                              "xValues": {
+                                                "type": "array",
+                                                "element_type": "float32",
+                                                "value": [
+                                                  0.0,
+                                                  70.35442352294922
+                                                ],
+                                                "display": {
+                                                  "units": "s"
+                                                }
+                                              },
+                                              "yValues": {
+                                                "type": "array",
+                                                "element_type": "float32",
+                                                "value": [
+                                                  6.1645002365112305,
+                                                  6.1645002365112305
+                                                ],
+                                                "display": {
+                                                  "units": "m"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "zcentroid": {
+                                            "type": "struct",
+                                            "value": {
+                                              "xValues": {
+                                                "type": "array",
+                                                "element_type": "float32",
+                                                "value": [
+                                                  0.0,
+                                                  70.35442352294922
+                                                ],
+                                                "display": {
+                                                  "units": "s"
+                                                }
+                                              },
+                                              "yValues": {
+                                                "type": "array",
+                                                "element_type": "float32",
+                                                "value": [
+                                                  0.5812000036239624,
+                                                  0.5812000036239624
+                                                ],
+                                                "display": {
+                                                  "units": "m"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "2": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "2"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "Isoflux"
+                                      },
+                                      "parameters": {
+                                        "type": "struct",
+                                        "value": {
+                                          "refpoint": {
+                                            "type": "struct",
+                                            "value": {
+                                              "r": {
+                                                "type": "struct",
+                                                "value": {
+                                                  "xValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      70.35442352294922
+                                                    ],
+                                                    "display": {
+                                                      "units": "s"
+                                                    }
+                                                  },
+                                                  "yValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      0.0
+                                                    ],
+                                                    "display": {
+                                                      "units": "m"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "z": {
+                                                "type": "struct",
+                                                "value": {
+                                                  "xValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      70.35442352294922
+                                                    ],
+                                                    "display": {
+                                                      "units": "s"
+                                                    }
+                                                  },
+                                                  "yValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      0.0
+                                                    ],
+                                                    "display": {
+                                                      "units": "m"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "points": {
+                                            "type": "list",
+                                            "value": [
+                                              {
+                                                "type": "struct",
+                                                "value": {
+                                                  "r": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "z": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "id": {
+                                                    "type": "string",
+                                                    "value": "point01"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "3": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "3"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "Isoflux XP"
+                                      },
+                                      "parameters": {
+                                        "type": "struct",
+                                        "value": {
+                                          "refpoint": {
+                                            "type": "struct",
+                                            "value": {
+                                              "r": {
+                                                "type": "struct",
+                                                "value": {
+                                                  "xValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      70.35442352294922
+                                                    ],
+                                                    "display": {
+                                                      "units": "s"
+                                                    }
+                                                  },
+                                                  "yValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      0.0
+                                                    ],
+                                                    "display": {
+                                                      "units": "m"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "z": {
+                                                "type": "struct",
+                                                "value": {
+                                                  "xValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      70.35442352294922
+                                                    ],
+                                                    "display": {
+                                                      "units": "s"
+                                                    }
+                                                  },
+                                                  "yValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      0.0
+                                                    ],
+                                                    "display": {
+                                                      "units": "m"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "points": {
+                                            "type": "list",
+                                            "value": [
+                                              {
+                                                "type": "struct",
+                                                "value": {
+                                                  "r": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "z": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "id": {
+                                                    "type": "string",
+                                                    "value": "point01"
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          "xp": {
+                                            "type": "struct",
+                                            "value": {
+                                              "r": {
+                                                "type": "struct",
+                                                "value": {
+                                                  "xValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      70.35442352294922
+                                                    ],
+                                                    "display": {
+                                                      "units": "s"
+                                                    }
+                                                  },
+                                                  "yValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      0.0
+                                                    ],
+                                                    "display": {
+                                                      "units": "m"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "z": {
+                                                "type": "struct",
+                                                "value": {
+                                                  "xValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      70.35442352294922
+                                                    ],
+                                                    "display": {
+                                                      "units": "s"
+                                                    }
+                                                  },
+                                                  "yValues": {
+                                                    "type": "array",
+                                                    "element_type": "float32",
+                                                    "value": [
+                                                      0.0,
+                                                      0.0
+                                                    ],
+                                                    "display": {
+                                                      "units": "m"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "4": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "4"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "Gaps"
+                                      },
+                                      "parameters": {
+                                        "type": "struct",
+                                        "value": {
+                                          "gaps": {
+                                            "type": "list",
+                                            "value": [
+                                              {
+                                                "type": "struct",
+                                                "value": {
+                                                  "id": {
+                                                    "type": "string",
+                                                    "value": "gap01"
+                                                  },
+                                                  "waveform": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "type": "struct",
+                                                "value": {
+                                                  "id": {
+                                                    "type": "string",
+                                                    "value": "gap02"
+                                                  },
+                                                  "waveform": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "type": "struct",
+                                                "value": {
+                                                  "id": {
+                                                    "type": "string",
+                                                    "value": "gap03"
+                                                  },
+                                                  "waveform": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "type": "struct",
+                                                "value": {
+                                                  "id": {
+                                                    "type": "string",
+                                                    "value": "gap04"
+                                                  },
+                                                  "waveform": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "type": "struct",
+                                                "value": {
+                                                  "id": {
+                                                    "type": "string",
+                                                    "value": "gap05"
+                                                  },
+                                                  "waveform": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "type": "struct",
+                                                "value": {
+                                                  "id": {
+                                                    "type": "string",
+                                                    "value": "gap06"
+                                                  },
+                                                  "waveform": {
+                                                    "type": "struct",
+                                                    "value": {
+                                                      "xValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          70.35442352294922
+                                                        ],
+                                                        "display": {
+                                                          "units": "s"
+                                                        }
+                                                      },
+                                                      "yValues": {
+                                                        "type": "array",
+                                                        "element_type": "float32",
+                                                        "value": [
+                                                          0.0,
+                                                          0.0
+                                                        ],
+                                                        "display": {
+                                                          "units": "m"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "ip_control": {
+                                "type": "struct",
+                                "value": {
+                                  "1": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "1"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "Integrated CS/PF"
+                                      }
+                                    }
+                                  },
+                                  "2": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "2"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "Integrated Shape"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "vs_control": {
+                                "type": "struct",
+                                "value": {
+                                  "1": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "1"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "Off"
+                                      }
+                                    }
+                                  },
+                                  "2": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "2"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "VS1"
+                                      }
+                                    }
+                                  },
+                                  "3": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "3"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "VS3"
+                                      }
+                                    }
+                                  },
+                                  "4": {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "4"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "VS1+VS3"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "waveforms_by_circuit": {
+                                "type": "struct",
+                                "value": {
+                                  "cs3u": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          18058.5,
+                                          18058.5
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "cs2u": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          -15961.400390625,
+                                          -15961.400390625
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "cs1": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          -39720.30078125,
+                                          -39720.30078125
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "cs2l": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          -11650.5,
+                                          -11650.5
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "cs3l": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          35025.19921875,
+                                          35025.19921875
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "pf1": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          21028.69921875,
+                                          21028.69921875
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "pf2": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          -32264.099609375,
+                                          -32264.099609375
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "pf3": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          -18254.19921875,
+                                          -18254.19921875
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "pf4": {
+                                    "type": "struct",
+                                    "value": {
+                                      "xValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          0.0,
+                                          70.35442352294922
+                                        ],
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "yValues": {
+                                        "type": "array",
+                                        "element_type": "float32",
+                                        "value": [
+                                          -44261.8984375,
+                                          -44261.8984375
+                                        ],
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "modes": {
+                                "type": "list",
+                                "value": [
+                                  {
+                                    "type": "struct",
+                                    "value": {
+                                      "id": {
+                                        "type": "string",
+                                        "value": "mode-flattop-gaps"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "value": "flattop_gaps"
+                                      },
+                                      "t0s": {
+                                        "type": "float32",
+                                        "value": 0.0,
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "t0f": {
+                                        "type": "float32",
+                                        "value": 7.699999809265137,
+                                        "display": {
+                                          "units": "s"
+                                        }
+                                      },
+                                      "ip0s": {
+                                        "type": "int32",
+                                        "value": 13500000,
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      },
+                                      "ip0f": {
+                                        "type": "int32",
+                                        "value": 16000000,
+                                        "display": {
+                                          "units": "A"
+                                        }
+                                      },
+                                      "overlapping_modes": {
+                                        "type": "array",
+                                        "element_type": "int32",
+                                        "value": [
+                                          2
+                                        ]
+                                      },
+                                      "overlapping_modes_priority": {
+                                        "type": "array",
+                                        "element_type": "int32",
+                                        "value": [
+                                          1,
+                                          2
+                                        ]
                                       },
                                       "shape_control_ref": {
                                         "type": "struct",
@@ -1666,14 +3200,14 @@
                                       },
                                       "t0s": {
                                         "type": "float32",
-                                        "value": 0.0,
+                                        "value": 7.599999904632568,
                                         "display": {
                                           "units": "s"
                                         }
                                       },
                                       "t0f": {
                                         "type": "float32",
-                                        "value": 102.23682403564453,
+                                        "value": 70.35442352294922,
                                         "display": {
                                           "units": "s"
                                         }
@@ -1687,7 +3221,7 @@
                                       },
                                       "ip0f": {
                                         "type": "int32",
-                                        "value": 13500000,
+                                        "value": 13600000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -1695,12 +3229,17 @@
                                       "overlapping_modes": {
                                         "type": "array",
                                         "element_type": "int32",
-                                        "value": []
+                                        "value": [
+                                          1
+                                        ]
                                       },
                                       "overlapping_modes_priority": {
                                         "type": "array",
                                         "element_type": "int32",
-                                        "value": []
+                                        "value": [
+                                          2,
+                                          0
+                                        ]
                                       },
                                       "shape_control_ref": {
                                         "type": "struct",

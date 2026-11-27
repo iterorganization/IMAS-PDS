@@ -4,57 +4,63 @@
     <!-- modelled on pcs@bb29ad6 BTreeNominalWaveforms.xml + pcssp@2233365 BTreeFWHL.xml -->
     <!-- [1] sudden hard EH  [2] soft-EH overlays || nominal segments  [3] hard-EH list, then STOP -->
     <!-- only these wd_time / wd_target are read by the PSC (parsePSXML.m:249-250) -->
-    <!-- D20 window cut: PSC clock t = 0 at designer t = 115.817598 s (t_psc = t_designer - 115.817598 s); first kept segment 'flattop_rampdown' originally started at 110.717598 s, its POINTs shifted by -5.100000 s and its wd_time shortened by the same amount; dropped segments: none -->
-    <!-- escalation (an event moves only to a higher escalation): flattop_rampdown=0, z_hold=1, eof_rampdown=2, eof_termination=2, ip_termination=3, STOP=4 -->
+    <!-- D20 window cut: PSC clock t = 0 at designer t = 115.817598 s (t_psc = t_designer - 115.817598 s); first kept segment 'flattop' originally started at 110.717598 s, its POINTs shifted by -5.100000 s and its wd_time shortened by the same amount; dropped segments: none -->
+    <!-- escalation (an event moves only to a higher escalation): flattop=0, rampdown=0, z_hold=1, eof_rampdown_a=2, eof_rampdown_b=2, prem_term_slow=2, prem_term_fast=3, STOP=4 -->
     <BehaviorTree ID="BehaviorTree">
         <Fallback name="FallbackNomEH" Reactive="1">
             <Fallback name="FallHrdEHListSudden" Reactive="1">
-                <Precondition name="IpTooHighHrdEHSudden" condition="{glb_ps__ip_too_high} == 1 and ({current_segment} == 0 or {current_segment} == 21 or {current_segment} == 42)">
+                <Precondition name="IpTooHighHrdEHSudden" condition="{glb_ps__ip_too_high} == 1 and ({current_segment} == 0 or {current_segment} == 1 or {current_segment} == 21 or {current_segment} == 23 or {current_segment} == 42)">
                     <ForceFailure>
                         <Sequence>
                             <Action ID="AssignValue" source="{current_segment}" target="{old_current_segment}" />
-                            <Action ID="AssignValue" name="AssignIpTermination" source="41" target="{current_segment}" />
+                            <Action ID="AssignValue" name="AssignPremTermFast" source="41" target="{current_segment}" />
                         </Sequence>
                     </ForceFailure>
                 </Precondition>
-                <Precondition name="EndOfFluxHrdEHSudden" condition="{glb_ps__end_of_flux} == 1 and ({current_segment} == 0)">
+                <Precondition name="EndOfFluxHrdEHSudden" condition="{glb_ps__end_of_flux} == 1 and ({current_segment} == 0 or {current_segment} == 1)">
                     <ForceFailure>
                         <Sequence>
                             <Action ID="AssignValue" source="{current_segment}" target="{old_current_segment}" />
-                            <Action ID="AssignValue" name="AssignEofRampdown" source="21" target="{current_segment}" />
+                            <Action ID="AssignValue" name="AssignEofRampdownA" source="21" target="{current_segment}" />
                         </Sequence>
                     </ForceFailure>
                 </Precondition>
-                <Precondition name="ZExcursionHrdEHSudden" condition="{glb_ps__z_excursion} == 1 and ({current_segment} == 21 or {current_segment} == 42)">
+                <Precondition name="ZExcursionHrdEHSudden" condition="{glb_ps__z_excursion} == 1 and ({current_segment} == 21 or {current_segment} == 23 or {current_segment} == 42)">
                     <ForceFailure>
                         <Sequence>
                             <Action ID="AssignValue" source="{current_segment}" target="{old_current_segment}" />
-                            <Action ID="AssignValue" name="AssignIpTermination" source="41" target="{current_segment}" />
+                            <Action ID="AssignValue" name="AssignPremTermFast" source="41" target="{current_segment}" />
                         </Sequence>
                     </ForceFailure>
                 </Precondition>
             </Fallback>
             <Parallel name="ParSegNom" threshold="1" mainTask="2">
                 <Parallel name="ParSftEHList" threshold="1" mainTask="-1">
-                    <Precondition name="ZHoldSftEH" condition="{glb_ps__z_excursion} == 1 and ({current_segment} == 0)">
+                    <Precondition name="ZHoldSftEH" condition="{glb_ps__z_excursion} == 1 and ({current_segment} == 0 or {current_segment} == 1)">
                         <SubTree ID="SubTreeZHold" />
                     </Precondition>
                 </Parallel>
                 <Fallback name="FallNomSegList" Reactive="1">
-                    <Precondition name="PrecondFlattopRampdown" condition="{current_segment} == 0">
-                        <SubTree ID="SubTreeSegFlattopRampdown" />
+                    <Precondition name="PrecondFlattop" condition="{current_segment} == 0">
+                        <SubTree ID="SubTreeSegFlattop" />
+                    </Precondition>
+                    <Precondition name="PrecondRampdown" condition="{current_segment} == 1">
+                        <SubTree ID="SubTreeSegRampdown" />
                     </Precondition>
                 </Fallback>
             </Parallel>
             <Fallback name="FallHrdEHList" Reactive="1">
-                <Precondition name="EofRampdownHrdEH" condition="{current_segment} == 21">
-                    <SubTree ID="SubTreeEofRampdown" />
+                <Precondition name="EofRampdownAHrdEH" condition="{current_segment} == 21">
+                    <SubTree ID="SubTreeEofRampdownA" />
                 </Precondition>
-                <Precondition name="EofTerminationHrdEH" condition="{current_segment} == 42">
-                    <SubTree ID="SubTreeEofTermination" />
+                <Precondition name="EofRampdownBHrdEH" condition="{current_segment} == 23">
+                    <SubTree ID="SubTreeEofRampdownB" />
                 </Precondition>
-                <Precondition name="IpTerminationHrdEH" condition="{current_segment} == 41">
-                    <SubTree ID="SubTreeIpTermination" />
+                <Precondition name="PremTermSlowHrdEH" condition="{current_segment} == 42">
+                    <SubTree ID="SubTreePremTermSlow" />
+                </Precondition>
+                <Precondition name="PremTermFastHrdEH" condition="{current_segment} == 41">
+                    <SubTree ID="SubTreePremTermFast" />
                 </Precondition>
                 <Precondition name="PrecondStop" condition="{current_segment} == 99">
                     <SubTree ID="SubTreeSegStop" />
@@ -62,8 +68,11 @@
             </Fallback>
         </Fallback>
     </BehaviorTree>
-    <BehaviorTree ID="SubTreeSegFlattopRampdown" segmentID="0">
-        <Action ID="RefGen" name="PathSegFlattopRampdown" signal="all" segmentID="0" typeAddition="replace" wd_time="102.236826" wd_target="99" />
+    <BehaviorTree ID="SubTreeSegFlattop" segmentID="0">
+        <Action ID="RefGen" name="PathSegFlattop" signal="all" segmentID="0" typeAddition="replace" wd_time="31.882402" wd_target="1" />
+    </BehaviorTree>
+    <BehaviorTree ID="SubTreeSegRampdown" segmentID="1">
+        <Action ID="RefGen" name="PathSegRampdown" signal="all" segmentID="1" typeAddition="replace" wd_time="70.354424" wd_target="99" />
     </BehaviorTree>
     <BehaviorTree ID="SubTreeSegStop" segmentID="99">
         <Action ID="RefGen" name="PathSegStop" signal="all" segmentID="99" entryRule="Step" typeAddition="replace" wd_time="5" wd_target="99" />
@@ -71,25 +80,30 @@
     <BehaviorTree ID="SubTreeZHold" segmentID="22">
         <Action ID="RefGen" name="PathZHold" signal="Ipl_ref" segmentID="22" entryRule="Step" typeAddition="silence,replace" condition="{glb_ps__z_excursion} == 0" wd_time="2" wd_target="41" />
     </BehaviorTree>
-    <BehaviorTree ID="SubTreeEofRampdown" segmentID="21">
-        <Action ID="RefGen" name="PathEofRampdown" signal="all" segmentID="21" entryRule="Step" typeAddition="replace" wd_time="15" wd_target="42" />
+    <BehaviorTree ID="SubTreeEofRampdownA" segmentID="21">
+        <Action ID="RefGen" name="PathEofRampdownA" signal="all" segmentID="21" entryRule="Step" typeAddition="replace" wd_time="7.476" wd_target="23" />
     </BehaviorTree>
-    <BehaviorTree ID="SubTreeEofTermination" segmentID="42">
-        <Action ID="RefGen" name="PathEofTermination" signal="all" segmentID="42" entryRule="Step" typeAddition="replace" wd_time="30.3" wd_target="99" />
+    <BehaviorTree ID="SubTreeEofRampdownB" segmentID="23">
+        <Action ID="RefGen" name="PathEofRampdownB" signal="all" segmentID="23" entryRule="Step" typeAddition="replace" wd_time="7.523809524" wd_target="42" />
     </BehaviorTree>
-    <BehaviorTree ID="SubTreeIpTermination" segmentID="41">
-        <Action ID="RefGen" name="PathIpTermination" signal="all" segmentID="41" entryRule="Step" typeAddition="replace" wd_time="8.05" wd_target="99" />
+    <BehaviorTree ID="SubTreePremTermSlow" segmentID="42">
+        <Action ID="RefGen" name="PathPremTermSlow" signal="all" segmentID="42" entryRule="Step" typeAddition="replace" wd_time="60.1" wd_target="99" />
+    </BehaviorTree>
+    <BehaviorTree ID="SubTreePremTermFast" segmentID="41">
+        <Action ID="RefGen" name="PathPremTermFast" signal="all" segmentID="41" entryRule="Step" typeAddition="replace" wd_time="8.05" wd_target="99" />
     </BehaviorTree>
     <TreeNodesModel>
         <Action ID="AssignValue">
             <input_port name="source" />
             <input_port name="target" />
         </Action>
-        <SubTree ID="SubTreeSegFlattopRampdown" />
+        <SubTree ID="SubTreeSegFlattop" />
+        <SubTree ID="SubTreeSegRampdown" />
         <SubTree ID="SubTreeSegStop" />
         <SubTree ID="SubTreeZHold" />
-        <SubTree ID="SubTreeEofRampdown" />
-        <SubTree ID="SubTreeEofTermination" />
-        <SubTree ID="SubTreeIpTermination" />
+        <SubTree ID="SubTreeEofRampdownA" />
+        <SubTree ID="SubTreeEofRampdownB" />
+        <SubTree ID="SubTreePremTermSlow" />
+        <SubTree ID="SubTreePremTermFast" />
     </TreeNodesModel>
 </root>
