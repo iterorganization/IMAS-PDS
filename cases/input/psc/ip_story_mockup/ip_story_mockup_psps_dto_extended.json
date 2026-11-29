@@ -198,14 +198,14 @@
                   },
                   "threshold": {
                     "type": "float32",
-                    "value": 4500.0,
+                    "value": 900.0,
                     "display": {
                       "units": "A"
                     }
                   },
                   "release_threshold": {
                     "type": "float32",
-                    "value": 4700.0,
+                    "value": 1100.0,
                     "display": {
                       "units": "A"
                     }
@@ -635,40 +635,6 @@
                   "reason": {
                     "type": "string",
                     "value": "no MCLS alarm thresholds in the design; the PSC global-monitoring events (properties.events) are another mechanism, candidates ip_too_high -> ip_more_than_min_ip, z_excursion -> max_zpl_ctrl_error"
-                  },
-                  "where": {
-                    "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
-                  }
-                }
-              },
-              {
-                "type": "struct",
-                "value": {
-                  "field": {
-                    "type": "string",
-                    "value": "modes[].scp_ip_scaling"
-                  },
-                  "reason": {
-                    "type": "string",
-                    "value": "not in the PDS mode library"
-                  },
-                  "where": {
-                    "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
-                  }
-                }
-              },
-              {
-                "type": "struct",
-                "value": {
-                  "field": {
-                    "type": "string",
-                    "value": "modes[].vs_ip_scaling"
-                  },
-                  "reason": {
-                    "type": "string",
-                    "value": "not in the PDS mode library"
                   },
                   "where": {
                     "type": "string",
@@ -1225,7 +1191,7 @@
                   },
                   "scp_ip_scaling_or_vs_ip_scaling": {
                     "type": "string",
-                    "value": "SCIpScaling / VSIpScaling (0 off, 1 nominal, 2 measured)"
+                    "value": "SCIpScaling / VSIpScaling (mode library scip_scaling / vsip_scaling: 0 off, 1 ip_nominal, 2 ip_measured)"
                   },
                   "transition_conditions_any": {
                     "type": "string",
@@ -2914,7 +2880,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -2925,7 +2891,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -4437,7 +4403,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -4448,7 +4414,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -5928,7 +5894,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -5939,7 +5905,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -7446,7 +7412,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -7457,7 +7423,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -8964,7 +8930,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -8975,7 +8941,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -10482,7 +10448,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -10493,7 +10459,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -11969,7 +11935,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -11980,7 +11946,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -13424,7 +13390,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -13435,7 +13401,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",

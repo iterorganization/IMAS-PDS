@@ -1042,6 +1042,32 @@ def test_vs_kz_scaling_in_every_mode_of_the_extended_file_only() -> None:
     assert strip_extensions(ext) == dto
 
 
+def test_mode_library_scalings_and_ip_control_mode() -> None:
+    design = two_file_design()
+    design["mode_library"]["lim"].update(scip_scaling=0, ip_control_mode=0)
+    design["mode_library"]["div"].update(scip_scaling=2, vsip_scaling=1)
+    dto, ext = build_dto(design)
+    got = {
+        m["value"]["name"]["value"]: (
+            m["value"]["scp_ip_scaling"]["value"],
+            m["value"]["vs_ip_scaling"]["value"],
+            m["value"]["ip_control_ref"]["value"]["id"]["value"],
+        )
+        for _, v in segment_values(dto)
+        for m in v["modes"]["value"]
+    }
+    assert got == {
+        "lim": ("off", "off", "0"),
+        "div": ("ip_measured", "ip_nominal", "1"),
+    }
+    assert {(u["field"], u["reason"]) for u in unfilled(ext)} >= {
+        ("modes[].vs_ip_scaling", "no vsip_scaling in the mode library")
+    }
+    assert not [
+        u for u in unfilled(ext) if "ip_scaling" in u["field"] and "PDS" in u["reason"]
+    ]
+
+
 #: {mode: (ip0s, ip0f)} of the inherited modes: two-file 'div', placeholder 'default'
 DIV, DEFAULT = {"div": (14_000_000, 15_500_000)}, {"default": (0, IP_UPPER_DEFAULT_A)}
 

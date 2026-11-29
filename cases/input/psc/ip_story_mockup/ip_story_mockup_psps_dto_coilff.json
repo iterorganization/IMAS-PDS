@@ -1699,7 +1699,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -1710,7 +1710,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -3382,7 +3382,7 @@
                                       },
                                       "scp_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_measured",
                                         "constraints": {
                                           "choice": [
                                             "off",
@@ -3393,7 +3393,7 @@
                                       },
                                       "vs_ip_scaling": {
                                         "type": "string",
-                                        "value": "off",
+                                        "value": "ip_nominal",
                                         "constraints": {
                                           "choice": [
                                             "off",

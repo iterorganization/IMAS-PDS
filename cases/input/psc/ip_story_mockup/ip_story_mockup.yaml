@@ -146,11 +146,12 @@ signals:
 # exporter; catalogue ids of the psps-dto mock: shape_ip gaps = 4, isoflux_limiter = 2 (6 points), isoflux_xp = 3
 # (8 points + X-point), rz = 1 (RZIp), ip kcurr = "Integrated CS/PF" = 1, vs vs1_vs3 = "VS1+VS3" = 4, vs1 = 1; shape_ip
 # none -> id "0"). The seven PDS MCMs of docs/mcm_pds.txt (pds repository): mcm = MCM number 0-6 = row - 1 of
-# mcls_table.yaml of this folder (the executed table: SCIpScaling, VSIpScaling, NextEnabledModes); the keys mcm /
-# scip_scaling / vsip_scaling / ip_control_mode document it and are not read by the exporter, except mcm (JSON mode
-# indices and the force value row = mcm + 1, make_mcls_psc_config.py); next = NextEnabledModes of the table (MCM
-# numbers, the mode itself first; read by the exporter as overlapping_modes_priority and checked against the table by
-# make_mcls_psc_config.py --mcls-table); forced_in (segments where the PSC forces the mode, ForceControlMode in
+# mcls_table.yaml of this folder (the executed table: SCIpScaling, VSIpScaling, NextEnabledModes); the exporter
+# writes scip_scaling / vsip_scaling to the psps-dto mode fields scp_ip_scaling / vs_ip_scaling (0 off, 1 ip_nominal,
+# 2 ip_measured) and ip_control_mode to ip_control_ref (0 none, 1 Integrated CS/PF, 2 Integrated Shape); mcm gives the
+# JSON mode indices and the force value row = mcm + 1 (make_mcls_psc_config.py); next = NextEnabledModes of the table
+# (MCM numbers, the mode itself first; read by the exporter as overlapping_modes_priority and checked against the table
+# by make_mcls_psc_config.py --mcls-table); forced_in (segments where the PSC forces the mode, ForceControlMode in
 # psc_config/PS.xml) is read by the exporter: those exception segments carry only that mode in the extended psps-dto
 # file. no_shape (MCM6) is listed in no other mode's next: a nominal design never foresees it, the mode is entered only
 # by PSC forcing (ForceControlMode), never by the MCLS transition logic. MCM0-4 (ramp-up) are not run in this case

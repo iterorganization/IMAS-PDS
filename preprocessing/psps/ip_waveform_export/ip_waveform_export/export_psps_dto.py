@@ -179,6 +179,7 @@ STATE_TRANSITIONS = [
     ("Unknown", "Submitted"),
 ]
 DURATION_RANGE = {"min": 0, "max": 100000}
+#: index = MCLS SCIpScaling / VSIpScaling value of the mode library (scip_scaling, vsip_scaling)
 SCALING_CHOICE = ["off", "ip_nominal", "ip_measured"]
 
 #: controller catalogues of the mock setpoint (id, name)
@@ -194,6 +195,8 @@ SHAPE_OF = {
     "gaps": "4",
 }
 IP_OF = {"kcurr": "1", "rzip": "2", "shape": "2"}
+#: MCLS IpControlMode (mode library ip_control_mode, precedes ip) -> catalogue id; 0 = none
+IP_MODE_OF = {1: "1", 2: "2"}
 VS_OF = {"off": "1", "vs1": "2", "vs3": "3", "vs1_vs3": "4"}
 
 #: circuits of waveforms_by_circuit in the mock's order (9; no PF5, PF6)
@@ -308,8 +311,8 @@ MCLS_MAP = {
     "current_limit_avoidance": "CurrentLimitAvoidance",
     "ref_smooth": "ReferenceSmoothTransition (RefSmoothTrans)",
     "vs1_mc_allocator_mode": "VS1MCAllocatorMode",
-    "scp_ip_scaling_or_vs_ip_scaling": "SCIpScaling / VSIpScaling (0 off, 1 nominal, "
-    "2 measured)",
+    "scp_ip_scaling_or_vs_ip_scaling": "SCIpScaling / VSIpScaling (mode library "
+    "scip_scaling / vsip_scaling: 0 off, 1 ip_nominal, 2 ip_measured)",
     "transition_conditions_any": "EnablingConditions 1-3 with BoxForCentroid / BoxForXP",
     "control_conditions_any": "BoxForXPUP, dsepmin, VS3Kicks, VS3FailureManagControl",
     "alarms_any": "timemax, Ipmin, Ipmax, Max*ContrError, AlarmsEnabled",
@@ -979,6 +982,8 @@ def _mode(
     }
     shape = SHAPE_OF.get(lib.get("shape_ip"))
     ipc = IP_OF.get(lib.get("ip"))
+    if "ip_control_mode" in lib:
+        ipc = IP_MODE_OF.get(int(lib["ip_control_mode"]))
     vsc = VS_OF.get(str(lib.get("vs")).lower()) if "vs" in lib else None
     for field, val, cid in (
         ("shape_control_ref", lib.get("shape_ip"), shape),
@@ -1030,13 +1035,16 @@ def _mode(
         "ip_too_high -> ip_more_than_min_ip, z_excursion -> max_zpl_ctrl_error",
         where,
     )
-    for f, v in (
-        ("scp_ip_scaling", "off"),
-        ("vs_ip_scaling", "off"),
-        ("ref_smooth", False),
-        ("vs1_mc_allocator_mode", False),
-    ):
+    for f, v in (("ref_smooth", False), ("vs1_mc_allocator_mode", False)):
         unf.add(f"modes[].{f}", v, "not in the PDS mode library", where)
+    scaling = {}
+    for f, key in (
+        ("scp_ip_scaling", "scip_scaling"),
+        ("vs_ip_scaling", "vsip_scaling"),
+    ):
+        scaling[f] = SCALING_CHOICE[int(lib.get(key, 0))]
+        if key not in lib:
+            unf.add(f"modes[].{f}", "off", f"no {key} in the mode library", where)
     if not overlap:
         unf.add(
             "modes[].overlapping_modes(_priority)",
@@ -1074,8 +1082,12 @@ def _mode(
             "alarms": _struct(alarms),
             "snu": _bool(str(lib.get("snu", "off")).lower() in on),  # MCLS SNUControl
             "vs1_mc_allocator_mode": _bool(False),
-            "scp_ip_scaling": _str("off", {"choice": list(SCALING_CHOICE)}),
-            "vs_ip_scaling": _str("off", {"choice": list(SCALING_CHOICE)}),
+            "scp_ip_scaling": _str(
+                scaling["scp_ip_scaling"], {"choice": list(SCALING_CHOICE)}
+            ),
+            "vs_ip_scaling": _str(
+                scaling["vs_ip_scaling"], {"choice": list(SCALING_CHOICE)}
+            ),
             "ref_smooth": _bool(False),
             "current_limit_avoidance": _bool(str(lib.get("cla", "off")).lower() in on),
         }
