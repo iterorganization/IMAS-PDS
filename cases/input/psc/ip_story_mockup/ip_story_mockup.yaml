@@ -1,4 +1,5 @@
 # Ip mockup story (the single PDS story case of ITER 105073; status = step A of 2026-11-27, see README.md)
+# 2026-11-29: end_of_flux at the realistic end of flux, cs_margin < 0.9 kA (a CS module at 98 % of 45 kA), release 1.1 kA, latch.
 # 2026-11-27 step A (README.md "2026-11-27 step A"): (1) the constants of psc.references and the z reference come from
 # the design run cases/runs/inverse_convergence_105073_design_20261122_224152 (slice 20 = 115.817598 s), the run the
 # plant now warm-starts from and the one that gives the segment-0 coil trajectory (overlay
@@ -44,7 +45,8 @@
 #   python preprocessing/psps/make_mcls_psc_config.py <dir>/psc_config_ip_story_mockup <dir>/psc_config
 #       --design <this file> --mcls-table mcls_table.yaml        (result: psc_config/ of this folder)
 # Frames: Ip values in the positive PCS frame (= -Ip_IMAS), SI units; event thresholds in the frame of the
-# PSC signal (cs_margin in A per turn, z_meas in m = NICE global_quantities.current_centre.z; its reference is the
+# PSC signal (cs_margin in A per turn = min over the 5 CS circuits of 45 kA - |I|, end_of_flux at 0.9 kA = 98 % of
+# 45 kA; z_meas in m = NICE global_quantities.current_centre.z; its reference is the
 # PSC output Zpl_ref of the previous tick, 0.6144 m at the start = current centre of the design run, slice 115.817598 s).
 globals:
   dd_version: 4.0.0
@@ -249,15 +251,16 @@ events:
     threshold: 15.5e6
     debounce: 0.0
   end_of_flux:
-    description: 'CS current headroom below 4.5 kA (ours, early on purpose: in run E the headroom fell from
-      5.27 kA at 115.8 s to 4.6 kA at 121.5 s (about 0.12 kA/s) and to 2.5 kA at 130.58 s, so 4.5 kA fires at
-      about 122 s, 25 s before the DINA ramp-down start and leaving the whole termination inside the window);
-      release 4.7 kA (hysteresis, moot under the latch); no debounce (not representable in the PSC global
-      monitoring anyway)'
+    description: 'end of flux (2026-11-29): a CS module at 98 % of its 45 kA limit (44.1 kA), i.e. CS current
+      headroom min over the 5 CS circuits of (45 kA - |I|) below 0.9 kA, the margin at which the DINA KMC CSPF
+      saturation protection drives the coil voltage to zero (98 % of Imax; magnetic-control refs dina_kmc_controller.md,
+      CSPF_Saturation); the flat top lasts until then. Release 1.1 kA (hysteresis, moot under the latch); no debounce
+      (not representable in the PSC global monitoring anyway). Until 2026-11-28: 4.5 kA / 4.7 kA, early on purpose
+      (fired at about 122 s in run E)'
     signal: cs_margin
     op: <
-    threshold: 4500.0
-    release_threshold: 4700.0
+    threshold: 900.0
+    release_threshold: 1100.0
     latch: true
     debounce: 0.0
   z_excursion:

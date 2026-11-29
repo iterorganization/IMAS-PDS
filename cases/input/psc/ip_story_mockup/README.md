@@ -293,6 +293,27 @@ dir `cases/runs/evolutive_controller_105073_ip_story_mockup_smoke_20261127_23254
 (lambda 1.00001, cost 1.5e-3, strike points found, relresidpsib 3.6e-3, no second inverse) and the evolution started. Run 3: job
 1347832 (submitted 2026-11-27 after the smoke test).
 
+## 2026-11-29 realistic end of flux
+
+`events.end_of_flux` now fires when a CS module reaches 98 % of its 45 kA limit (44.1 kA): threshold 900 A, release 1100 A,
+latch kept (was 4.5 / 4.7 kA, early on purpose). The PSC signal is `cs_margin = min(45e3 - abs(Icspf(1:5)))` over CS3U, CS2U,
+CS1, CS2L, CS3L (MATLAB Function `psc_input`, `controllers/CCS/pcssp_controller_and_ps_mcls.slx`
+`simulink/stateflow/chart_62.xml`); 98 % of Imax is where the DINA KMC CSPF saturation protection drives the coil voltage to
+zero (magnetic-control refs `dina_kmc_controller.md`, CSPF_Saturation; ITER value not verified). Regenerated as in "Regenerate"
+(six `--coil-run`; scratch script `/scratch/users/schneim/claude_tmp/flattop_tests/regen_story.sh`): PSCGlobalMonConfig.xml
+changes in the end_of_flux script (`< 900.0`, `< 1100.0`) and its comment, PSCIntConfig.xml in the `glb_ps__end_of_flux`
+description only; PS.xml, BTree.xml, the RefGen file, the strict JSONs (with and without coil currents) identical; the two
+extended JSONs differ only in the event's threshold / release values; the IDS identical in content (h5dump, file not replaced);
+`parse-psps-file -v -f` Succes for the four JSONs.
+
+`cs_margin` of the design run (`inverse_convergence_105073_design_20261122_224152` out_nice pf_active, per turn, 0 rejected
+slices; CS1U = CS1L): 4.06 kA at 115.8 s, 3.92 at 121.2, 3.18 at 126.3, 3.04 at 131.7, 2.84 at 136.8, 2.54 kA at 142.2 s
+(minimum, always CS1), 3.23 kA at 150.0 s, then rising with the ramp-down. It never reaches 0.9 kA: in the nominal plan
+end_of_flux does not fire before the ramp-down start at 147.7 s (Python replay with this trace: flattop -> rampdown at
+147.702 s, STOP at 218.058 s, no end-of-flux chain). Extrapolated at the 115.8-142.2 s mean rate (58 A/s, derived) a flat top
+held at 15 MA would reach 0.9 kA near 170 s. In the closed loop the margin follows the plant, not the design run (run E started
+from 5.27 kA). Scratch script `/scratch/users/schneim/claude_tmp/flattop_tests/csmargin_replay.py`.
+
 ## Files
 
 | File | What | Source or generated |
