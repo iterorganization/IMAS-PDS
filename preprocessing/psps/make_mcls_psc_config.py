@@ -16,7 +16,7 @@ build_schedule):
   has SIGNAL_TRAJECTORIES, a constant SIGNAL_TRAJECTORY (Step entry, last exit) whose value is
   the forced mode for the segments listed in a mode's ``forced_in`` in the designer yaml (``--design``;
   top-level ``modes`` library, the field the psps-dto exporter reads too, export_psps_dto.py; the value
-  is the mode's ``mcm`` index), also when they have no other trajectory (e.g. a relative hard segment),
+  is the mode's table row = ``mcm`` + 1), also when they have no other trajectory (e.g. a relative hard segment),
   and 0 elsewhere. Segments without
   trajectories (hold-type soft overlays) hold the last value (SignalGenClass.m:164-169). The STOP
   segment (``STOP_NAME``) also holds the last value unless a mode lists ``STOP`` in ``forced_in``: since
@@ -32,10 +32,12 @@ build_schedule):
 The MCLS block (controllers/CCS/mcls/third_party/MCLS.m lines 19-23) applies ``iactualmode = round(ForceControlMode)`` whenever it
 is non-zero, on every tick; 0 = the MCLS decides.
 
-The ``mcm`` index is what the MCLS executes: the 1-based position of the mode in the MCLS table. With
-``--mcls-table`` every forcing mode must sit at that position under the same Name, and every library mode
+``mcm`` is the PDS MCM number (0 = initiation .. 6, docs/mcm_pds.txt of the pds repository); the MATLAB MCLS
+executes table ROW indices, row = mcm + 1 (controllers/CCS/mcls/mcls_load_table.m adds the 1 to StartingMode
+and NextEnabledModes, which the table yaml gives in MCM numbers too), so the force value written is mcm + 1.
+With ``--mcls-table`` every forcing mode must sit at row mcm + 1 under the same Name, and every library mode
 present in the table (by Name) must have ``vs_kz_scaling`` equal to the row's ``VSKzScaling`` (both default 1)
-and, when either side gives it, ``next`` equal to the row's ``NextEnabledModes``.
+and, when either side gives it, ``next`` equal to the row's ``NextEnabledModes`` (both in MCM numbers).
 
 usage: make_mcls_psc_config.py <src_dir> <dst_dir> --design <yaml> [--mcls-table <mcls_table.yaml>]
 example: cases/input/psc/test12_story (README.md of that folder).
@@ -66,7 +68,7 @@ def _parse(path):
 
 
 def forced_modes(design, table=None):
-    """{segment: mcm} from the forced_in lists of the designer yaml's mode library."""
+    """{segment: mcm + 1 (MATLAB row)} from the forced_in lists of the designer yaml's mode library."""
     lib = yaml.safe_load(Path(design).read_text()).get("modes") or {}
     names = None
     if table:
@@ -95,14 +97,14 @@ def forced_modes(design, table=None):
         if not segs:
             continue
         mcm = e.get("mcm")
-        if type(mcm) is not int or mcm < 1:
-            sys.exit(f"mode {mode!r}: forced_in needs an integer mcm >= 1, got {mcm!r}")
-        if names is not None and (mcm > len(names) or names[mcm - 1] != mode):
-            sys.exit(f"mode {mode!r} (mcm {mcm}) is not MCM{mcm} of {table}")
+        if type(mcm) is not int or mcm < 0:
+            sys.exit(f"mode {mode!r}: forced_in needs an integer mcm >= 0, got {mcm!r}")
+        if names is not None and (mcm >= len(names) or names[mcm] != mode):
+            sys.exit(f"mode {mode!r} (mcm {mcm}) is not row {mcm + 1} of {table}")
         for s in segs:
             if s in forced:
                 sys.exit(f"segment {s!r} forced by modes {by[s]!r} and {mode!r}")
-            forced[s], by[s] = mcm, mode
+            forced[s], by[s] = mcm + 1, mode  # MATLAB row index
     return dict(sorted(forced.items()))
 
 

@@ -90,7 +90,7 @@
         <Action ID="RefGen" name="PathPremTermSlow" signal="all" segmentID="42" entryRule="Step" typeAddition="replace" wd_time="60.1" wd_target="99" />
     </BehaviorTree>
     <BehaviorTree ID="SubTreePremTermFast" segmentID="41">
-        <Action ID="RefGen" name="PathPremTermFast" signal="all" segmentID="41" entryRule="Step" typeAddition="replace" wd_time="8.05" wd_target="99" />
+        <Action ID="RefGen" name="PathPremTermFast" signal="all" segmentID="41" entryRule="Step" typeAddition="replace" wd_time="50.833333333" wd_target="99" />
     </BehaviorTree>
     <TreeNodesModel>
         <Action ID="AssignValue">

@@ -7,6 +7,10 @@ function [MCMode, StartingMode, NAlarms, NEnablingConditions, info] = mcls_load_
 %                  and modes (list of mappings, one per MCLS mode, only the fields the author sets; Name is required).
 %                  Values: a string -> char row; a number -> double scalar; a list of numbers -> double ROW vector;
 %                  [] -> [] (0x0 double), as the former MATLAB setup scripts wrote them.
+%                  Mode numbering (2026-11-27): the rows are the PDS MCMs in order, row = MCM number + 1 (MCM0
+%                  initiation .. MCM6, docs/mcm_pds.txt of the pds repository); StartingMode and NextEnabledModes are
+%                  written in MCM numbers and this loader adds 1 to them, since the block (MCLS.m) indexes the rows
+%                  (a 0 in NextEnabledModes means "none" to the block, so MCM0 could not be listed otherwise).
 %                  Example: cases/input/psc/ip_story_mockup/mcls_table.yaml
 %   defaults_yaml  library defaults (default: mcls_library_defaults.yaml next to this file), the YAML export of
 %                  Config_MCLS.mat of pcssp-iter@8b30ca4b written by tools/mat_to_yaml_mcls.py (typed encoding, see
@@ -56,6 +60,13 @@ for k = 1:numel(modes)
     for j = 1:numel(fn)
         MCMode(k).(fn{j}) = table_value(m.(fn{j}), sprintf('%s: modes(%d).%s', table_yaml, k, fn{j}));
     end
+    if isfield(m, 'NextEnabledModes')     % MCM numbers -> row indices
+        nx = MCMode(k).NextEnabledModes;
+        if any(nx < 0 | nx >= numel(modes) | nx ~= round(nx))
+            error('mcls_load_table:next', '%s: modes(%d).NextEnabledModes %s: MCM numbers 0..%d expected', table_yaml, k, mat2str(nx), numel(modes) - 1);
+        end
+        MCMode(k).NextEnabledModes = nx + 1;
+    end
 end
 VSKzScaling = ones(1, numel(MCMode));
 if isfield(MCMode, 'VSKzScaling')
@@ -68,7 +79,7 @@ if any(~isfinite(VSKzScaling) | VSKzScaling <= 0)
     error('mcls_load_table:VSKzScaling', '%s: VSKzScaling must be finite and > 0, got %s', table_yaml, mat2str(VSKzScaling));
 end
 if isfield(T, 'StartingMode')
-    StartingMode = double(T.StartingMode);
+    StartingMode = double(T.StartingMode) + 1;    % MCM number -> row index
 else
     StartingMode = double(c.StartingMode);
 end
@@ -96,7 +107,7 @@ for k = 1:numel(fn)
     end
 end
 if StartingMode < 1 || StartingMode > numel(MCMode) || StartingMode ~= round(StartingMode)
-    error('mcls_load_table:start', 'StartingMode %g is not a mode index (1..%d)', StartingMode, numel(MCMode));
+    error('mcls_load_table:start', 'StartingMode (MCM number) %g is not a mode (0..%d)', StartingMode - 1, numel(MCMode) - 1);
 end
 info = struct('MCModeNames', {MCModeNames}, 'AlarmNames', {{AlarmsStructure.Name}}, ...
     'EnablingConditionNames', {{EnablingConditions.Name}}, 'MCModeUser', {MCModeUser}, ...

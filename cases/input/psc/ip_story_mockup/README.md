@@ -9,7 +9,10 @@ in pulse time (section "2026-11-27 segment split, 0.2 MA/s, MCM windows" below),
 to the nominal 13.5 MA crossing, the end-of-flux segment split into 21/23 with the MCLS forced to MCM2 in 23, and the names
 `termination` / `eof_termination` / `ip_termination` replaced by `premature_termination` / `prem_term_slow` / `prem_term_fast`
 ("termination" alone is ambiguous: the foreseen nominal ramp-down is not a premature termination; in this README "premature
-termination" = the PSC-forced path, "ramp-down" = the nominal one). The history below (Test 9 -> Test 11 -> Test 12) is kept as the
+termination" = the PSC-forced path, "ramp-down" = the nominal one). After run 1 of that state (job 1347093) came "step A"
+(section "2026-11-27 step A" below): warm start and constants from the design run, position and gap references per segment through
+the PSC, z_excursion against the PSC's own Zpl_ref, the seven-MCM table MCM0-6 (MCM5 throughout the nominal and end-of-flux
+segments, MCM6 forced in 41 at 0.3 MA/s), window to 203 s. The history below (Test 9 -> Test 11 -> Test 12) is kept as the
 record of what the case contains, with the names of its time.
 
 Test 12 = Test 11 (earlier result, job 1339553) plus the four fixes of 2026-11-23:
@@ -174,19 +177,136 @@ tests +5 (`tests/test_psc_config.py`), CI checks equal to the baseline. No simul
 --chdir=<repo> --export=ALL,PDS_REPO=<repo>,VARIANT=ip_story_mockup workflows/evolutive_controller/run_psc_cases.sh` (after `mkdir
 -p cases/runs/psc_logs`), to be launched on the user's go.
 
+## 2026-11-27 step A: run to the end of the inverse data with consistent references
+
+Decision of 2026-11-27 (after run 1, job 1347093, summary in the pds repository
+`docs/psps/work_notes/ip_story_plan/results_run1/ipstory_run1_summary.txt`: the segment-0 PSC coil trajectory came from the
+design run while the plant warm-started from `inverse_convergence_105073`, up to 3.7 kA apart at tick 0; the T1 coil trajectory
+pulled the plasma down in MCM2 while `Zpl_ref` stayed the constant 0.5812 m; the 2 MA/s termination lost the plasma): make the
+simulation able to run to the end of the available inverse data (203 s) with references that are consistent with each other and
+with the plant's start state. Five items, no simulation run yet.
+
+1. **Consistent warm start.** The overlay
+   [evolutive_controller_105073_ip_story_mockup.ymmsl](../../../overrides/evolutive_controller_105073_ip_story_mockup.ymmsl) now
+   sets `source.source_uri` to the design run `cases/runs/inverse_convergence_105073_design_20261122_224152/out_nice` (NICE
+   inverse, 38 slices 11.118 -> 207.764 s, the same slice times as `inverse_convergence_105073` up to 202.5 s plus one; slice 20
+   = 115.817598 s = the converter `--cut-at`, checked), the run that gives the segment-0 coil trajectory. The source sends the
+   equilibrium only; `workflows/evolutive_controller/run_psc_cases.sh` now derives from that URI (as `run_isoflux_cases.sh`) the
+   coil-current import (`nice:`) and the TORAX `core_profiles` (`torax:`, dedup'd with `dedup_core_profiles_grid.py` into
+   `<case>/preprocess/trace_core_profiles`) of a per-run `config/waveforms_ff.yaml`, so equilibrium, pf_active and core_profiles
+   all come from the design run; the machine description (wall, pf_passive, iron_core, pf_active geometry) stays the case's
+   `preprocess/in`. The design run holds every IDS the old run provided (out_nice equilibrium + pf_active, out_torax core_profiles
+   + equilibrium), so nothing is kept from `inverse_convergence_105073`. The yaml constants `psc.references` are now the design
+   run's slice 20 (IMAS sign, read with `export_psps_dto.circuit_currents` and h5py): `CSPF_curr_ref` CS3U -18443.2, CS2U
+   16944.5, CS1 40938.5, CS2L 12006.2, CS3L -33473.3, PF1 -17406.1, PF2 30321.6, PF3 19383.7, PF4 43677.0, PF5 5280.3, PF6
+   -13646.8 A; `Rpl_ref` 6.1199 m, `Zpl_ref` 0.6144 m (current centre); new `Gaps_ref` [0.099442, 0.759239, 0.186846, 0.321582,
+   0.148322, 0.196475] m (GAP03, GAP08, GAP15, GAP21, GAP25, GAP48). Window 115.817598 -> 203.0 s (`torax.t_final` /
+   `nice_evo_rd.t_end` 203.0, `source.t_max` 208.0 so that the slices up to 207.764 s are received and the Simulink StopTime
+   91.95 s stays beyond t_end - t_start = 87.18 s); `run_psc_cases.sh`: `RUN_TIMEOUT` 41000 s (87.2 s of plasma at ~6.5 min/s = 9.4 h
+   plus the init), `#SBATCH --time=12:00:00`. Not changed: the 19 Ip knots of the yaml, which are the OLD run's NICE Ip (the
+   design run's Ip at the same slices differs by up to 58 kA, 14 kA at 115.8 s; the tick-0 Ip error is 0.1 %, left as an open
+   point).
+2. **References per segment through the PSC.** The converter's `--coil-run` now also writes, from the same inverse run and
+   slice times, the trajectories of `Rpl_ref` and `Zpl_ref` (`global_quantities.current_centre` r / z, the position the glue
+   measures, `muscle_nice2control.m:91-101`) and `Gaps_ref` (6-dimensional POINTs = `boundary.gap[k].value` for the PDS gaps
+   3 8 15 21 25 48 = `GAP_LIST` of the init, written by the diagnostics actor; a gap not found in a slice is interpolated from the
+   found slices of that gap, warning: design run GAP25 5 slices and GAP48 2 slices, T1 GAP21/25/48, T3 GAP21/25/48), for every
+   reference the design declares (`export_psc_config.run_signals`, `RUN_REFS`); segments without a run keep the constant (nominal)
+   or hold (hard), z_hold and STOP hold. `PSCIntConfig.xml` declares `o:Gaps_ref` (dimension 6) and gives the scalar references
+   their constant as initial value (needed by item 3). PS.xml (1087 lines): flattop 7 points, rampdown 13 (60.06 of 70.35 s),
+   21 27, 23 27, 42 90 (26.87 of 60.1 s), 41 18 (5.86 of 50.83 s) for each of the four references. The MCLS wrapper
+   `controllers/CCS/pcssp_controller_and_ps_mcls.slx` takes them from the PSC bus: Bus Selectors `PSC_rpl_sel` (SID 2757,
+   `psc_ref__Rpl_ref`) -> Goto19 (tag Rpl_ref: From30 -> RZIp Model1 in:1, From45 -> logger Mux in:16), `PSC_zpl_sel` (2758,
+   `psc_ref__Zpl_ref`) -> Goto7 (tag Zpl_ref: From9 -> Model1 in:2, From44 -> Mux in:15), `PSC_gaps_sel` (2759,
+   `psc_ref__Gaps_ref`, 6) -> Assignment `PSC_gaps_asg` (2761, Y0 = Constant `PSC_gaps_zero` 2760 `zeros(N_GAPS, 1)`, indices
+   `GAP_LIST`, one-based) -> Goto16 (tag Gaps_ref, 62 wide as before: From27 -> shapeIp Model2 in:10, From54 -> Selector1 ->
+   logger); the From Workspace blocks R_FromWS (SID 2302), Z_FromWS (2151) and Gap_FromWS (2229) deleted. Builder
+   `build_mcls_controller_wrapper.m` (`wire_refs_from_psc`, same delta under `opts.force_from_psc`); the saved model edited by
+   MATLAB job 1347759 (all_debug, scratch script `wire_refs_from_psc.m`, pre-edit backup
+   `/scratch/users/schneim/claude_tmp/stepA/pcssp_controller_and_ps_mcls.pre-edit.slx`), checked statically (block and line lists
+   before/after) and by `test_mcls_block_standalone` (part 1 with the seven-mode table, part 2 diagram update with this folder's
+   `psc_config/`). The init keeps the three From Workspace timeseries for the wrapper without MCLS. The gap references are only
+   meaningful while the MCM has gap control (MCM5); in 41 (MCM6) they are logged only.
+3. **z_excursion against the PSC reference.** The event is `abs({z_meas.value} - {Zpl_ref}) > 0.08 or ({glb_ps__z_excursion}
+   == 1 and abs(...) > 0.04)` (yaml `events.z_excursion.reference: Zpl_ref`, the schedule output name; the constant 0.5812 is
+   gone): the PSC global monitoring runs before the RefGen in a tick (`PSCClass.m:90-114`, pcssp-nightly ebf3ee0) and reads
+   `{Zpl_ref}` on its blackboard (`EHGlobalMon.m:168-195`, `get_variable_pnt`), i.e. its own Zpl_ref output of the previous tick;
+   at the first tick the interface initial value 0.6144 (`BBoard.m:104`, `str2double` of the `value` attribute). No Simulink and no
+   glue change for the event: the PSC input bus is built by the model's MATLAB Function block `psc_input` (chart_62, inputs ip,
+   Icspf, z), not by the glue, and the comparison lives in the PSC itself. The replay (events given, no monitoring) is unaffected.
+   The workflow stop-on-loss guard (`muscle_nice2control.m`, `stop_z_error` 0.5 m) compared with the init's time-based design
+   reference and would have stopped every exception path whose Zpl_ref leaves the design trace by > 0.5 m (the T1 current centre
+   reaches -0.55 m): it now compares with the same PSC Zpl_ref of the previous tick, kept as the base variable `psc_zpl_ref` by
+   `log_row.m` (column `zref_col` of the logger vector, set by the init), the init's timeseries before the first logged tick.
+4. **The MCM plan in the files.** [mcls_table.yaml](mcls_table.yaml) holds the seven PDS MCMs of `docs/mcm_pds.txt` (pds
+   repository) in order, row = MCM + 1: MCM0 `initiation` (VS 0, IpControlMode 0, Shape 0, SNU 1; t 0-1.8 s, Ip 0-0.6 MA),
+   MCM1 `limiter_plasma` (VS 1, IpControlMode 2, Shape 1; 1.7-2.9 s, 0.5-1.6 MA), MCM2 `elongated_no_vs3` (VS 1, Ip 1, Shape 2;
+   2.8-8.1 s, 1.5-2.7 MA), MCM3 `elongated_vs1_vs3` (VS 3, Ip 1, Shape 2, SCIpScaling 2; 8.0-11.0 s, 2.6-3.3 MA), MCM4
+   `isoflux_xp` (VS 3, Ip 1, Shape 3, SCIpScaling 2; 10.9-20.1 s, 3.2-5.1 MA), MCM5 `flattop_gaps` (VS 3, Ip 1, Shape 4,
+   SCIpScaling 2, VSKzScaling 1.5; 20.0-218.1 s, 5-16 MA), MCM6 `no_shape` (VS 3, Ip 1, Shape 0, SCIpScaling 2 as MCM5,
+   VSKzScaling 1.5; -1e6..1e6 s, 0-16 MA, forced only); NextEnabledModes [0,1] [1,2] [2,3] [3,4] [4,5] [5] [6] and
+   StartingMode 5 in MCM numbers: `mcls_load_table.m` adds 1 to both (the block indexes rows and reads a 0 in NextEnabledModes
+   as "none", so MCM0 could not be listed otherwise); Ipmax 16 MA, VSIpScaling 1 everywhere. Changes versus the previous table:
+   MCM5 SCIpScaling 1 -> 2 (shape command scaled with the measured Ip, as XPT02). Design yaml: mode library with the seven modes
+   (`mcm` 0-6, `next` in MCM numbers), both nominal segments list `flattop_gaps` only (window 20-218.1 s, 5-16 MA), `forced_in`:
+   `no_shape` in `prem_term_fast`; 23 and 42 force nothing any more (MCM5 throughout the end-of-flux chain, the `mode:` keys
+   removed); 41 ramps at 0.3 MA/s (`ramp_s` 50.3333333333 = 15.1e6 / 0.3e6 so that the FUNCTION step prints exactly 300.0,
+   `max(0.0, {Ipl_ref} - 300.0)`, watchdog 50.8333333333 s, T3 coil/position/gap trajectory covering 5.86 s of it, held after).
+   `make_mcls_psc_config.py`: `mcm` >= 0, force value = row = mcm + 1 (`force_control_mode` 7 in 41, 0 elsewhere), `--mcls-table`
+   checks the Name at row mcm + 1 and `next` = NextEnabledModes (both MCM numbers); the psps-dto exporter keeps the JSON mode
+   indices = `mcm` (0 honoured; the CODAC parser padding 0 = "no mode" would be ambiguous for MCM0, which appears in no overlapping
+   list of this case). Everything regenerated (commands below, six `--coil-run` arguments; `--ids` in the module
+   `IMAS-MUSCLE3/1.0.0-intel-2025b-pds`): `psc_config/` (BTree.xml: only the 41 watchdog 8.05 -> 50.833333333; PSCGlobalMonConfig
+   .xml: the z_excursion script; PSCIntConfig.xml: `o:Gaps_ref` and the initial values; PS.xml: the four references per segment),
+   the RefGen file (byte-identical), `ids/` (content identical but the comment), the four JSONs (`python -I -m json.tool` and
+   `parse-psps-file -v -f` with `LD_LIBRARY_PATH=<psps install>/lib64:<...>/lib`: Succes for all four; mode `flattop_gaps` in
+   both nominal segments, `no_shape` in 41, the other exception segments inherit `flattop_gaps`).
+   Python replay (`predict_psc_waveform` internals, every output per 1 ms tick, scratch script
+   `/scratch/users/schneim/claude_tmp/stepA/replay_stepA.py`): (a) nominal 0 -> 1 at 147.702 s: Ip -0.21 kA (the slope), coils 0 A,
+   R / Z / gaps 0; STOP at 218.058 s; inside the segments the largest one-tick change is 0.234 kA, 0.03 mm (Z), 0.36 mm (gaps);
+   Zpl_ref follows the design current centre down through the ramp-down (0.614 m at 115.8 s, 0.587 at 150, 0.223 at 170, -0.184 at
+   190, -0.63 at 207.8). (b) `end_of_flux` at 119.55 s: 21 at 119.551 s with Ip 15.109 -> 15.070 MA (-38.9 kA, unchanged design),
+   coils max 736 A (PF5), R -1.3 mm, Z +3.3 mm, gaps max 10.2 mm (design-run vs T1-run values at 119.55 s: the 21 entry is
+   continuous to the centimetre); 21 -> 23 at 127.029 s and 23 -> 42 at 134.554 s within 1 A / 0.1 mm (same T1 trace); 42 to 0 at
+   0.2 MA/s, STOP at 194.656 s; Zpl_ref -0.197 m at 150 s and -0.549 m held from 161.4 s (end of the T1 run). (c) `z_excursion` at
+   130 s in 23 -> 41 at 130.001 s: coils max 775 A, R +6.4 mm, Z -21.4 mm, gaps max 50 mm, force 0 -> 7, 0 at 180.3 s, STOP at
+   180.836 s; at 140 s in 42 -> 41: coils max 9955 A (CS1), Z +234 mm, gaps max 507 mm (the T3 trajectory re-timed at its design
+   entry 130.654 s, 12.74 MA, as before: open point unchanged); z_hold at 125 s in 0 -> 41 by its watchdog at 127.001 s: coils
+   7704 A, Z -211 mm. In 41 the shape is off (MCM6), so the gap steps are inert and the Z step only affects the logged reference
+   and the (now inactive) z_excursion flag.
+5. **This section**, the Files, Regenerate and How-to-run sections below. `docs/mcm_pds.txt` of the pds repository already
+   states these field values (MCM6 SCIpScaling, not stated there, is 2 here).
+
+**Run 2 (job 1347762) failed:** run dir `cases/runs/evolutive_controller_105073_ip_story_mockup_20261127_192639`, dead 1.5 min
+after start, `nice_evo_rd` exit -11 at its first EvolRDOneTimeStep ("FindA valid=0, psiA=-1e+38"). Cause: the actor's init is a
+from-scratch static inverse on the warm-start slice (`algoStartFromScratch 1` in the base `config_nice.xml`;
+`niceConstructAndDirP1afterP1InvForRD`, `local_installs/nice/src/nice_imas.cc`), not a warm start from the stored psi (`out_nice`
+carries `ggd` psi but no `grids_ggd`, which NICE's `InitDirectAndInverseFrom2DPsi` needs). With the design run's slice 20 the
+2-iteration direct warm-up (`iterMaxDirInitInv 2`) sent the SQP into the divertor basin: axis at (5.56, -4.53) m, lambda 1.2e5,
+cost 3.2, no strike points; the "second inverse with psib desired" stayed there (psib 47.7 vs 1.26 desired), the direct P1 returned
+NaN and the first evolutive step segfaulted. Both data sets (design run and `inverse_convergence_105073`) have the same structure at
+slice 20 (no profiles_2d, ggd psi on 7340 nodes, 62 gaps, 14 coils, DD 4.1.1); the old run's slice merely landed in the plasma
+basin (job 1347093: lambda 1.0, cost 1.7e-3). Fix: the case's own NICE XML [config_nice.xml](config_nice.xml) = the base file with
+`iterMaxDirInitInv 2 -> 20`, selected by `nice_evo_rd.xml_path` in the overlay; nothing else changed (warm start, references,
+constants and the generated files stay the design run's, no regeneration). Smoke test job 1347831 (all_debug, `SHORT_WINDOW=1`, run
+dir `cases/runs/evolutive_controller_105073_ip_story_mockup_smoke_20261127_232543`): init inverse converged in the plasma basin
+(lambda 1.00001, cost 1.5e-3, strike points found, relresidpsib 3.6e-3, no second inverse) and the evolution started. Run 3: job
+1347832 (submitted 2026-11-27 after the smoke test).
+
 ## Files
 
 | File | What | Source or generated |
 |---|---|---|
 | [ip_story_mockup.yaml](ip_story_mockup.yaml) | design file: Ip waveform, segments, events, exception handling, mode library (`forced_in` = forced MCLS modes, read by `make_mcls_psc_config.py --design` and by the psps-dto exporter) | source (edited by hand): PSC configuration |
-| [psc_config/](psc_config/) | PS.xml, BTree.xml, PSCGlobalMonConfig.xml, PSCIntConfig.xml with the `force_control_mode` output; since 2026-11-27 PS.xml carries the per-segment `CSPF_curr_ref` trajectories of the `--coil-run` inverse runs (PCS frame) | generated (converter + `make_mcls_psc_config.py`, below); differ from the files of the run of job 1341473 by the name, the escalation wording in comments (2026-11-24), the segment 42 FUNCTION reference (2026-11-26), the BTree.xml tick order, the segment splits 0/1 and 21/23, 0.2 MA/s and the renames (2026-11-27), see above |
+| [psc_config/](psc_config/) | PS.xml, BTree.xml, PSCGlobalMonConfig.xml, PSCIntConfig.xml with the `force_control_mode` output; since 2026-11-27 PS.xml carries the per-segment `CSPF_curr_ref` (PCS frame) and, since step A, `Rpl_ref`, `Zpl_ref`, `Gaps_ref` trajectories of the `--coil-run` inverse runs; the z_excursion script reads `{Zpl_ref}` | generated (converter + `make_mcls_psc_config.py`, below); differ from the files of the run of job 1347093 by the z_excursion script, the Gaps_ref output and the initial values (PSCIntConfig), the position/gap trajectories, the 41 rate/watchdog and force 7, the force 0 in 23/42 (step A) |
 | [ip_story_mockup_refgen.xml](ip_story_mockup_refgen.xml) | RefGen schedule export of the same design | generated (converter `--refgen`) |
 | [ids/](ids/) | `pulse_schedule` IDS of the design (HDF5, DD 4.0.0: nominal Ip reference 115.817598 -> 218.054424 s, segment events 0, 1 and 99) | generated (converter `--ids`, 2026-11-27, after the split) |
-| [mcls_table.yaml](mcls_table.yaml) | MCLS mode table (completed at run time by `controllers/CCS/mcls/mcls_load_table.m`) | source (edited by hand): executed MCLS table; option A windows in pulse time and MCM3 `premature_termination` since 2026-11-27 (the run of job 1341473 read the wide windows and the name `termination`) |
+| [mcls_table.yaml](mcls_table.yaml) | MCLS mode table (completed at run time by `controllers/CCS/mcls/mcls_load_table.m`): the seven PDS MCMs 0-6, row = MCM + 1, StartingMode / NextEnabledModes in MCM numbers (loader adds 1) | source (edited by hand): executed MCLS table; step A (2026-11-27) seven modes, start MCM5 (the run of job 1347093 read the three-mode table flattop_gaps / rampdown_position / premature_termination) |
+| [config_nice.xml](config_nice.xml) | NICE XML of nice_evo_rd for this case: the base case's config_nice.xml with iterMaxDirInitInv 20 (was 2), selected by the overlay's nice_evo_rd.xml_path (step A run 2 fix) | source (copy of cases/evolutive_controller_105073/config/config_nice.xml, keep in sync) |
 | [ip_story_mockup_psps_dto.json](ip_story_mockup_psps_dto.json), [ip_story_mockup_psps_dto_extended.json](ip_story_mockup_psps_dto_extended.json) | psps-dto export without coil currents (strict: only what the psps-dto/v1.0 format holds; extended: the strict content plus the PDS extensions); not read by the run | generated 2026-11-27 after the split (converter `--psps-dto`); `parse-psps-file -v -f` Succes for both |
 | [ip_story_mockup_psps_dto_coilff.json](ip_story_mockup_psps_dto_coilff.json), [ip_story_mockup_psps_dto_extended_coilff.json](ip_story_mockup_psps_dto_extended_coilff.json) | psps-dto export with coil-current feedforward; not read by the run | generated 2026-11-27 after the splits (converter `--psps-dto` plus six `--coil-run` arguments, see below; coil currents from the `--coil-run` inverse runs); `parse-psps-file -v -f` Succes for both |
 | [ip_story_mockup_nominal_ip.csv](ip_story_mockup_nominal_ip.csv) | nominal Ip | copy |
-| [cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl](../../../overrides/evolutive_controller_105073_ip_story_mockup.ymmsl) | case settings (window 115.817598 -> 167.0 s, PSC, MCLS, shape control, stop-on-loss guard) | source (edited by hand): run settings |
+| [cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl](../../../overrides/evolutive_controller_105073_ip_story_mockup.ymmsl) | case settings (warm start from the design run, window 115.817598 -> 203.0 s, PSC, MCLS, shape control, stop-on-loss guard, nice_evo_rd.xml_path (step A run 2 fix)) | source (edited by hand): run settings |
 | `--cut-at 115.817598` (converter argument) | PSC clock 0 = designer time 115.817598 s | source (command line, below) |
 
 ## Regenerate (from the repository root)
@@ -199,7 +319,9 @@ python preprocessing/psps/make_mcls_psc_config.py <dir>/psc_config_ip_story_mock
 ```
 
 Since 2026-11-27 the first command also takes the six `--coil-run` arguments listed below (they feed `--psc-config` as well as
-`--psps-dto`; without them PS.xml falls back to the constant `CSPF_curr_ref`).
+`--psps-dto`; without them PS.xml falls back to the constants `CSPF_curr_ref`, `Rpl_ref`, `Zpl_ref`, `Gaps_ref`; `--psc-config` with
+them needs imas-python too, reader `run_signals`). The `parse-psps-file` check needs `LD_LIBRARY_PATH=<psps install>/lib64:<psps
+install>/lib` (the psps-dto shared library).
 
 then copy `<dir>/psc_config/`, `<dir>/ip_story_mockup_refgen.xml` and `<dir>/ids/` to `cases/input/psc/ip_story_mockup/`
 (`--ids` needs imas-python, e.g. the module `IMAS-MUSCLE3/1.0.0-intel-2025b-pds`). The forced MCLS modes come from the design
@@ -232,17 +354,18 @@ Every threshold, rate, window and watchdog time is ours (PDS study values), not 
 ## How to run (from the pds-student root)
 
 The controller model with the MCLS (`controllers/CCS/pcssp_controller_and_ps_mcls.slx`, build:
-`controllers/CCS/mcls/model_build/build_mcls_controller.sh`) and `cases/runs/inverse_convergence_105073/out_nice` must exist.
+`controllers/CCS/mcls/model_build/build_mcls_controller.sh`) and the design run named by the overlay's `source.source_uri`
+(`cases/runs/inverse_convergence_105073_design_20261122_224152`, out_nice and out_torax) must exist.
 
 ```bash
 mkdir -p cases/runs/psc_logs
 DRY_RUN=1 VARIANT=ip_story_mockup bash workflows/evolutive_controller/run_psc_cases.sh
-sbatch --partition=all --time=10:00:00 --nodes=1 --ntasks=1 --cpus-per-task=24 --mem=96G --chdir=$PWD \
+sbatch --partition=all --time=12:00:00 --nodes=1 --ntasks=1 --cpus-per-task=24 --mem=96G --chdir=$PWD \
     --export=ALL,PDS_REPO=$PWD,VARIANT=ip_story_mockup,PSC_INIT_LOCK=$PWD/cases/runs/psc5_init.lockdir \
     workflows/evolutive_controller/run_psc_cases.sh
 ```
 
-`RUN_TIMEOUT` defaults to 30000 s for this variant. The run of job 1341473 was launched from a scratch copy of the
+`RUN_TIMEOUT` defaults to 41000 s for this variant (step A window of 87.2 s of plasma). The run of job 1341473 was launched from a scratch copy of the
 repository with the same settings, but with `controllers/CCS/controller_input_preprocess.m` and
 `controllers/CCS/muscle_controller_NICE_IMAS_iter_init.m` at 093bf3d (old VS3 current reading). This repository has the
 VS3 polarity change of 3203a01, so a run from here does not reproduce job 1341473 exactly. The stop-on-loss settings are

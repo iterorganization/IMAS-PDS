@@ -20,11 +20,11 @@ into ``<out-dir>/psc_config_<name>/``:
                             pcssp@2233365 (PSC-FWHL) ``BTreeFWHL.xml``; parser
                             ``+BT/+MODEL/parseXML.m``
 ``PS.xml``                  RefGen schedule: nominal ``Ipl_ref`` (as
-                            ``export_refgen_xml``), ``CSPF_curr_ref[11]`` (constant,
-                            PCS frame, or per segment the coil currents of an
-                            inverse run given with ``coil_runs`` / ``--coil-run``),
-                            ``Rpl_ref``, ``Zpl_ref`` in every nominal segment, and
-                            the exception segments; parser
+                            ``export_refgen_xml``), ``CSPF_curr_ref[11]`` (PCS
+                            frame), ``Rpl_ref``, ``Zpl_ref``, ``Gaps_ref[6]`` in every
+                            nominal segment (constants, or per segment the values
+                            of an inverse run given with ``coil_runs`` /
+                            ``--coil-run``), and the exception segments; parser
                             ``+REFGEN/+MODEL/parsePSXML.m``
 ==========================  =====================================================
 
@@ -128,21 +128,31 @@ previous value). No SIGNAL_VALID is generated: its timers use the wall clock
 (``datetime()``), its RUNNING test is inverted and it calls an undefined
 ``PcsQuality`` (``+GLOBALMON/+BASICNodes/SignalValClass.m:98-160``, ebf3ee0).
 
-Coil references from inverse runs (``coil_runs``, 2026-11-27):
+References from inverse runs (``coil_runs``, 2026-11-27):
 ``write_psc_config(design, out_dir, coil_runs={segment: (run_dir, t0)})`` (CLI
-``--coil-run SEGMENT=RUN_DIR[@T0]``, same syntax and reader as the psps-dto
-exporter: ``export_psps_dto.circuit_currents``) replaces the constant
-``CSPF_curr_ref`` trajectory of a nominal segment, or adds one to a hard segment
-(which otherwise holds the entry value), by the run's 11 circuit currents (CS3U,
-CS2U, CS1, CS2L, CS3L, PF1..PF6) at the run's slice times inside [t0, t0 +
-duration] (t0 = run time of the segment start, default the design start of a
-nominal segment; duration = segment length or ``wd_time``), written
-segment-relative as 11-dimensional POINTs ``[v1, ..., v11]`` (``parsePSXML.m``
-``extractTraj`` splits on ','; ``trajGenClass.m:173-180`` interpolates
-elementwise), ENTRY_RULE Step (the BT action's entry rule governs a
-``signal='all'`` action anyway). Nothing is extrapolated: a run ending inside the
-segment leaves its last slice value held (warning). Segments without a run keep
-today's behaviour (nominal: the constant; hard: hold).
+``--coil-run SEGMENT=RUN_DIR[@T0]``, same syntax as the psps-dto exporter; reader
+``run_signals`` = ``export_psps_dto.circuit_currents`` plus the run's current
+centre and controlled gaps) replaces the constant trajectories of a nominal
+segment, or adds them to a hard segment (which otherwise holds the entry
+value), by the run's values at its slice times inside [t0, t0 + duration] (t0 =
+run time of the segment start, default the design start of a nominal segment;
+duration = segment length or ``wd_time``): ``CSPF_curr_ref`` = the 11 circuit
+currents (CS3U, CS2U, CS1, CS2L, CS3L, PF1..PF6, PCS frame) and, when the design
+declares them, ``Rpl_ref`` / ``Zpl_ref`` = ``global_quantities.current_centre``
+r / z (the position the glue measures, ``muscle_nice2control.m``) and
+``Gaps_ref`` = the ``PSPS_GAP_SLOTS`` gaps of ``boundary.gap`` (the gaps
+``shapeIp_CCS`` controls, written by the diagnostics actor; a gap not found in a
+slice is interpolated from its found slices, warning). Written segment-relative
+as POINTs, vectors as ``[v1, ..., vn]`` (``parsePSXML.m`` ``extractTraj`` splits
+on ','; ``trajGenClass.m:173-180`` interpolates elementwise), ENTRY_RULE Step
+(the BT action's entry rule governs a ``signal='all'`` action anyway). Nothing
+is extrapolated: a run ending inside the segment leaves its last slice value
+held (warning). Segments without a run keep today's behaviour (nominal: the
+constant; hard: hold). The interface initial value of a scalar reference is its
+constant, so that a monitoring script reading the reference (``events.<e>.reference:
+Zpl_ref`` -> ``abs({z_meas.value} - {Zpl_ref})``, the RefGen output of the previous
+tick: ``PSCClass.m:90-114`` runs the global monitoring before the RefGen) sees it
+at the first tick (``BBoard.m:104`` ``str2double`` of the ``value`` attribute).
 
 SIGNS AND UNITS: every value in ``events:``, ``exception_handling:`` and
 ``psc.references`` is in the frame of the PSC signal it applies to: Ip values in
@@ -703,14 +713,14 @@ def build_interface(design: PulseDesign, spec: PscSpec) -> ET.Element:
         "0",
         "Reference for plasma current (PCS frame)",
     )
-    for r in spec.refs:
+    for r in spec.refs:  # initial value: the constant (scalars only, BBoard.m:104-140)
         usage(
             f"o:{r.name}",
             "Output",
             f"psc_ref__{r.name}",
             "double",
             r.dimension,
-            "0",
+            fmt_float(r.value[0]) if r.dimension == 1 else "0",
             r.description,
         )
     first_id = design.segments[0].id
@@ -817,24 +827,72 @@ def _comment(text: str):  # "--" is not allowed in an XML comment
     return ET.Comment(text.replace("--", "- -"))
 
 
+#: run signals a --coil-run can feed besides CSPF_curr_ref (reader key = reference name)
+RUN_REFS = ("Rpl_ref", "Zpl_ref", "Gaps_ref")
+
+
+def fill_unset(t: np.ndarray, g: np.ndarray, what: str) -> np.ndarray:
+    """Columns of g (n x m) with the unset IDS values (-9e40, NaN) interpolated from
+    the set ones of the same column (ends held); a column with no set value raises."""
+    g = np.array(g, float)
+    unset = ~np.isfinite(g) | (g < -1e30)
+    for j in np.flatnonzero(unset.any(axis=0)):
+        ok = ~unset[:, j]
+        if not ok.any():
+            raise ValueError(f"{what} {j + 1}: no slice with a value")
+        g[:, j] = np.interp(t, t[ok], g[ok, j])
+        warnings.warn(
+            f"{what} {j + 1}: {int((~ok).sum())} slice(s) without a value, "
+            f"interpolated from the others (first at {t[~ok][0]:g} s)",
+            stacklevel=2,
+        )
+    return g
+
+
+def run_signals(run_dir) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """``circuit_currents`` of the run plus ``Rpl_ref`` / ``Zpl_ref`` (current centre r / z)
+    and ``Gaps_ref`` (n x 6, the PSPS_GAP_SLOTS gaps, unset values filled) of its
+    out_nice equilibrium (NICE-rejected slices dropped). Needs imas-python."""
+    import imas
+
+    from .export_psps_dto import PSPS_GAP_SLOTS, circuit_currents
+
+    t, out = circuit_currents(run_dir)
+    with imas.DBEntry(f"imas:hdf5?path={Path(run_dir) / 'out_nice'}", "r") as e:
+        eq = e.get("equilibrium", autoconvert=False, lazy=True)
+        flag = np.asarray(eq.code.output_flag)
+        ok = flag >= 0 if flag.size else np.ones(len(eq.time_slice), bool)
+        if not np.allclose(np.asarray(eq.time, float)[ok], t):
+            raise ValueError(f"run {run_dir}: equilibrium and pf_active times differ")
+        slices = [ts for ts, k in zip(eq.time_slice, ok, strict=True) if k]
+        cc = [ts.global_quantities.current_centre for ts in slices]
+        out["Rpl_ref"] = np.array([c.r for c in cc], float)
+        out["Zpl_ref"] = np.array([c.z for c in cc], float)
+        gaps = [[ts.boundary.gap[k - 1].value for k in PSPS_GAP_SLOTS] for ts in slices]
+    out["Gaps_ref"] = fill_unset(t, np.array(gaps, float), f"run {run_dir}: gap slot")
+    return t, out
+
+
 def coil_trajectories(
     design: PulseDesign, spec: PscSpec, runs: dict, read=None
-) -> dict[str, tuple[list, str]]:
-    """Per segment of ``runs`` the CSPF_curr_ref POINTs (segment-relative time, 11
-    circuit currents of the run in the PCS frame = IMAS_TO_PCS_CURRENT_SIGN x IMAS,
-    COILS order) inside [t0, t0 + duration]; nothing extrapolated.
+) -> dict[str, tuple[dict[str, list], str]]:
+    """Per segment of ``runs`` the POINTs of every reference the run gives (segment-
+    relative time; CSPF_curr_ref = the 11 circuit currents in the PCS frame =
+    IMAS_TO_PCS_CURRENT_SIGN x IMAS, COILS order; the RUN_REFS the design declares, as
+    read) inside [t0, t0 + duration]; nothing extrapolated.
 
     ``runs``: segment name -> (run dir, run time of the segment start, None = the
     design start of a nominal segment); provenance string per segment.
     """
-    from .export_psps_dto import COILS, IMAS_TO_PCS_CURRENT_SIGN, TOL, circuit_currents
+    from .export_psps_dto import COILS, IMAS_TO_PCS_CURRENT_SIGN, TOL
     from .export_psps_dto import cut as cut_xy
 
     if not any(r.name == COIL_REF and r.dimension == 11 for r in spec.refs):
         raise ValidationError([f"coil runs need the reference {COIL_REF}[11]"])
-    read = read or circuit_currents
+    read = read or run_signals
     nominal = {s.name: s for s in design.timed_segments}
     hard = {h.name: h for h in spec.hard}
+    dims = {r.name: r.dimension for r in spec.refs}
     out = {}
     for name, (run, t0) in runs.items():
         if name in nominal:
@@ -846,18 +904,38 @@ def coil_trajectories(
             dur, t0 = hard[name].wd_time, float(t0)
         else:
             raise ValidationError([f"coil run {name}: not a nominal or hard segment"])
-        t, cur = read(run)
-        cols = [cut_xy(t, cur[n], t0, t0 + dur) for n in COILS]
-        x = cols[0][0]
-        if not x or x[0] > TOL:
-            raise ValueError(f"run {run} does not cover the start of segment {name}")
+        t, sig = read(run)
+        series = {
+            COIL_REF: IMAS_TO_PCS_CURRENT_SIGN * np.array([sig[n] for n in COILS]).T
+        }
+        series |= {
+            r: np.asarray(sig[r], float) for r in RUN_REFS if r in sig and r in dims
+        }
+        trajs = {}
+        for ref, y in series.items():
+            y = y.reshape(len(t), -1)
+            if y.shape[1] != dims[ref]:
+                raise ValidationError(
+                    [
+                        f"coil run {name}: {ref} has {y.shape[1]} columns, declared {dims[ref]}"
+                    ]
+                )
+            cols = [cut_xy(t, y[:, j], t0, t0 + dur) for j in range(y.shape[1])]
+            x = cols[0][0]
+            if not x or x[0] > TOL:
+                raise ValueError(
+                    f"run {run} does not cover the start of segment {name}"
+                )
+            vals = np.array([c[1] for c in cols]).T
+            trajs[ref] = [
+                (xi, _vec(row) if dims[ref] > 1 else row[0])
+                for xi, row in zip(x, vals, strict=True)
+            ]
         if x[-1] < dur - TOL:
             warnings.warn(
                 f"{name}: run {run} covers {x[-1]:g} of {dur:g} s", stacklevel=2
             )
-        vals = IMAS_TO_PCS_CURRENT_SIGN * np.array([c[1] for c in cols]).T
-        pts = [(xi, _vec(row)) for xi, row in zip(x, vals, strict=True)]
-        out[name] = (pts, f"{run} at run time {t0:g} s, {x[-1]:g} of {dur:g} s")
+        out[name] = (trajs, f"{run} at run time {t0:g} s, {x[-1]:g} of {dur:g} s")
     return out
 
 
@@ -881,9 +959,11 @@ def build_schedule(
             note = (
                 f"constant {IMAS_TO_PCS_CURRENT_SIGN:+d} x the IMAS-sign value (PCS frame), "
                 f"source: {r.source}"
-            ) + (f"; trajectories of inverse runs in {', '.join(coil)}" if coil else "")
+            )
         else:
             note = f"constant, source: {r.source}"
+        if segs_run := [s for s, (tr, _) in coil.items() if r.name in tr]:
+            note += f"; trajectories of inverse runs in {', '.join(segs_run)}"
         outputs.append(_comment(f" {r.name}: {note} "))
         ET.SubElement(
             outputs,
@@ -921,8 +1001,8 @@ def build_schedule(
         trajs = seg_el.find("SIGNAL_TRAJECTORIES")
         assert trajs is not None  # every timed segment has one (build_tree)
         for r in spec.refs:
-            if r.name == COIL_REF and seg.name in coil:
-                _trajectory(trajs, COIL_REF, coil[seg.name][0], NOMINAL_RULES)
+            if seg.name in coil and r.name in coil[seg.name][0]:
+                _trajectory(trajs, r.name, coil[seg.name][0][r.name], NOMINAL_RULES)
                 continue
             val = (
                 IMAS_TO_PCS_CURRENT_SIGN * np.asarray(r.value)
@@ -933,7 +1013,14 @@ def build_schedule(
             _trajectory(trajs, r.name, [(0.0, v), (seg.duration, v)], NOMINAL_RULES)
 
     def coil_note(h: HardSegment) -> str:
-        return f"; {COIL_REF} from {coil[h.name][1]}" if h.name in coil else ""
+        if h.name not in coil:
+            return ""
+        return f"; {', '.join(coil[h.name][0])} from {coil[h.name][1]}"
+
+    def run_trajectories(el: ET.Element, h: HardSegment) -> None:
+        for r in spec.refs:
+            if h.name in coil and r.name in coil[h.name][0]:
+                _trajectory(el, r.name, coil[h.name][0][r.name], NOMINAL_RULES)
 
     for s in spec.soft:
         what = (
@@ -984,12 +1071,7 @@ def build_schedule(
                 },
             )
             if h.name in coil:
-                _trajectory(
-                    ET.SubElement(el, "SIGNAL_TRAJECTORIES"),
-                    COIL_REF,
-                    coil[h.name][0],
-                    NOMINAL_RULES,
-                )
+                run_trajectories(ET.SubElement(el, "SIGNAL_TRAJECTORIES"), h)
             el = ET.SubElement(
                 segs,
                 "SEGMENT",
@@ -1042,8 +1124,7 @@ def build_schedule(
         )
         trajs = ET.SubElement(el, "SIGNAL_TRAJECTORIES")
         _trajectory(trajs, sig, ref, EH_RULES)
-        if h.name in coil:
-            _trajectory(trajs, COIL_REF, coil[h.name][0], NOMINAL_RULES)
+        run_trajectories(trajs, h)
     ET.indent(root, space="  ")
     return tree
 
@@ -1313,12 +1394,15 @@ __all__ = [
     "COIL_REF",
     "FILES",
     "IMAS_TO_PCS_IP_SIGN",
+    "RUN_REFS",
     "PscSpec",
     "build_btree",
     "build_globmon",
     "build_interface",
     "build_schedule",
     "coil_trajectories",
+    "fill_unset",
     "parse_psc",
+    "run_signals",
     "write_psc_config",
 ]

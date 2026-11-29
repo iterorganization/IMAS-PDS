@@ -1,45 +1,63 @@
-# MCLS mode table of the scenario story 105073 (README.md of this folder). Input specification: only the fields set
-# by the author; controllers/CCS/mcls/mcls_load_table.m completes every mode with the library defaults
-# (controllers/CCS/mcls/mcls_library_defaults.yaml) as the library block mask does (third_party/ReadMCmode.m).
-# Values: the table executed in the reference run of 2026-11-16 (former setup script of the story, Ip edge 13.5 MA).
-# Every number is a study value, not an ITER operational value.
+# MCLS mode table of the Ip mockup story 105073 (README.md of this folder, section "2026-11-27 step A"). Input
+# specification: only the fields set by the author; controllers/CCS/mcls/mcls_load_table.m completes every mode with
+# the library defaults (controllers/CCS/mcls/mcls_library_defaults.yaml) as the library block mask does
+# (third_party/ReadMCmode.m). Every number is a study value, not an ITER operational value.
 #
-#   MCM1 flattop_gaps           VS1+VS3, KCURR closes Ip, gap shape control (4); t [115.817598, 155.4] s, Ip [13.5, 16] MA; next [1 2]
-#   MCM2 rampdown_position      VS1+VS3, KCURR, shape control off; t [155.3, 218.054424] s, Ip [0, 13.6] MA; next [2] (final nominal mode)
-#   MCM3 premature_termination  VS1+VS3, KCURR, shape off, SCIpScaling 2; t [115.817598, 218.054424] s, Ip [0, 16] MA; next [3];
-#                               listed in NO other mode's NextEnabledModes: a nominal design never foresees a premature stop, so
-#                               the mode is entered only by PSC forcing (ForceControlMode = 3 in the hard segments 41 prem_term_fast
-#                               and 42 prem_term_slow of psc_config/PS.xml), never by the MCLS transition logic; windows informative
-# Windows (2026-11-27, option A; same values as the per-segment modes: and the 'next' lists of ip_story_mockup.yaml): times in pulse
-# time (the PDS MCLS clock is the absolute pulse time via mcls_time_offset). The nominal ramp-down crosses 13.5 MA at 155.29 s
-# (knots 150.017598 s 14.581 MA, 155.417598 s 13.473 MA); consecutive modes overlap by 0.1 s and 0.1 MA. Rule (MCLS.m
-# l.141-153): a mode listed first in its own NextEnabledModes stays while its own time and Ip windows both hold; once one of
-# them fails it hands over to the next listed mode whose windows hold. Nominal: Ip leaves MCM1's Ip window (13.5 MA) at
-# 155.29 s and MCM2's time window opens at 155.3 s, hence MCM1 -> MCM2 at 155.3 s; a slower ramp would wait until t > 155.4 s
-# or Ip < 13.5 MA, whichever is later. The exception path (end_of_flux at ~119.5 s, 13.5 MA crossed at ~127 s) does not wait for these windows: the PSC forces MCM2 in the hard
-# segment 23 eof_rampdown_b (ForceControlMode = 2). Ip upper bound and Ipmax 16 MA: ITER never above 15 MA, 16 MA = margin
-# for numerical overshoot (the PSC ip_too_high event is at 15.5 MA).
+# Rows = the PDS MCMs 0..6 of docs/mcm_pds.txt (pds repository) in order, row = MCM number + 1. StartingMode and
+# NextEnabledModes are MCM numbers: mcls_load_table.m adds 1 to both (the block MCLS.m indexes rows and reads a 0 in
+# NextEnabledModes as "none", so MCM0 could not be listed otherwise). Windows in pulse time (the PDS MCLS clock is the
+# absolute pulse time via mcls_time_offset); consecutive modes overlap by 0.1 s and 0.1 MA; every mode lists itself
+# first in NextEnabledModes (it stays while its own windows hold, MCLS.m l.141-153); MCM6 is listed in no other
+# mode's NextEnabledModes: it is entered only by PSC forcing (ForceControlMode = 7 in the hard segment 41
+# prem_term_fast of psc_config/PS.xml), never by the transition logic; its windows (-1e6..1e6 s, 0..16 MA) always hold.
+# MCM1-4 (ramp-up) are placeholders from the DINA 105073 Ip trace and the XPT02 thresholds, not run in this case
+# (the case starts at 115.8 s in MCM5); Ipmax 16 MA everywhere (ITER never above 15 MA, 16 MA = margin for
+# numerical overshoot; the PSC ip_too_high event is at 15.5 MA). MCM5 is the whole nominal pulse here (flat top and
+# ramp-down, gap control kept, DINA keeps gap control through the ramp-down) and the end-of-flux chain 21 -> 23 -> 42.
 # Transition rule of the block (third_party/MCLS.m, VERIFIED by reading): a non-zero ForceControlMode sets the mode
 # every tick (lines 19-23); the self-transition is always allowed (line 28) and NextEnabledModes adds the other
 # columns (56-58); the time and Ip windows of the TARGET mode gate each column, the self-transition included (59-62);
 # no enabling condition is listed, so all are true (125-134); a change needs another true column (142); among
-# several, the first in the actual mode's NextEnabledModes wins (150-153). Hence MCM1 -> MCM2 on the first tick after
-# MCM1's own windows fail with |Ip| <= 13.6 MA and t >= 155.3 s, MCM2 never returns to MCM1, MCM3 only by force. Each mode
-# lists itself first so that the priority index of lines 150-153 stays aligned. The block time is the pulse time.
+# several, the first in the actual mode's NextEnabledModes wins (150-153). The block time is the pulse time.
 # Units: time in s, currents in A (PCS frame, positive). Integers without exponent (YAML 1.1 reads "1e6" as a string).
-# VSKzScaling (PDS field, not an MCLS field; mcls_load_table.m): scale of the VS zdot gain KZ in the mode, 1 = FC016 as shipped.
-StartingMode: 1
+# VSKzScaling (PDS field, not an MCLS field; mcls_load_table.m): scale of the VS zdot gain KZ in the mode, 1 = FC016
+# as shipped (the real plant), 1.5 = the PDS tuning of 2026-11-26 for 105073 (NICE current-centre response to VS3
+# about 2.8x weaker than plant.mat). VSIpScaling 1 everywhere; SCIpScaling 2 (shape command scaled with the
+# measured Ip) in MCM3-5 as XPT02.
+StartingMode: 5
 modes:
-  - Name: flattop_gaps
+  - Name: initiation
     CCSVCSmodes: 0
-    VSControlMode: 3
-    IpControlMode: 1
-    ShapeIpControlMode: 4
-    time0intervals: 115.817598
-    time0intervalf: 155.4
+    VSControlMode: 0
+    IpControlMode: 0
+    ShapeIpControlMode: 0
+    time0intervals: 0
+    time0intervalf: 1.8
     timemax: 1000000
-    Ip0intervals: 13500000
-    Ip0intervalf: 16000000
+    Ip0intervals: 0
+    Ip0intervalf: 600000
+    Ipmin: 0
+    Ipmax: 16000000
+    NextEnabledModes: [0, 1]
+    SNUControl: 1
+    EnablingConditions: []
+    AlarmsEnabled: []
+    MaxCurrContrError: 1000000
+    ReferenceSmoothTransition: 0
+    VS1MCAllocatorMode: 0
+    SCIpScaling: 1
+    VSIpScaling: 1
+    VSKzScaling: 1
+  - Name: limiter_plasma
+    CCSVCSmodes: 0
+    VSControlMode: 1
+    IpControlMode: 2
+    ShapeIpControlMode: 1
+    time0intervals: 1.7
+    time0intervalf: 2.9
+    timemax: 1000000
+    Ip0intervals: 500000
+    Ip0intervalf: 1600000
     Ipmin: 0
     Ipmax: 16000000
     NextEnabledModes: [1, 2]
@@ -51,20 +69,20 @@ modes:
     VS1MCAllocatorMode: 0
     SCIpScaling: 1
     VSIpScaling: 1
-    VSKzScaling: 1.5
-  - Name: rampdown_position
+    VSKzScaling: 1
+  - Name: elongated_no_vs3
     CCSVCSmodes: 0
-    VSControlMode: 3
+    VSControlMode: 1
     IpControlMode: 1
-    ShapeIpControlMode: 0
-    time0intervals: 155.3
-    time0intervalf: 218.054424
+    ShapeIpControlMode: 2
+    time0intervals: 2.8
+    time0intervalf: 8.1
     timemax: 1000000
-    Ip0intervals: 0
-    Ip0intervalf: 13600000
+    Ip0intervals: 1500000
+    Ip0intervalf: 2700000
     Ipmin: 0
     Ipmax: 16000000
-    NextEnabledModes: [2]
+    NextEnabledModes: [2, 3]
     SNUControl: 0
     EnablingConditions: []
     AlarmsEnabled: []
@@ -73,20 +91,86 @@ modes:
     VS1MCAllocatorMode: 0
     SCIpScaling: 1
     VSIpScaling: 1
+    VSKzScaling: 1
+  - Name: elongated_vs1_vs3
+    CCSVCSmodes: 0
+    VSControlMode: 3
+    IpControlMode: 1
+    ShapeIpControlMode: 2
+    time0intervals: 8.0
+    time0intervalf: 11.0
+    timemax: 1000000
+    Ip0intervals: 2600000
+    Ip0intervalf: 3300000
+    Ipmin: 0
+    Ipmax: 16000000
+    NextEnabledModes: [3, 4]
+    SNUControl: 0
+    EnablingConditions: []
+    AlarmsEnabled: []
+    MaxCurrContrError: 1000000
+    ReferenceSmoothTransition: 0
+    VS1MCAllocatorMode: 0
+    SCIpScaling: 2
+    VSIpScaling: 1
+    VSKzScaling: 1
+  - Name: isoflux_xp
+    CCSVCSmodes: 0
+    VSControlMode: 3
+    IpControlMode: 1
+    ShapeIpControlMode: 3
+    time0intervals: 10.9
+    time0intervalf: 20.1
+    timemax: 1000000
+    Ip0intervals: 3200000
+    Ip0intervalf: 5100000
+    Ipmin: 0
+    Ipmax: 16000000
+    NextEnabledModes: [4, 5]
+    SNUControl: 0
+    EnablingConditions: []
+    AlarmsEnabled: []
+    MaxCurrContrError: 1000000
+    ReferenceSmoothTransition: 0
+    VS1MCAllocatorMode: 0
+    SCIpScaling: 2
+    VSIpScaling: 1
+    VSKzScaling: 1
+  - Name: flattop_gaps
+    CCSVCSmodes: 0
+    VSControlMode: 3
+    IpControlMode: 1
+    ShapeIpControlMode: 4
+    time0intervals: 20.0
+    time0intervalf: 218.1
+    timemax: 1000000
+    Ip0intervals: 5000000
+    Ip0intervalf: 16000000
+    Ipmin: 0
+    Ipmax: 16000000
+    NextEnabledModes: [5]
+    SNUControl: 0
+    EnablingConditions: []
+    AlarmsEnabled: []
+    MaxCurrContrError: 1000000
+    ReferenceSmoothTransition: 0
+    VS1MCAllocatorMode: 0
+    SCIpScaling: 2
+    VSIpScaling: 1
     VSKzScaling: 1.5
-  - Name: premature_termination
+  - Name: no_shape
     CCSVCSmodes: 0
     VSControlMode: 3
     IpControlMode: 1
     ShapeIpControlMode: 0
-    time0intervals: 115.817598
-    time0intervalf: 218.054424
+    time0intervals: -1000000
+    time0intervalf: 1000000
     timemax: 1000000
     Ip0intervals: 0
     Ip0intervalf: 16000000
     Ipmin: 0
     Ipmax: 16000000
-    NextEnabledModes: [3]
+    NextEnabledModes: [6]
     SNUControl: 0
     EnablingConditions: []
     AlarmsEnabled: []

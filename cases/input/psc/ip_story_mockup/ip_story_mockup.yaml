@@ -1,4 +1,13 @@
-# Ip mockup story (the single PDS story case of ITER 105073; status = Test 12 of 2026-11-24..27, see README.md)
+# Ip mockup story (the single PDS story case of ITER 105073; status = step A of 2026-11-27, see README.md)
+# 2026-11-27 step A (README.md "2026-11-27 step A"): (1) the constants of psc.references and the z reference come from
+# the design run cases/runs/inverse_convergence_105073_design_20261122_224152 (slice 20 = 115.817598 s), the run the
+# plant now warm-starts from and the one that gives the segment-0 coil trajectory (overlay
+# cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl, window to 203.0 s); (2) the converter writes per
+# segment, from the --coil-run inverse runs, Rpl_ref / Zpl_ref (current centre) and Gaps_ref (6 gaps) besides
+# CSPF_curr_ref; (3) z_excursion tests |z_meas - {Zpl_ref}| > 0.08 m against the PSC's own Zpl_ref output of the
+# previous tick (reference: Zpl_ref, a schedule output name), no constant any more; (4) the mode library holds the
+# seven PDS MCMs 0-6 (mcm = MCM number, rows of mcls_table.yaml = mcm + 1); the nominal segments run MCM5 flattop_gaps
+# throughout, 23 and 42 force nothing any more (MCM5 kept), 41 prem_term_fast forces MCM6 no_shape and ramps at 0.3 MA/s.
 # 2026-11-27 segment split, 0.2 MA/s, MCM windows: the nominal segment flattop_rampdown (0) is split into flattop (0,
 # -> 147.7 s) and rampdown (1); eof_termination (42) ramps at 0.2 MA/s (was 0.4); the MCLS windows of MCM1/MCM2/MCM3
 # are in pulse time with an Ip upper bound of 16 MA (see README.md "2026-11-27 segment split").
@@ -35,13 +44,13 @@
 #   python preprocessing/psps/make_mcls_psc_config.py <dir>/psc_config_ip_story_mockup <dir>/psc_config
 #       --design <this file> --mcls-table mcls_table.yaml        (result: psc_config/ of this folder)
 # Frames: Ip values in the positive PCS frame (= -Ip_IMAS), SI units; event thresholds in the frame of the
-# PSC signal (cs_margin in A per turn, z_meas in m = NICE global_quantities.current_centre.z; its reference 0.5812 m
-# = current centre of the inverse run of 2026-11-16, job 1319725, slice 115.817598 s).
+# PSC signal (cs_margin in A per turn, z_meas in m = NICE global_quantities.current_centre.z; its reference is the
+# PSC output Zpl_ref of the previous tick, 0.6144 m at the start = current centre of the design run, slice 115.817598 s).
 globals:
   dd_version: 4.0.0
   pulse: 105073
   name: ip_story_mockup
-  comment: 'Test 12 (= Test 11 + z_excursion -> 41 from 21/42) + 2026-11-27 split: Test 9 story with the nominal segments flattop (0, to 147.7 s) and rampdown (1, to 218.05 s), hard end-of-flux chain 21 -> 23 (forced MCM2 at 13.5 MA), premature termination 42 (prem_term_slow) from the entry value at 0.2 MA/s, 41 (prem_term_fast) from the entry value to 0 at 2 MA/s, escalation ranks, nominal ramp-down to 0 at 218.05 s'
+  comment: 'Step A (2026-11-27) of the Ip story: nominal segments flattop (0, to 147.7 s) and rampdown (1, to 218.05 s) in MCM5 (gap control), hard end-of-flux chain 21 -> 23 -> 42 (prem_term_slow, 0.2 MA/s from the entry value, MCM5 kept), 41 (prem_term_fast) from the entry value to 0 at 0.3 MA/s with MCM6 forced, z_excursion against the PSC Zpl_ref, references (coil currents, current centre, gaps) per segment from the inverse runs, warm start and constants from the design run'
   convention: minus_ip
   time_origin: plasma_initiation
   time_offset_s: 0.0
@@ -112,47 +121,55 @@ segments:
 # exporter only, written segment-relative and clipped to the segment as t0s/t0f, with overlapping_modes (double t and Ip
 # overlap) and overlapping_modes_priority (= the mode library 'next'); the PSC files ignore it): t in pulse time (s, the
 # PDS MCLS clock is the absolute pulse time via mcls_time_offset), ip = |Ip| in A (PCS frame, SI as everything in this
-# file). Same values as the executed table mcls_table.yaml of this folder (2026-11-27, option A): the nominal ramp-down
-# crosses 13.5 MA at 155.29 s (knots 150.017598 s 14.581 MA, 155.417598 s 13.473 MA); consecutive modes overlap by 0.1 s
-# and 0.1 MA (MCM1 t to 155.4 s, Ip from 13.5 MA; MCM2 t from 155.3 s, Ip to 13.6 MA); a mode first in its own 'next' stays
-# while its own windows hold and hands over once one fails (MCLS.m l.141-153): Ip < 13.5 MA at 155.29 s, so MCM1 -> MCM2 at
-# 155.3 s. Ip upper bound 16 MA (ITER never above 15 MA; 16 MA = margin for numerical overshoot; the PSC ip_too_high event is at 15.5 MA). flattop lists flattop_gaps only (the
-# rampdown_position window does not intersect 110.72-147.7 s); rampdown lists both. The exception path does not wait for
-# these windows: eof_rampdown_b (23) forces MCM2 at 13.5 MA (see exception_handling).
+# file). Same values as the executed table mcls_table.yaml of this folder (2026-11-27 step A, docs/mcm_pds.txt of the pds
+# repository): both nominal segments run MCM5 flattop_gaps (t 20.0-218.1 s, Ip 5-16 MA: the whole flat top and ramp-down
+# with gap control, as DINA keeps it through the ramp-down), the only mode they list; the ramp-up modes MCM0-4 belong
+# to segments not in this case yet (the case starts at 115.8 s). Ip upper bound 16 MA (ITER never above 15 MA; 16 MA =
+# margin for numerical overshoot; the PSC ip_too_high event is at 15.5 MA).
 - name: flattop
   id: 0
   start: 110.717598
   end: 147.7
   modes:
-    flattop_gaps: {t: [115.817598, 155.4], ip: [13500000.0, 16000000.0]}
+    flattop_gaps: {t: [20.0, 218.1], ip: [5000000.0, 16000000.0]}
 - name: rampdown
   id: 1
   start: 147.7
   end: *rampdown_end
   modes:
-    flattop_gaps: {t: [115.817598, 155.4], ip: [13500000.0, 16000000.0]}
-    rampdown_position: {t: [155.3, *rampdown_end], ip: [0.0, 13600000.0]}
+    flattop_gaps: {t: [20.0, 218.1], ip: [5000000.0, 16000000.0]}
 - name: STOP
   id: 99
 signals:
   pulse_schedule/flux_control/ip/reference: Ipl_ref
 # MCLS mode library (PROPOSAL format of docs/psps/presentation_dataset/105073_segments.yaml, read by the psps-dto
-# exporter; catalogue ids of the psps-dto mock: shape_ip gaps = 4, ip kcurr = "Integrated CS/PF" = 1, vs vs1_vs3 =
-# "VS1+VS3" = 4; shape_ip none -> id "0"). The executed table is mcls_table.yaml of this folder (MCM index,
-# SCIpScaling, VSIpScaling, NextEnabledModes); the keys mcm / scip_scaling / vsip_scaling document it and are not read
-# by the exporter; next = NextEnabledModes of the table (mode indices, the mode itself first; read by the exporter as
-# overlapping_modes_priority and checked against the table by make_mcls_psc_config.py --mcls-table); forced_in
-# (segments where the PSC forces the mode, ForceControlMode in psc_config/PS.xml) is read by the exporter: those
-# exception segments carry only that mode in the extended psps-dto file. premature_termination (MCM3) is listed in no
-# other mode's next: a nominal design never foresees a premature stop, the mode is entered only by PSC forcing
-# (ForceControlMode), never by the MCLS transition logic. All values OURS.
+# exporter; catalogue ids of the psps-dto mock: shape_ip gaps = 4, isoflux_limiter = 2 (6 points), isoflux_xp = 3
+# (8 points + X-point), rz = 1 (RZIp), ip kcurr = "Integrated CS/PF" = 1, vs vs1_vs3 = "VS1+VS3" = 4, vs1 = 1; shape_ip
+# none -> id "0"). The seven PDS MCMs of docs/mcm_pds.txt (pds repository): mcm = MCM number 0-6 = row - 1 of
+# mcls_table.yaml of this folder (the executed table: SCIpScaling, VSIpScaling, NextEnabledModes); the keys mcm /
+# scip_scaling / vsip_scaling / ip_control_mode document it and are not read by the exporter, except mcm (JSON mode
+# indices and the force value row = mcm + 1, make_mcls_psc_config.py); next = NextEnabledModes of the table (MCM
+# numbers, the mode itself first; read by the exporter as overlapping_modes_priority and checked against the table by
+# make_mcls_psc_config.py --mcls-table); forced_in (segments where the PSC forces the mode, ForceControlMode in
+# psc_config/PS.xml) is read by the exporter: those exception segments carry only that mode in the extended psps-dto
+# file. no_shape (MCM6) is listed in no other mode's next: a nominal design never foresees it, the mode is entered only
+# by PSC forcing (ForceControlMode), never by the MCLS transition logic. MCM0-4 (ramp-up) are not run in this case
+# (placeholders from the DINA 105073 Ip trace and the XPT02 thresholds). All values OURS.
 modes:
-  flattop_gaps: {mcm: 1, shape_ip: gaps, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1.5,
-                 next: [1, 2], references: [plasma_current, gaps]}
-  rampdown_position: {mcm: 2, shape_ip: none, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1.5,
-                      next: [2], references: [plasma_current], forced_in: [eof_rampdown_b]}
-  premature_termination: {mcm: 3, shape_ip: none, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1.5,
-                          next: [3], references: [plasma_current], forced_in: [prem_term_fast, prem_term_slow]}
+  initiation: {mcm: 0, shape_ip: none, ip: none, ip_control_mode: 0, vs: off, snu: on, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1,
+               next: [0, 1], references: [coil_currents]}
+  limiter_plasma: {mcm: 1, shape_ip: rzip, ip: rzip, ip_control_mode: 2, vs: vs1, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1,
+                   next: [1, 2], references: [plasma_current, current_centre]}
+  elongated_no_vs3: {mcm: 2, shape_ip: isoflux, ip: kcurr, vs: vs1, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1,
+                     next: [2, 3], references: [plasma_current, isoflux_points]}
+  elongated_vs1_vs3: {mcm: 3, shape_ip: isoflux, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1,
+                      next: [3, 4], references: [plasma_current, isoflux_points]}
+  isoflux_xp: {mcm: 4, shape_ip: isoflux_xp, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1,
+               next: [4, 5], references: [plasma_current, isoflux_points, x_point]}
+  flattop_gaps: {mcm: 5, shape_ip: gaps, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1.5,
+                 next: [5], references: [plasma_current, gaps]}
+  no_shape: {mcm: 6, shape_ip: none, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1.5,
+             next: [6], references: [plasma_current], forced_in: [prem_term_fast]}
 psc:
   supervisor_name: PSC
   inputs:
@@ -178,35 +195,50 @@ psc:
         psc_ref__CSPF_curr_ref, README section '2026-11-27 coil references from the PSC'); IMAS sign
         (as the psps-dto exporter reads it; the converter writes the PS.xml constant x
         IMAS_TO_PCS_CURRENT_SIGN = -1 = the PCS frame of the wrapper, ip_sign x IMAS,
-        muscle_controller_NICE_IMAS_iter_init.m:147-150); values = slice t = 115.817598 s of
-        inverse_convergence 105073 out_nice pf_active.h5 (IMAS-PDS-fork-nicefix
-        cases/runs/inverse_convergence_105073, case E; the student's branch run gives CS3U -18303.4 A
-        at that slice), coil[].current.data per turn, CS1 = CS1U (= CS1L, series)
+        muscle_controller_NICE_IMAS_iter_init.m:147-150); values (step A, 2026-11-27) = slice 20 =
+        115.817598 s of the design run cases/runs/inverse_convergence_105073_design_20261122_224152
+        out_nice/pf_active.h5 (the warm-start trace of the run and the segment-0 coil trajectory; read with
+        export_psps_dto.circuit_currents), coil[].current.data per turn, CS1 = CS1U (= CS1L, series)
       value:
-      - -18058.5
-      - 15961.4
-      - 39720.3
-      - 11650.5
-      - -35025.2
-      - -21028.7
-      - 32264.1
-      - 18254.2
-      - 44261.9
-      - 6140.2
-      - -14740.9
+      - -18443.2
+      - 16944.5
+      - 40938.5
+      - 12006.2
+      - -33473.3
+      - -17406.1
+      - 30321.6
+      - 19383.7
+      - 43677.0
+      - 5280.3
+      - -13646.8
     Rpl_ref:
-      description: Reference for R plasma position, m
-      source: student's inverse run cases/runs/inverse_convergence_105073 (worktree pds-student, 2026-11-16,
-        job 1319725, NICE develop 3fc04ac9, 37 slices), out_nice/equilibrium.h5 dataset
-        time_slice[]&global_quantities&current_centre&r, slice index 20 = 115.817598 s (6.164513 m; the
-        position measurement on this branch is the current centre, muscle_nice2control.m:79-89; case E used
-        the geometric axis 6.20478566 m); PSC output not wired, so the value is informative only
-      value: 6.1645
+      description: Reference for R plasma position, m (current centre)
+      source: constant fallback for a segment without --coil-run; design run
+        cases/runs/inverse_convergence_105073_design_20261122_224152 (NICE inverse, 38 slices to 207.76 s),
+        out_nice/equilibrium.h5 dataset time_slice[]&global_quantities&current_centre&r, slice 20 =
+        115.817598 s (6.119905 m; the position measurement is the current centre, muscle_nice2control.m:91-101);
+        since step A the MCLS wrapper reads the PSC output psc_ref__Rpl_ref (RZIp in:1, logger)
+      value: 6.1199
     Zpl_ref:
-      description: Reference for Z plasma position, m
-      source: same run and slice, dataset time_slice[]&global_quantities&current_centre&z = 0.581241 m (= the
-        z_excursion reference below; case E used the geometric axis 0.23575692 m); PSC output not wired
-      value: 0.5812
+      description: Reference for Z plasma position, m (current centre)
+      source: same run and slice, dataset time_slice[]&global_quantities&current_centre&z = 0.614424 m; the
+        PSC output psc_ref__Zpl_ref feeds RZIp in:2 and the logger (wrapper) and the z_excursion event below
+        reads it on the blackboard ({Zpl_ref} = the value of the previous tick); the interface initial value is
+        this constant (first tick)
+      value: 0.6144
+    Gaps_ref:
+      description: References for the controlled gaps [GAP03, GAP08, GAP15, GAP21, GAP25, GAP48] (PDS gaps 3 8 15
+        21 25 48 = GAP_LIST of the controller init, the nonzero columns of shapeIp_CCS's Proj), m
+      source: constant fallback for a segment without --coil-run; design run, same slice, dataset
+        time_slice[]&boundary&gap[]&value at those indices (gaps written by the diagnostics actor; the MCLS wrapper
+        reads the PSC output psc_ref__Gaps_ref into the 62-gap input of shapeIp_CCS, the other 56 zero)
+      value:
+      - 0.099442
+      - 0.759239
+      - 0.186846
+      - 0.321582
+      - 0.148322
+      - 0.196475
 events:
   ip_too_high:
     description: 'plasma current above 15.5 MA (ours; nominal maximum 15.12 MA at 121.2 s in DINA,
@@ -228,19 +260,19 @@ events:
     latch: true
     debounce: 0.0
   z_excursion:
-    description: 'current-centre Z more than 8 cm away from its reference (ours: run E showed a 4 cm
-      geometric-axis excursion at the hard-segment entry and a 12 cm drift during the 0.61 MA/s termination;
-      8 cm is meant to stay silent during the overlay ramp-down and to catch a termination drift); release
-      4 cm (hysteresis), no latch so that z_hold can recover; reference = current-centre Z of the
-      student''s inverse run at 115.817598 s (job 1319725, see Zpl_ref). NOTE: the design current centre of
-      that run falls with the nominal ramp-down (0.604 m at 136.8 s, 0.510 m at 155.4 s, 0.446 m at 160.5 s,
-      0.306 m at 176.4 s), so if the plasma follows the wrapper''s time-based Z reference the event is
-      expected to fire around 157-160 s (during segment 42): part of the story. Action: in 0 and 1 the soft z_hold 22;
-      in the hard segments 21, 23 and 42 (vertical control lost after leaving the nominal segment, cancelled run of
-      2026-11-23 at ~131.2 s in 21) a sudden hard move to the fast premature termination 41 (prem_term_fast)'
+    description: 'current-centre Z more than 8 cm away from the PSC''s own Zpl_ref (step A, 2026-11-27: the
+      reference is the schedule output Zpl_ref, read on the blackboard = the RefGen value of the previous tick,
+      monitoring script abs({z_meas.value} - {Zpl_ref}) > 0.08; until step A a constant 0.5812 m, the current centre
+      of inverse_convergence_105073 at 115.8 s, which the per-segment Zpl_ref trajectories of the inverse runs leave
+      during the ramp-down: 0.614 m at 115.8 s, 0.51 m at 155.4 s, 0.31 m at 176.4 s in the design run). Ours: run E
+      showed a 4 cm geometric-axis excursion at the hard-segment entry and a 12 cm drift during the 0.61 MA/s
+      termination; 8 cm is meant to stay silent during the overlay ramp-down and to catch a termination drift; release
+      4 cm (hysteresis), no latch so that z_hold can recover. Action: in 0 and 1 the soft z_hold 22; in the hard
+      segments 21, 23 and 42 (vertical control lost after leaving the nominal segment, cancelled run of 2026-11-23 at
+      ~131.2 s in 21) a sudden hard move to the fast premature termination 41 (prem_term_fast)'
     signal: z_meas
     op: '>'
-    reference: 0.5812
+    reference: Zpl_ref
     threshold: 0.08
     release_threshold: 0.04
     debounce: 0.0
@@ -273,13 +305,12 @@ exception_handling:
   hard:
   # Order matters: a hard segment reached by the watchdog of another one comes after it (21 before 23 before 42), so that
   # the reactive Fallback enters it in the same PSC tick (converter check).
-  # End-of-flux chain (split 2026-11-27, option A): eof_rampdown_a (21) ramps 15.07 -> 13.5 MA at 0.21 MA/s (7.476 s,
-  # gap control kept, no forced mode), then eof_rampdown_b (23) ramps on from the entry value (expected 13.5 MA) to
-  # 11.92 MA at 0.21 MA/s (FUNCTION max(11.92e6, {Ipl_ref} - 210.0) per 1 ms tick; ramp_s = 1.58e6 / 210e3 s = 7.5238095238 s
-  # so that the converter's step |to - from| / ramp_s x 1 ms prints exactly 210.0) with the MCLS forced to MCM2
-  # rampdown_position (force_control_mode 2, forced_in of the mode library), then 42. Reason: with the tight nominal
-  # windows (MCM2 from 155.3 s) the end-of-flux path, which crosses 13.5 MA at ~127 s, would otherwise stay in gap control
-  # until 155.3 s; per 66D9M3 the PSC may force an MCM, so the exception chain mirrors the nominal split at the same Ip.
+  # End-of-flux chain (split 2026-11-27, option A): eof_rampdown_a (21) ramps 15.07 -> 13.5 MA at 0.21 MA/s (7.476 s),
+  # then eof_rampdown_b (23) ramps on from the entry value (expected 13.5 MA) to 11.92 MA at 0.21 MA/s (FUNCTION
+  # max(11.92e6, {Ipl_ref} - 210.0) per 1 ms tick; ramp_s = 1.58e6 / 210e3 s = 7.5238095238 s so that the converter's step
+  # |to - from| / ramp_s x 1 ms prints exactly 210.0), then 42. Step A (2026-11-27): no forced mode in 23 or 42 any more
+  # (both ran MCM2/MCM3 until then): MCM5 flattop_gaps (gap control) stays through the whole chain, as in the nominal
+  # ramp-down; the two segments are kept (their rates and the Ip knee at 13.5 MA are the design).
   # Entry rule Step: the expected entry value of 21 is the nominal 15.07-15.12 MA around 120-125 s (trip of the reference
   # run at 119.55 s), within 0.4 % of 15.07 MA; a Linear entry would snap in one tick anyway for a difference <= 5 %
   # (SignalGenClass.m:462-464) and Step avoids blending the other outputs. 21 ends exactly at 13.5 MA = the first 23 tick
@@ -295,8 +326,7 @@ exception_handling:
     wd_target: eof_rampdown_b
   - name: eof_rampdown_b
     id: 23
-    mode: rampdown_position
-    action: 'MCLS forced to MCM2 rampdown_position (force_control_mode 2); Ip 13.5 -> 11.92 MA at 0.21 MA/s, then 42'
+    action: 'Ip 13.5 -> 11.92 MA at 0.21 MA/s (MCM5 gap control kept), then 42'
     from_entry: true
     from_value: 13.5e6
     to_value: 11.92e6
@@ -310,11 +340,10 @@ exception_handling:
   # the entry value (expected 11.92 MA = end of 23: 0 at 59.6 s = 11.92e6 / 0.2e6), held, watchdog 60.1 s (= 59.6 s + 0.5 s)
   # -> STOP. Rate 0.4 -> 0.2 MA/s on 2026-11-27 (Test 12 v3 analysis): 0.4 MA/s needs about 2 kV on the CS supplies =
   # their 2.1 kV clip (only 0.31 MA/s was achieved); 0.2 MA/s is about 48 % of that limit. prem_term_fast (41, 2 MA/s, the
-  # emergency path) is unchanged. MCLS forced to MCM3 premature_termination.
+  # emergency path) is changed to 0.3 MA/s in step A. No forced mode (step A): MCM5 gap control kept.
   - name: prem_term_slow
     id: 42
-    mode: premature_termination
-    action: 'MCLS forced to MCM3 premature_termination (force_control_mode 3); Ip ramp-down to 0 at 0.2 MA/s from the entry value'
+    action: 'Ip ramp-down to 0 at 0.2 MA/s from the entry value (MCM5 gap control kept)'
     from_entry: true
     from_value: 11.92e6
     to_value: 0.0
@@ -323,18 +352,20 @@ exception_handling:
     entry_rule: Step
     wd_target: STOP
   # prem_term_fast (41, ip_termination until 2026-11-27; FROM THE ENTRY VALUE, changed 2026-11-23 from the relative offset
-  # 141, which ended at about -2.4 MA for an entry at 12.7 MA): Ipl_ref is a FUNCTION reference max(0, {Ipl_ref} - 2000 A)
-  # per PSC tick of 1 ms = 2 MA/s from whatever value 41 is entered with, ending exactly at 0 (entry 15.10 MA: 0 at 7.55 s;
-  # 8 MA: 0 at 4.0 s), then 0 until the watchdog 8.05 s (= 15.10 MA, the largest expected entry, at 2 MA/s + 0.5 s) -> STOP.
-  # An entry above 16.1 MA would not reach 0 before STOP. MCLS forced to MCM3 premature_termination.
+  # 141, which ended at about -2.4 MA for an entry at 12.7 MA): Ipl_ref is a FUNCTION reference max(0, {Ipl_ref} - 300 A)
+  # per PSC tick of 1 ms = 0.3 MA/s (step A, 2026-11-27; 2 MA/s until then: 2 MA/s needed 2.1 kV on CS1 from the first
+  # second and lost the plasma in run 1, job 1347093) from whatever value 41 is entered with, ending exactly at 0 (entry
+  # 15.10 MA: 0 at 50.33 s; 12 MA: 0 at 40 s), then 0 until the watchdog 50.8333333333 s (= 15.10 MA, the largest expected
+  # entry, at 0.3 MA/s + 0.5 s; ramp_s = 15.1e6 / 0.3e6 so that the step prints exactly 300.0) -> STOP. An entry above
+  # 15.25 MA would not reach 0 before STOP. MCLS forced to MCM6 no_shape (force_control_mode 7 = row of MCM6).
   - name: prem_term_fast
     id: 41
-    mode: premature_termination
-    action: 'MCLS forced to MCM3 premature_termination (force_control_mode 3); Ip ramp-down to 0 at 2 MA/s from the entry value'
+    mode: no_shape
+    action: 'MCLS forced to MCM6 no_shape (force_control_mode 7); Ip ramp-down to 0 at 0.3 MA/s from the entry value'
     from_entry: true
     from_value: 15.10e6
     to_value: 0.0
-    ramp_s: 7.55
+    ramp_s: 50.3333333333
     hold_s: 0.5
     entry_rule: Step
     wd_target: STOP

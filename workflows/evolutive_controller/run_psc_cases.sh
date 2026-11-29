@@ -5,9 +5,10 @@
 # with the PSC added by the init when psc_enabled = 1; with mcls_enabled = 1 the init runs
 # controllers/CCS/pcssp_controller_and_ps_mcls.slx, built once by controllers/CCS/mcls/model_build/build_mcls_controller.sh).
 # The case settings otherwise (1 ms exchange, VS1+VS3, PS model). VARIANT =
-#   ip_story_mockup  the single Ip story case (cases/input/psc/ip_story_mockup/README.md): window 115.817598 -> 167.0 s,
-#                    three MCLS modes, gap control dispatched by the MCLS;
-#                    overlay cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl (RUN_TIMEOUT default 30000 s);
+#   ip_story_mockup  the single Ip story case (cases/input/psc/ip_story_mockup/README.md): window 115.817598 -> 203.0 s,
+#                    seven MCLS modes (MCM0-6, start MCM5), gap control dispatched by the MCLS; warm start, coil-current
+#                    import and TORAX core_profiles from the design run named by the overlay's source.source_uri;
+#                    overlay cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl (RUN_TIMEOUT default 41000 s);
 #                    case folder cases/evolutive_controller_105073_ip_story_mockup
 #   test12_story     Test 12 of the story (cases/input/psc/test12_story/README.md): window 115.817598 -> 167.0 s;
 #                    overlay cases/overrides/evolutive_controller_105073_test12_story.ymmsl (RUN_TIMEOUT default 30000 s)
@@ -19,20 +20,21 @@
 #                    model initialises and exchanges with NICE; case folder cases/evolutive_controller_105073_ip_story_mockup_smoke
 #   DRY_RUN=1        login node, no Slurm: builds the case folder, expands the overlays and generates the workflow, then
 #                    stops before the lock and the run
-#   RUN_TIMEOUT=<s>  time limit of the run inside the job (default 30000 s = 8.3 h for ip_story_mockup: 51.2 s of plasma
-#                    at ~6.5 min of wall time per plasma second, plus ~10 min of MATLAB/PSC init and the post-processing;
-#                    the sbatch --time must cover it, e.g. --time=10:00:00 as in the case README; 5100 s with SHORT_WINDOW=1)
+#   RUN_TIMEOUT=<s>  time limit of the run inside the job (default 41000 s = 11.4 h for ip_story_mockup: 87.2 s of plasma
+#                    at ~6.5 min of wall time per plasma second = 9.4 h, plus ~10 min of MATLAB/PSC init and the
+#                    post-processing; the sbatch --time must cover it, --time=12:00:00 below and in the case README;
+#                    5100 s with SHORT_WINDOW=1)
 # MATLAB controller inits are serialised with a mkdir lock (cases/runs/psc5_init.lockdir or PSC_INIT_LOCK, shared with
 # controllers/CCS/mcls/model_build/build_mcls_controller.sh: the inits regenerate the same PCS *.sldd).
 #SBATCH -J psc_evo
 #SBATCH --partition=all
-#SBATCH --time=10:00:00
+#SBATCH --time=12:00:00
 #SBATCH --nodes=1 --ntasks=1 --cpus-per-task=24 --mem=96G
 #SBATCH -o cases/runs/psc_logs/psc_evo_%x_%j.log
 # The -o path is relative to the submission directory and its folder must exist:
 #   mkdir -p <repo>/cases/runs/psc_logs
 #   sbatch --chdir=<repo> --export=ALL,PDS_REPO=<repo>,VARIANT=ip_story_mockup workflows/evolutive_controller/run_psc_cases.sh
-# The 10:00:00 above covers RUN_TIMEOUT (30000 s = 8.3 h) plus the job set-up; the smoke check fits in --time=01:30:00:
+# The 12:00:00 above covers RUN_TIMEOUT (41000 s = 11.4 h) plus the job set-up; the smoke check fits in --time=01:30:00:
 #   sbatch --time=01:30:00 --chdir=<repo> --export=ALL,PDS_REPO=<repo>,VARIANT=ip_story_mockup,SHORT_WINDOW=1 workflows/evolutive_controller/run_psc_cases.sh
 # Dry run:  DRY_RUN=1 VARIANT=ip_story_mockup PDS_REPO=<repo> bash workflows/evolutive_controller/run_psc_cases.sh
 # The case override holds ${PDS_REPO} (repo root) and ${CASE_DIR} (case folder) placeholders: they are expanded
@@ -60,7 +62,7 @@ OVD=$PDS_REPO/cases/overrides
 # per variant: case input folder, overlays, MCLS or not, default timeout of the run (s), case folder
 case $V in
   ip_story_mockup)
-    IN=cases/input/psc/ip_story_mockup;  OVS=(evolutive_controller_105073_ip_story_mockup.ymmsl);  RT=30000; MCLS=1
+    IN=cases/input/psc/ip_story_mockup;  OVS=(evolutive_controller_105073_ip_story_mockup.ymmsl);  RT=41000; MCLS=1
     C=cases/evolutive_controller_105073_ip_story_mockup ;;
   test12_story)
     IN=cases/input/psc/test12_story;  OVS=(evolutive_controller_105073_test12_story.ymmsl);  RT=30000; MCLS=1
@@ -81,23 +83,37 @@ REQ=("$OVD/${OVS[0]}" "$IN/psc_config/PS.xml" "$IN/psc_config/BTree.xml" "$IN/ps
 for f in "${REQ[@]}"; do
   [[ -f $f ]] || { echo "$f missing (case inputs: $IN/README.md; MCLS model: controllers/CCS/mcls/model_build/build_mcls_controller.sh)"; exit 1; }
 done
-[[ -f cases/runs/inverse_convergence_105073/out_nice/equilibrium.h5 ]] || { echo "cases/runs/inverse_convergence_105073/out_nice/equilibrium.h5 missing (warm-start trace of source)"; exit 1; }
 # fresh case folder (a copy of the base case, rebuilt at every call)
 rm -rf "$C"; cp -a cases/evolutive_controller_105073 "$C"
 export CASE_DIR="$PDS_REPO/$C"
 OV=()
 for f in "${OVS[@]}"; do envsubst '${PDS_REPO} ${CASE_DIR}' < "$OVD/$f" > "$C/$f"; OV+=("$C/$f"); done
+# Warm-start trace: the overlay's source.source_uri (else the base case's inverse_convergence_105073); its coil currents
+# (waveforms.yaml import nice) and its TORAX core_profiles (import torax, dedup'd as preprocess.sh does) replace the base
+# yaml's, so that the plant starts from the run that gives the segment-0 PSC references (as run_isoflux_cases.sh)
+SRC_URI=$(sed -n 's/^ *source\.source_uri: *//p' "${OV[0]}")
+SRC_RUN=$(sed 's#^"*imas:hdf5?path=\(.*\)/out_nice"*$#\1#' <<< "${SRC_URI:-imas:hdf5?path=$PDS_REPO/cases/runs/inverse_convergence_105073/out_nice}")
+[[ -f $SRC_RUN/out_nice/equilibrium.h5 ]] || { echo "$SRC_RUN/out_nice/equilibrium.h5 missing (warm-start trace of source)"; exit 1; }
+if [[ -n $SRC_URI ]]; then
+  CP=$CASE_DIR/preprocess/trace_core_profiles
+  IMAS_AL_DISABLE_VALIDATE=1 python preprocessing/inverse_convergence/dedup_core_profiles_grid.py \
+    "imas:hdf5?path=$SRC_RUN/out_torax" "imas:hdf5?path=$CP" || exit 1
+  WF=$CASE_DIR/config/waveforms_ff.yaml
+  sed -e "s#^\( *nice: \).*#\1$SRC_URI#" -e "s#^\( *torax: \).*#\1\"imas:hdf5?path=$CP\"#" \
+    "$C/config/evolutive_controller_105073_waveforms.yaml" > "$WF"
+  echo "  waveform_editor.waveforms: $WF" >> "${OV[0]}"
+fi
 if [[ $SHORT_WINDOW != 0 ]]; then
   # 0.2 s smoke window on top of the case settings (later overlays win)
   printf 'ymmsl_version: v0.2\n# 0.2 s smoke window written by run_psc_cases.sh (115.817598 -> 116.02 s)\nsettings:\n  torax.t_final: 116.02\n  nice_evo_rd.t_end: 116.02\n' > "$C/smoke_window.ymmsl"
   OV+=("$C/smoke_window.ymmsl")
 fi
 python workflows/evolutive_controller/make_psc_workflow.py workflows/evolutive_controller/workflow.ymmsl "$C/workflow.ymmsl" || exit 1
-echo "VARIANT=$V MCLS=$MCLS SHORT_WINDOW=$SHORT_WINDOW RUN_TIMEOUT=$RUN_TIMEOUT overlays=${OV[*]} case input=$IN"
+echo "VARIANT=$V MCLS=$MCLS SHORT_WINDOW=$SHORT_WINDOW RUN_TIMEOUT=$RUN_TIMEOUT overlays=${OV[*]} case input=$IN trace=$SRC_RUN"
 if [[ "$DRY_RUN" != 0 ]]; then
   for o in "${OV[@]}"; do echo "=== DRY RUN: expanded overlay $o (settings only)"; command grep -v '^ *#' "$o"; done
   echo "=== DRY RUN: paths named in the expanded overlay"
-  command grep -o '"[^"]*"' "$C/${OVS[0]}" | tr -d '"' | while read -r p; do
+  command grep -o '"[^"]*"' "$C/${OVS[0]}" | tr -d '"' | sed 's/^imas:hdf5?path=//' | while read -r p; do
     if [[ -d $p ]]; then echo "DIR  $p ($(ls "$p" | wc -l) entries)"; elif [[ -f $p ]]; then echo "FILE $p ($(stat -c %s "$p") bytes)"; else echo "MISSING $p"; fi
   done
   echo "=== DRY RUN: controller implementation in $C/workflow.ymmsl"

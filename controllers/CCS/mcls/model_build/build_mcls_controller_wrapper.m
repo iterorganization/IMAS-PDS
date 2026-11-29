@@ -74,6 +74,16 @@ function build_mcls_controller_wrapper(ccs, cfgdir, mcls_table, opts)
 % force_from_psc false the From Workspace path is kept). The PSC puts every o: SIGNAL of PSCIntConfig.xml on
 % PSC_Out_Bus (pcssp-nightly ebf3ee0 BBoard.m:138-177, bus element Dimensions 11); the trajectories come from PS.xml
 % (converter --coil-run, PCS frame).
+% Position and gap references (step A, 2026-11-27): the same for Rpl_ref, Zpl_ref and Gaps_ref, whose PS.xml trajectories
+% the converter writes per segment from the inverse runs (current centre r / z, the six GAP_LIST gaps). Bus Selectors
+% PSC_rpl_sel (psc_ref__Rpl_ref) and PSC_zpl_sel (psc_ref__Zpl_ref) on PSC/1 replace the From Workspace blocks R_FromWS
+% (SID 2302, base variable Rpl_ref) and Z_FromWS (SID 2151, Zpl_ref) on the Gotos Goto19 (tag Rpl_ref: From30 -> RZIp
+% Model1 in:1, From45 -> logger Mux in:16) and Goto7 (tag Zpl_ref: From9 -> Model1 in:2, From44 -> Mux in:15);
+% PSC_gaps_sel (psc_ref__Gaps_ref, 6) replaces Gap_FromWS (SID 2229, Gaps_ref, 62 x n) on Goto16 (tag Gaps_ref: From27 ->
+% shapeIp Model2 in:10, From54 -> Selector1 -> logger) through an Assignment block PSC_gaps_asg (Y0 = Constant
+% PSC_gaps_zero zeros(N_GAPS, 1), indices GAP_LIST, one-based), so the 62-wide tag stays as the consumers expect it, the
+% other 56 gaps 0 as the init wrote them. The init still defines the three timeseries for the wrapper without MCLS. The
+% z_excursion event of the PSC reads its own Zpl_ref on the blackboard (no Simulink change for that).
 % Neutral constants (no PDS source yet): VS1_curr_meas 0, islimiter_est 0 (-> isdiverted true,
 % 105073 flat-top is diverted), betapol_est 0, RXP/ZXP/RXPup/ZXPup 0, dsep_est 1 m (large), RplContrErr 0,
 % ZplContrErr 0, GapContrErr 0, FluxContrErr 0, isHmode 0, isVS3Failure 0, HL/LH/FWHLP/EmShutDown cmd 0,
@@ -123,8 +133,9 @@ chk(p('Constant6'), 'Value', 'VSControlMode'); chk(p('Constant14'), 'Value', 'Sh
 chk(p('Constant13'), 'Value', 'IpControlMode'); chk(p('Constant12'), 'Value', 'SCIpScaling');
 chk(p('Constant11'), 'Value', 'VSIpScaling');
 chk(p('CSPF_curr_FromWS1'), 'VariableName', 'CSPF_curr_ref'); chk(p('Selector2'), 'Indices', '[0 1 2 4 5 6 7 8 9 10 11]');
+chk(p('R_FromWS'), 'VariableName', 'Rpl_ref'); chk(p('Z_FromWS'), 'VariableName', 'Zpl_ref'); chk(p('Gap_FromWS'), 'VariableName', 'Gaps_ref');
 chk(p('PSC'), 'ReferencedSubsystem', 'PSC');
-for b = {'Constant', 'Constant8', 'Constant6', 'Constant14', 'Constant13', 'Constant12', 'Constant11', 'Model', 'Model1', 'Model2', 'Model3', 'Equal4', 'PSC', 'Clock', 'CSPF_curr_FromWS1', 'Selector2'}
+for b = {'Constant', 'Constant8', 'Constant6', 'Constant14', 'Constant13', 'Constant12', 'Constant11', 'Model', 'Model1', 'Model2', 'Model3', 'Equal4', 'PSC', 'Clock', 'CSPF_curr_FromWS1', 'Selector2', 'R_FromWS', 'Z_FromWS', 'Gap_FromWS', 'Goto19', 'Goto7', 'Goto16'}
     fprintf('SOURCE %-10s SID %s\n', b{1}, get_param(p(b{1}), 'SID'));
 end
 delete_line(mdl, 'Constant/1', 'Model/6');      delete_block(p('Constant'));
@@ -229,6 +240,7 @@ if opts.force_from_psc    % KCURR coil references from the PSC (see the header):
     delete_line(mdl, 'Selector2/1', 'Goto42/1'); delete_line(mdl, 'Selector2/1', 'Sum2/2'); delete_block(p('Selector2'));
     add_block('simulink/Signal Routing/Bus Selector', p('PSC_cspf_sel'), 'OutputSignals', 'psc_ref__CSPF_curr_ref', 'Position', [pos(1) pos(2) pos(1)+10 pos(2)+40]);
     L('PSC/1', 'PSC_cspf_sel/1'); L('PSC_cspf_sel/1', 'Goto42/1'); L('PSC_cspf_sel/1', 'Sum2/2');
+    wire_refs_from_psc(mdl);
 end
 % outputs: 1 ControlModeIndex 2 ShapeIpControlMode 3 IpControlMode 4 VSControlMode 5 SCIpScaling 6 VSIpScaling
 % 7 SNUControl 8 CurrentLimitAvoidance 9 VS3_kick_volt_on 10 RefSmoothTrans 11 HL 12 LH 13 FWHLP 14 EmShutDown
@@ -273,7 +285,7 @@ new = {'MCLS', 'MCLS_time', 'MCLS_clock_offset', 'MCLS_From_CSPF', 'MCLS_c_vs1',
     'MCLS_From_IplErr', 'MCLS_dly_IplErr', 'MCLS_c_zero', 'MCLS_From_CSPFErr', 'MCLS_dly_CSPFErr', 'MCLS_force_sel', 'MCLS_c_one', 'MCLS_c_two', 'MCLS_ip_is1', ...
     'MCLS_ip_is2', 'MCLS_ip_kcurr', 'MCLS_ip_rzip', 'MCLS_shape_en', 'MCLS_shape_sw', 'MCLS_ipmode_sw', 'MCLS_mux', ...
     'MCLS_logger', 'MCLS_term', 'Alarms_MCLS'};
-if opts.force_from_psc, new{end+1} = 'PSC_cspf_sel'; end
+if opts.force_from_psc, new = [new, {'PSC_cspf_sel', 'PSC_rpl_sel', 'PSC_zpl_sel', 'PSC_gaps_sel', 'PSC_gaps_zero', 'PSC_gaps_asg'}]; end
 for b = new, fprintf('BLOCK %-18s SID %s\n', b{1}, get_param(p(b{1}), 'SID')); end
 save_system(mdl);
 fprintf('RESULT build OK %s\n', which([mdl '.slx']));
@@ -321,6 +333,26 @@ catch ME
     if isprop(ME, 'cause'), for c = 1:numel(ME.cause), fprintf('  cause: %s\n', ME.cause{c}.message); end, end
 end
 close_system(mdl, 0);
+end
+
+function wire_refs_from_psc(mdl)
+% Rpl_ref / Zpl_ref / Gaps_ref from the PSC bus (see the header): Bus Selectors replace the From Workspace blocks on
+% their Goto tags; the six PSC gaps go into a zero 62-vector at GAP_LIST (Assignment, Y0 = zeros(N_GAPS, 1)).
+p = @(b) [mdl '/' b]; L = @(s, d) add_line(mdl, s, d, 'autorouting', 'on');
+for s = {'R_FromWS', 'Goto19', 'PSC_rpl_sel', 'psc_ref__Rpl_ref'; 'Z_FromWS', 'Goto7', 'PSC_zpl_sel', 'psc_ref__Zpl_ref'}'
+    pos = get_param(p(s{1}), 'Position');
+    delete_line(mdl, [s{1} '/1'], [s{2} '/1']); delete_block(p(s{1}));
+    add_block('simulink/Signal Routing/Bus Selector', p(s{3}), 'OutputSignals', s{4}, 'Position', [pos(1) pos(2) pos(1)+10 pos(2)+40]);
+    L('PSC/1', [s{3} '/1']); L([s{3} '/1'], [s{2} '/1']);
+end
+pos = get_param(p('Gap_FromWS'), 'Position');
+delete_line(mdl, 'Gap_FromWS/1', 'Goto16/1'); delete_block(p('Gap_FromWS'));
+add_block('simulink/Signal Routing/Bus Selector', p('PSC_gaps_sel'), 'OutputSignals', 'psc_ref__Gaps_ref', 'Position', [pos(1)-130 pos(2) pos(1)-120 pos(2)+40]);
+add_block('simulink/Sources/Constant', p('PSC_gaps_zero'), 'Value', 'zeros(N_GAPS, 1)', 'Position', [pos(1)-130 pos(2)-50 pos(1)-60 pos(2)-30]);
+add_block('simulink/Math Operations/Assignment', p('PSC_gaps_asg'), 'OutputInitialize', 'Initialize using input port <Y0>', ...
+    'NumberOfDimensions', '1', 'IndexMode', 'One-based', 'IndexOptionArray', {'Index vector (dialog)'}, 'IndexParamArray', {'GAP_LIST'}, ...
+    'Position', [pos(1) pos(2)-10 pos(1)+60 pos(2)+30]);
+L('PSC/1', 'PSC_gaps_sel/1'); L('PSC_gaps_zero/1', 'PSC_gaps_asg/1'); L('PSC_gaps_sel/1', 'PSC_gaps_asg/2'); L('PSC_gaps_asg/1', 'Goto16/1');
 end
 
 function chk(blk, prm, want)

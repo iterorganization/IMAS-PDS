@@ -936,7 +936,9 @@ def _clipped(design: dict, seg: dict, window: dict) -> tuple | None:
 def _mode_index(design: dict, mname: str) -> int:
     lib = design["mode_library"]
     mcm = (lib.get(mname) or {}).get("mcm")
-    return int(mcm) if mcm else list(lib).index(mname) + 1 if mname in lib else 0
+    if mcm is not None:
+        return int(mcm)  # MCM number (0 = initiation, PDS numbering)
+    return list(lib).index(mname) + 1 if mname in lib else 0
 
 
 def _mode(

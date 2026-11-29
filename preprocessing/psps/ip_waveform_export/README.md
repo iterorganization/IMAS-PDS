@@ -260,7 +260,10 @@ Plan: the PSC-in-the-loop plan §4 (the study notes, kept outside this repositor
   reference)], [release_threshold] (hysteresis), [latch], debounce}` or `{description, expr,
   signals}` with `expr` in PSC script syntax. Each event becomes a MONITORING whose output flag
   is `glb_ps__<event>`; latch and hysteresis are written into the script (the flag reads its own
-  previous value);
+  previous value). A `reference` naming a schedule output (`reference: Zpl_ref`, 2026-11-27) gives
+  `abs({z_meas.value} - {Zpl_ref})`: the global monitoring runs before the RefGen in a PSC tick
+  (`PSCClass.m:90-114`), so the output is the reference of the previous tick; the interface initial
+  `value` of a scalar reference is its constant so that the first tick reads it (`BBoard.m:104`);
 - `exception_handling:` `hard_sudden: [{event, target}]` (priority [1]), `soft: [{name, id, event,
   signal, type_addition, entry_rule, points{time,value} | hold: true, recovery, wd_time,
   wd_target}]` ([2]), `hard: [{name, id, from_value, to_value, ramp_s, hold_s, wd_target: STOP}]`
@@ -274,7 +277,7 @@ Files written to `<out-dir>/psc_config_<name>/` (names for the PSC mask fields):
 | `PSCIntConfig.xml` | TC01 `PSCIntConfig.xml` (`AP_CONF`, `USAGE name class` + `SIGNAL name type dimension value description`) | inputs above; outputs `Ipl_ref` + the references (`psc_ref__*`); the TC01 internals (`current_segment` default = id of the first kept segment, `SegmentTime`, `simTime`, ...) and one boolean `glb_ps__<event>` per event; no `glb__ip_valid` |
 | `PSCGlobalMonConfig.xml` | TC01 `PSCGlobalMonConfig.xml` (same namespaces; four sections) | SCENARIO `glb_ps__run_plasma`; SIGNAL_VALIDS empty (see caveats); one MONITORING per event, e.g. `{ip_ip__meas.value} > 15250000.0`, `{cs_margin.value} < 8000.0 or {glb_ps__end_of_flux} == 1`, `abs({z_meas.value} - 0.261) > 0.02 or ({glb_ps__z_excursion} == 1 and abs(...) > 0.01)`; GOAL `{simTime} > <schedule length>` |
 | `BTree.xml` | `BTreeFWHL.xml` priority structure + add-AM nominal subtrees | `FallbackNomEH` (reactive): [1] `FallHrdEHListSudden` (guarded Precondition -> ForceFailure(AssignValue old, AssignValue 41)); [2] `ParSegNom` = nominal list (RefGen `all` `replace`, `wd_time` = duration, `wd_target` = next id, STOP self-loop 5 s) in Parallel with `ParSftEHList` (overlays only while a nominal segment is active); [3] `FallHrdEHList` (RefGen `all` `replace` `entryRule='Linear'`, then STOP) |
-| `PS.xml` | `export_refgen_xml` + TC01 vector POINTs `[a, b, ...]` | nominal `Ipl_ref`; the constant references in every nominal segment; soft segments (21 ramp-down `Ipl_ref` points; 22 hold = no trajectory, RefGen holds the last value, `SignalGenClass.m:164-169`); hard segment 41 (`from_value` -> `to_value` over `ramp_s`, held `hold_s`); `wd_time`/`wd_target` identical to the BT (only the BT values are read) |
+| `PS.xml` | `export_refgen_xml` + TC01 vector POINTs `[a, b, ...]` | nominal `Ipl_ref`; the constant references in every nominal segment, or, per segment given with `--coil-run SEGMENT=RUN_DIR[@T0]`, the trajectories of that inverse run (`run_signals`: `CSPF_curr_ref` = the 11 circuit currents in the PCS frame, `Rpl_ref` / `Zpl_ref` = `global_quantities.current_centre` r / z, `Gaps_ref[6]` = the `PSPS_GAP_SLOTS` gaps of `boundary.gap`, a gap not found in a slice interpolated from the found ones; only the references the design declares; nothing extrapolated, 2026-11-27); soft segments (21 ramp-down `Ipl_ref` points; 22 hold = no trajectory, RefGen holds the last value, `SignalGenClass.m:164-169`); hard segment 41 (`from_value` -> `to_value` over `ramp_s`, held `hold_s`); `wd_time`/`wd_target` identical to the BT (only the BT values are read) |
 
 `--cut-at T` (D20; `cut.py`): drops the timed segments that end at or before T, starts the
 segment that contains T at T (its POINTs shifted by T minus its original start, an interpolated

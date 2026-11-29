@@ -71,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         metavar="SEGMENT=RUN_DIR[@T0]",
         help="--psps-dto and --psc-config: coil currents of SEGMENT from the inverse "
-        "run RUN_DIR (out_nice pf_active, needs imas-python); T0 = run time of the "
+        "run RUN_DIR (out_nice pf_active, needs imas-python; --psc-config also the "
+        "current centre and gap references of its equilibrium); T0 = run time of the "
         "segment start (default: its design start)",
     )
     ap.add_argument(

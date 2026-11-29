@@ -8,13 +8,15 @@
     </PARAMETERS>
     <OUTPUTS>
       <SIGNAL name="Ipl_ref" signal_type="Amplitude" type="double" dimension="1" comment="Nominal Ipl_ref waveform" value="0" />
-      <!-- CSPF_curr_ref: constant -1 x the IMAS-sign value (PCS frame), source: constant fallback, used only in a segment without - -coil-run (since 2026-11-27 the converter writes per-segment CSPF_curr_ref trajectories from the inverse runs given with - -coil-run, and the MCLS wrapper takes KCURR's reference from the PSC output psc_ref__CSPF_curr_ref, README section '2026-11-27 coil references from the PSC'); IMAS sign (as the psps-dto exporter reads it; the converter writes the PS.xml constant x IMAS_TO_PCS_CURRENT_SIGN = -1 = the PCS frame of the wrapper, ip_sign x IMAS, muscle_controller_NICE_IMAS_iter_init.m:147-150); values = slice t = 115.817598 s of inverse_convergence 105073 out_nice pf_active.h5 (IMAS-PDS-fork-nicefix cases/runs/inverse_convergence_105073, case E; the student's branch run gives CS3U -18303.4 A at that slice), coil[].current.data per turn, CS1 = CS1U (= CS1L, series); trajectories of inverse runs in flattop, rampdown, eof_rampdown_a, eof_rampdown_b, prem_term_slow, prem_term_fast -->
+      <!-- CSPF_curr_ref: constant -1 x the IMAS-sign value (PCS frame), source: constant fallback, used only in a segment without - -coil-run (since 2026-11-27 the converter writes per-segment CSPF_curr_ref trajectories from the inverse runs given with - -coil-run, and the MCLS wrapper takes KCURR's reference from the PSC output psc_ref__CSPF_curr_ref, README section '2026-11-27 coil references from the PSC'); IMAS sign (as the psps-dto exporter reads it; the converter writes the PS.xml constant x IMAS_TO_PCS_CURRENT_SIGN = -1 = the PCS frame of the wrapper, ip_sign x IMAS, muscle_controller_NICE_IMAS_iter_init.m:147-150); values (step A, 2026-11-27) = slice 20 = 115.817598 s of the design run cases/runs/inverse_convergence_105073_design_20261122_224152 out_nice/pf_active.h5 (the warm-start trace of the run and the segment-0 coil trajectory; read with export_psps_dto.circuit_currents), coil[].current.data per turn, CS1 = CS1U (= CS1L, series); trajectories of inverse runs in flattop, rampdown, eof_rampdown_a, eof_rampdown_b, prem_term_slow, prem_term_fast -->
       <SIGNAL name="CSPF_curr_ref" signal_type="Amplitude" type="double" dimension="11" comment="Constant CSPF_curr_ref (PSC-3 converter)" value="(0,0,0,0,0,0,0,0,0,0,0)" />
-      <!-- Rpl_ref: constant, source: student's inverse run cases/runs/inverse_convergence_105073 (worktree pds-student, 2026-11-16, job 1319725, NICE develop 3fc04ac9, 37 slices), out_nice/equilibrium.h5 dataset time_slice[]&global_quantities&current_centre&r, slice index 20 = 115.817598 s (6.164513 m; the position measurement on this branch is the current centre, muscle_nice2control.m:79-89; case E used the geometric axis 6.20478566 m); PSC output not wired, so the value is informative only -->
+      <!-- Rpl_ref: constant, source: constant fallback for a segment without - -coil-run; design run cases/runs/inverse_convergence_105073_design_20261122_224152 (NICE inverse, 38 slices to 207.76 s), out_nice/equilibrium.h5 dataset time_slice[]&global_quantities&current_centre&r, slice 20 = 115.817598 s (6.119905 m; the position measurement is the current centre, muscle_nice2control.m:91-101); since step A the MCLS wrapper reads the PSC output psc_ref__Rpl_ref (RZIp in:1, logger); trajectories of inverse runs in flattop, rampdown, eof_rampdown_a, eof_rampdown_b, prem_term_slow, prem_term_fast -->
       <SIGNAL name="Rpl_ref" signal_type="Amplitude" type="double" dimension="1" comment="Constant Rpl_ref (PSC-3 converter)" value="0" />
-      <!-- Zpl_ref: constant, source: same run and slice, dataset time_slice[]&global_quantities&current_centre&z = 0.581241 m (= the z_excursion reference below; case E used the geometric axis 0.23575692 m); PSC output not wired -->
+      <!-- Zpl_ref: constant, source: same run and slice, dataset time_slice[]&global_quantities&current_centre&z = 0.614424 m; the PSC output psc_ref__Zpl_ref feeds RZIp in:2 and the logger (wrapper) and the z_excursion event below reads it on the blackboard ({Zpl_ref} = the value of the previous tick); the interface initial value is this constant (first tick); trajectories of inverse runs in flattop, rampdown, eof_rampdown_a, eof_rampdown_b, prem_term_slow, prem_term_fast -->
       <SIGNAL name="Zpl_ref" signal_type="Amplitude" type="double" dimension="1" comment="Constant Zpl_ref (PSC-3 converter)" value="0" />
-      <!-- force_control_mode: PSC -> MCLS hook; 0 = MCLS decides; forced per segment: {'eof_rampdown_b': 2, 'prem_term_fast': 3, 'prem_term_slow': 3} -->
+      <!-- Gaps_ref: constant, source: constant fallback for a segment without - -coil-run; design run, same slice, dataset time_slice[]&boundary&gap[]&value at those indices (gaps written by the diagnostics actor; the MCLS wrapper reads the PSC output psc_ref__Gaps_ref into the 62-gap input of shapeIp_CCS, the other 56 zero); trajectories of inverse runs in flattop, rampdown, eof_rampdown_a, eof_rampdown_b, prem_term_slow, prem_term_fast -->
+      <SIGNAL name="Gaps_ref" signal_type="Amplitude" type="double" dimension="6" comment="Constant Gaps_ref (PSC-3 converter)" value="(0,0,0,0,0,0)" />
+      <!-- force_control_mode: PSC -> MCLS hook; 0 = MCLS decides; forced per segment: {'prem_term_fast': 7} -->
       <SIGNAL name="force_control_mode" signal_type="Amplitude" type="double" dimension="1" comment="MCLS ForceControlMode (make_mcls_psc_config.py)" value="0" />
     </OUTPUTS>
   </DECLARATIONS>
@@ -55,8 +57,13 @@
           <ENTRY_RULE is="Step" />
           <EXIT_RULE is="last" />
           <REFERENCE>
-            <POINT time="0.0" value="6.1645" />
-            <POINT time="31.882401999999985" value="6.1645" />
+            <POINT time="0.0" value="6.11990477814917" />
+            <POINT time="5.399999812054332" value="6.11988820929793" />
+            <POINT time="10.499999812054284" value="6.1258584529669164" />
+            <POINT time="15.899999812054403" value="6.123370796693192" />
+            <POINT time="20.999999812054597" value="6.122134442635144" />
+            <POINT time="26.3999998120548" value="6.121710365911125" />
+            <POINT time="31.882401999999985" value="6.1216914909491225" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="Zpl_ref">
@@ -64,8 +71,27 @@
           <ENTRY_RULE is="Step" />
           <EXIT_RULE is="last" />
           <REFERENCE>
-            <POINT time="0.0" value="0.5812" />
-            <POINT time="31.882401999999985" value="0.5812" />
+            <POINT time="0.0" value="0.6144237978656748" />
+            <POINT time="5.399999812054332" value="0.6149745537723112" />
+            <POINT time="10.499999812054284" value="0.6197456339156777" />
+            <POINT time="15.899999812054403" value="0.6211121834199855" />
+            <POINT time="20.999999812054597" value="0.6227585052436984" />
+            <POINT time="26.3999998120548" value="0.6250343233820855" />
+            <POINT time="31.882401999999985" value="0.5978874966644679" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Gaps_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="[0.09944225278887826, 0.7592388264896969, 0.18684629593361424, 0.32158192936382757, 0.14832238976750886, 0.19647540576528452]" />
+            <POINT time="5.399999812054332" value="[0.09773473290311402, 0.7493898624676381, 0.18608392741080368, 0.3369345493926172, 0.13521416797824679, 0.1939806178602616]" />
+            <POINT time="10.499999812054284" value="[0.09982597286497662, 0.7511104152302199, 0.18907541072641335, 0.3265210510457895, 0.15390052934274792, 0.1977892959488863]" />
+            <POINT time="15.899999812054403" value="[0.09995746873803002, 0.7479828751090365, 0.19018686709551047, 0.33159612267458244, 0.15857044533645923, 0.19830591911261441]" />
+            <POINT time="20.999999812054597" value="[0.1002253713449353, 0.7463090287970205, 0.191439898657904, 0.33359653752537655, 0.16377575240932432, 0.19891604576671837]" />
+            <POINT time="26.3999998120548" value="[0.10049478283512223, 0.7441792942186252, 0.1927784311664955, 0.33376401783656356, 0.16691788378802275, 0.19947935548077889]" />
+            <POINT time="31.882401999999985" value="[0.10057524539518956, 0.7960833610374302, 0.19490015211683107, 0.32961397001175136, 0.15847396284359191, 0.23137370897172677]" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="force_control_mode">
@@ -127,8 +153,19 @@
           <ENTRY_RULE is="Step" />
           <EXIT_RULE is="last" />
           <REFERENCE>
-            <POINT time="0.0" value="6.1645" />
-            <POINT time="70.35442400000002" value="6.1645" />
+            <POINT time="0.0" value="6.1216914909491225" />
+            <POINT time="2.317597812055112" value="6.121683511860916" />
+            <POINT time="7.717597812055317" value="6.135052452859506" />
+            <POINT time="12.81759781205551" value="6.145182336326542" />
+            <POINT time="18.217597812055715" value="6.156984322885712" />
+            <POINT time="23.317597812055908" value="6.166452006551045" />
+            <POINT time="28.717597812056113" value="6.164792033482002" />
+            <POINT time="33.817597812056306" value="6.164863152507568" />
+            <POINT time="39.21759781205651" value="6.1700201139414945" />
+            <POINT time="44.317597812056704" value="6.167935212397437" />
+            <POINT time="49.71759781205691" value="6.156567887259273" />
+            <POINT time="54.8175978120571" value="6.158522325800997" />
+            <POINT time="60.06426447872178" value="6.183571602476828" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="Zpl_ref">
@@ -136,8 +173,39 @@
           <ENTRY_RULE is="Step" />
           <EXIT_RULE is="last" />
           <REFERENCE>
-            <POINT time="0.0" value="0.5812" />
-            <POINT time="70.35442400000002" value="0.5812" />
+            <POINT time="0.0" value="0.5978874966644679" />
+            <POINT time="2.317597812055112" value="0.5864116099914088" />
+            <POINT time="7.717597812055317" value="0.48261429546816936" />
+            <POINT time="12.81759781205551" value="0.38810690678400395" />
+            <POINT time="18.217597812055715" value="0.293953693689951" />
+            <POINT time="23.317597812055908" value="0.20548673561503372" />
+            <POINT time="28.717597812056113" value="0.09161630037038357" />
+            <POINT time="33.817597812056306" value="-0.010660313847991423" />
+            <POINT time="39.21759781205651" value="-0.11130583893819897" />
+            <POINT time="44.317597812056704" value="-0.2308307697826869" />
+            <POINT time="49.71759781205691" value="-0.39666882431113304" />
+            <POINT time="54.8175978120571" value="-0.5346453920152929" />
+            <POINT time="60.06426447872178" value="-0.6294534027433968" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Gaps_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="[0.10057524539518956, 0.7960833610374302, 0.19490015211683107, 0.32961397001175136, 0.15847396284359191, 0.23137370897172677]" />
+            <POINT time="2.317597812055112" value="[0.10060925965513831, 0.8180249748724251, 0.1957970757031928, 0.32785960369038636, 0.15490443035854198, 0.24485653663257698]" />
+            <POINT time="7.717597812055317" value="[0.1016344883411017, 1.019998048638525, 0.2012141859195875, 0.2989268607345858, 0.13900814390227148, 0.3699391151908868]" />
+            <POINT time="12.81759781205551" value="[0.10207577652461522, 1.2132036607405285, 0.20570987315812062, 0.2854830496796983, 0.12353780456010222, 0.49050885773133196]" />
+            <POINT time="18.217597812055715" value="[0.10254769279073303, 1.4215003952058123, 0.21057802696759034, 0.27011938706988986, 0.10907551026906798, 0.6224462058510658]" />
+            <POINT time="23.317597812055908" value="[0.10650810996342781, 1.613870789491094, 0.2256939810049518, 0.25087660254449373, 0.0956105818431552, 0.7605531523632838]" />
+            <POINT time="28.717597812056113" value="[0.1246778340021985, 1.811935034869995, 0.2858900768226044, 0.21642381463938037, 0.07127332917024831, 0.9382912724520267]" />
+            <POINT time="33.817597812056306" value="[0.14257698887650058, 0.0029052099531820625, 0.3439099081442866, 0.1844643263788679, 0.05104799976890806, 1.1164470963573698]" />
+            <POINT time="39.21759781205651" value="[0.162626708942508, 0.3007964324134796, 0.407393200289496, 0.1547757150328755, 0.04659948081341887, 1.313697409603303]" />
+            <POINT time="44.317597812056704" value="[0.20446492903924393, 0.5856484983589865, 0.514141876374575, 0.12467545597700116, 0.03406278165030577, 1.5559162168661134]" />
+            <POINT time="49.71759781205691" value="[0.2874084243838921, 0.9494064188069448, 0.704022303154345, 0.08352221304245064, 0.01134365599756721, 1.94256607235766]" />
+            <POINT time="54.8175978120571" value="[0.36316842343791284, 1.065850746814928, 0.8894513070613369, 0.023020184700234068, 0.01134365599756721, 1.94256607235766]" />
+            <POINT time="60.06426447872178" value="[0.47352775783305634, 1.182606232696544, 1.0490521200592948, 1.9294890201629058, 0.01134365599756721, 1.94256607235766]" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="force_control_mode">
@@ -167,7 +235,7 @@
     </SEGMENT>
     <!-- PROPOSAL (PSC-3) SOFT overlay on Ipl_ref for event z_excursion, typeAddition 'silence,replace'; HOLD: no trajectory for the signal in this segment -> the last value is held (SignalGenClass.m:164-169) -->
     <SEGMENT name="z_hold" id="22" wd_time="2" wd_target="prem_term_fast" />
-    <!-- PROPOSAL (PSC-3) HARD exception eof_rampdown_a: Ipl_ref 1.507e+07 -> 1.35e+07 (PCS frame) over 7.476 s, held 0 s, then eof_rampdown_b; other outputs hold their last value; CSPF_curr_ref from /home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814 at run time 119.55 s, 7.476 of 7.476 s; BT entry rule Step: every signal of the segment steps to its trajectory (no blend) -->
+    <!-- PROPOSAL (PSC-3) HARD exception eof_rampdown_a: Ipl_ref 1.507e+07 -> 1.35e+07 (PCS frame) over 7.476 s, held 0 s, then eof_rampdown_b; other outputs hold their last value; CSPF_curr_ref, Rpl_ref, Zpl_ref, Gaps_ref from cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814 at run time 119.55 s, 7.476 of 7.476 s; BT entry rule Step: every signal of the segment steps to its trajectory (no blend) -->
     <SEGMENT name="eof_rampdown_a" id="21" wd_time="7.476" wd_target="eof_rampdown_b">
       <SIGNAL_TRAJECTORIES>
         <SIGNAL_TRAJECTORY name="Ipl_ref">
@@ -213,6 +281,108 @@
             <POINT time="7.475999999999999" value="[21396.27120937769, -16473.634371646767, -37119.36708804652, -12980.195697076653, 32697.411881544678, 18380.997845344846, -30598.296367214596, -16437.121375889918, -40435.593687753906, -7113.159747376213, 13693.048671839142]" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Rpl_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="6.1185679340785315" />
+            <POINT time="0.1675978120543533" value="6.119011945530471" />
+            <POINT time="0.46759781205435047" value="6.1207532504397815" />
+            <POINT time="0.7675978120543476" value="6.120646048828229" />
+            <POINT time="1.0675978120543448" value="6.12179999884279" />
+            <POINT time="1.367597812054342" value="6.123350976757722" />
+            <POINT time="1.667597812054339" value="6.123869339523369" />
+            <POINT time="1.9675978120543363" value="6.125310030969786" />
+            <POINT time="2.2675978120543334" value="6.126117343119634" />
+            <POINT time="2.5675978120543306" value="6.127174865878504" />
+            <POINT time="2.8675978120543277" value="6.127684760857368" />
+            <POINT time="3.167597812054325" value="6.128978742845458" />
+            <POINT time="3.467597812054322" value="6.129306648657708" />
+            <POINT time="3.767597812054319" value="6.130745581588812" />
+            <POINT time="4.067597812054316" value="6.13139061720161" />
+            <POINT time="4.3675978120543135" value="6.13239268687671" />
+            <POINT time="4.667597812054311" value="6.132586428224655" />
+            <POINT time="4.967597812054308" value="6.131150846198695" />
+            <POINT time="5.267597812054305" value="6.130759013780359" />
+            <POINT time="5.567597812054302" value="6.131512764698071" />
+            <POINT time="5.867597812054299" value="6.132199626503579" />
+            <POINT time="6.1675978120542965" value="6.132990784642355" />
+            <POINT time="6.467597812054294" value="6.133502855169584" />
+            <POINT time="6.767597812054291" value="6.134219536391936" />
+            <POINT time="7.067597812054288" value="6.13498391959974" />
+            <POINT time="7.367597812054285" value="6.135581751711529" />
+            <POINT time="7.475999999999999" value="6.135820387400524" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Zpl_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="0.6180328868452982" />
+            <POINT time="0.1675978120543533" value="0.6232890707775077" />
+            <POINT time="0.46759781205435047" value="0.6180601294176802" />
+            <POINT time="0.7675978120543476" value="0.6119819871510722" />
+            <POINT time="1.0675978120543448" value="0.6062132113670429" />
+            <POINT time="1.367597812054342" value="0.6005965912790221" />
+            <POINT time="1.667597812054339" value="0.5948140941530087" />
+            <POINT time="1.9675978120543363" value="0.5892151270013692" />
+            <POINT time="2.2675978120543334" value="0.5834687157796651" />
+            <POINT time="2.5675978120543306" value="0.5778448969620911" />
+            <POINT time="2.8675978120543277" value="0.572147589296768" />
+            <POINT time="3.167597812054325" value="0.566620014137118" />
+            <POINT time="3.467597812054322" value="0.560762863842208" />
+            <POINT time="3.767597812054319" value="0.5551996403449221" />
+            <POINT time="4.067597812054316" value="0.5495590603206676" />
+            <POINT time="4.3675978120543135" value="0.5439503671337313" />
+            <POINT time="4.667597812054311" value="0.5381778741071791" />
+            <POINT time="4.967597812054308" value="0.5327615307297812" />
+            <POINT time="5.267597812054305" value="0.5260494630445857" />
+            <POINT time="5.567597812054302" value="0.5202762623082106" />
+            <POINT time="5.867597812054299" value="0.514569784092113" />
+            <POINT time="6.1675978120542965" value="0.5090676213480346" />
+            <POINT time="6.467597812054294" value="0.5034854454016112" />
+            <POINT time="6.767597812054291" value="0.49793769572053426" />
+            <POINT time="7.067597812054288" value="0.4924204760597638" />
+            <POINT time="7.367597812054285" value="0.48690670427838034" />
+            <POINT time="7.475999999999999" value="0.48489567564109703" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Gaps_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="[0.0990744021021032, 0.7515414536844209, 0.18961672248317735, 0.3336704028812943, 0.14932052333534243, 0.19814533775438023]" />
+            <POINT time="0.1675978120543533" value="[0.10106527534772464, 0.7535399374111419, 0.19479649678480074, 0.3283916325956991, 0.16851582850880387, 0.2039101276863945]" />
+            <POINT time="0.46759781205435047" value="[0.1011094040018559, 0.7655316541230731, 0.19500708477926681, 0.3251224049577149, 0.16786774491341283, 0.21062667057577925]" />
+            <POINT time="0.7675978120543476" value="[0.10142052055868482, 0.7777243421543584, 0.1957025727902112, 0.32151728676314106, 0.16843008373122947, 0.21782948282685893]" />
+            <POINT time="1.0675978120543448" value="[0.1013457691867655, 0.7883584301247333, 0.19584231730117663, 0.320358500334406, 0.16559949305006286, 0.2241862315508847]" />
+            <POINT time="1.367597812054342" value="[0.10130082291275042, 0.7991257264963907, 0.19601088348620016, 0.31895318198155315, 0.16270709863408764, 0.23060740109850383]" />
+            <POINT time="1.667597812054339" value="[0.10147277735395915, 0.8102267671272227, 0.19649966074512049, 0.31620074745559323, 0.16126605346847706, 0.23744109497900465]" />
+            <POINT time="1.9675978120543363" value="[0.10141405445307165, 0.8202026632321788, 0.1966590403983526, 0.31478818007198384, 0.15815617856604136, 0.24386264391842077]" />
+            <POINT time="2.2675978120543334" value="[0.10144747093211778, 0.8305640939479263, 0.19698206686240843, 0.31300338609412165, 0.155135145810638, 0.25049256750295373]" />
+            <POINT time="2.5675978120543306" value="[0.101437449762296, 0.8410457795096334, 0.19721352164084452, 0.31061403633285206, 0.153427547581967, 0.2570292654827907]" />
+            <POINT time="2.8675978120543277" value="[0.10150413590334234, 0.8519485257420328, 0.19754872710227764, 0.3090241441558849, 0.15117567262280135, 0.26370469374556776]" />
+            <POINT time="3.167597812054325" value="[0.10145004185709182, 0.8625292198085648, 0.19770807462867004, 0.3075145105573435, 0.14885798763109137, 0.27018899978274447]" />
+            <POINT time="3.467597812054322" value="[0.10154528235080931, 0.8729789424838896, 0.1981036849364347, 0.30545361312878005, 0.1474287633693692, 0.27698623216460233]" />
+            <POINT time="3.767597812054319" value="[0.10147962785023885, 0.8826303995369651, 0.19824234865630372, 0.30413345406088693, 0.14486796225897203, 0.2834999963956323]" />
+            <POINT time="4.067597812054316" value="[0.10156668510194015, 0.8929023305248861, 0.19860723332327876, 0.3017660142139171, 0.1434405723237416, 0.29047939011330975]" />
+            <POINT time="4.3675978120543135" value="[0.10186041304155577, 0.9028646026530638, 0.19891615016431358, 0.3033860159934487, 0.14876457872525972, 0.2981406086818441]" />
+            <POINT time="4.667597812054311" value="[0.1019033766569061, 0.9134711311210075, 0.1992353010899315, 0.3019420513738188, 0.14713921120293444, 0.3050426153837685]" />
+            <POINT time="4.967597812054308" value="[0.10237709531621449, 0.9272189463650382, 0.19981138427224807, 0.2964771635628405, 0.1543306432321578, 0.3124089513016146]" />
+            <POINT time="5.267597812054305" value="[0.10211724104075709, 0.9374276347758548, 0.19995638353567385, 0.2989801384836238, 0.14783753754047554, 0.31903641738305955]" />
+            <POINT time="5.567597812054302" value="[0.10198036327292928, 0.9491739784250023, 0.2000754621061035, 0.2985941642518984, 0.14441215270356425, 0.32548431549374524]" />
+            <POINT time="5.867597812054299" value="[0.10193163996211545, 0.9614248240565402, 0.20027893653089215, 0.2975771186456264, 0.1418972634704185, 0.33200177355226806]" />
+            <POINT time="6.1675978120542965" value="[0.10189669220853322, 0.9724531537490961, 0.20049398534292154, 0.29609395735587507, 0.1397920883349818, 0.33854172956185813]" />
+            <POINT time="6.467597812054294" value="[0.10190110793832514, 0.9839334205721615, 0.2007601241196732, 0.29437557455099256, 0.13824789087789344, 0.3451590373215762]" />
+            <POINT time="6.767597812054291" value="[0.10186779871047862, 0.9944113770569646, 0.20097747602952837, 0.2926078692094095, 0.1356022314901669, 0.35172087934867313]" />
+            <POINT time="7.067597812054288" value="[0.1018412315144559, 1.0044725987890861, 0.2011967503303588, 0.2915084215454211, 0.13325599508215355, 0.3582916319109916]" />
+            <POINT time="7.367597812054285" value="[0.10183942274778962, 1.014790123915533, 0.20144257394847656, 0.29011694224246853, 0.1314582116613908, 0.3649223190808309]" />
+            <POINT time="7.475999999999999" value="[0.10185832169099424, 1.018670263753208, 0.20154584988469512, 0.28969223902170954, 0.13089939942891723, 0.3673506526243605]" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="force_control_mode">
           <ENTRY_RULE is="Step" />
           <EXIT_RULE is="Last" />
@@ -224,7 +394,7 @@
         </SIGNAL_TRAJECTORY>
       </SIGNAL_TRAJECTORIES>
     </SEGMENT>
-    <!-- PROPOSAL (PSC-3) HARD exception eof_rampdown_b: Ipl_ref = max(11920000.0, {Ipl_ref} - 210.0) every PSC tick of 0.001 s (FUNCTION, scriptGenClass.m; {Ipl_ref} = value of the previous tick): 210000 /s from the entry value to 1.192e+07, held until the watchdog 7.52381 s (sized for an entry at 1.35e+07), then prem_term_slow; other outputs hold their last value; CSPF_curr_ref from /home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814 at run time 127.026 s, 7.52381 of 7.52381 s; BT entry rule Step: every signal of the segment steps to its trajectory (no blend) -->
+    <!-- PROPOSAL (PSC-3) HARD exception eof_rampdown_b: Ipl_ref = max(11920000.0, {Ipl_ref} - 210.0) every PSC tick of 0.001 s (FUNCTION, scriptGenClass.m; {Ipl_ref} = value of the previous tick): 210000 /s from the entry value to 1.192e+07, held until the watchdog 7.52381 s (sized for an entry at 1.35e+07), then prem_term_slow; other outputs hold their last value; CSPF_curr_ref, Rpl_ref, Zpl_ref, Gaps_ref from cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814 at run time 127.026 s, 7.52381 of 7.52381 s; BT entry rule Step: every signal of the segment steps to its trajectory (no blend) -->
     <SEGMENT name="eof_rampdown_b" id="23" wd_time="7.523809524" wd_target="prem_term_slow">
       <SIGNAL_TRAJECTORIES>
         <SIGNAL_TRAJECTORY name="Ipl_ref">
@@ -269,18 +439,120 @@
             <POINT time="7.523809523800011" value="[21692.11121816492, -15633.302698168927, -31623.94620571085, -14850.723833986713, 32707.841475857218, 20256.59441246814, -30641.290277759093, -13606.045557350184, -35205.78489600659, -11135.485690144027, 14837.417041584868]" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Rpl_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="6.135820387400524" />
+            <POINT time="0.19159781205428317" value="6.1362421692552624" />
+            <POINT time="0.4915978120542803" value="6.13670640692686" />
+            <POINT time="0.7915978120542775" value="6.137504793221913" />
+            <POINT time="1.0915978120542746" value="6.138061186988478" />
+            <POINT time="1.391597812054286" value="6.1384603814500736" />
+            <POINT time="1.6915978120542974" value="6.139812469249189" />
+            <POINT time="1.9915978120543087" value="6.140150555544164" />
+            <POINT time="2.29159781205432" value="6.1414944801458535" />
+            <POINT time="2.5915978120543315" value="6.141976867140638" />
+            <POINT time="2.891597812054343" value="6.140984793439422" />
+            <POINT time="3.191597812054354" value="6.140935697148322" />
+            <POINT time="3.4915978120543656" value="6.1419012660050525" />
+            <POINT time="3.791597812054377" value="6.142200676755442" />
+            <POINT time="4.091597812054388" value="6.1427290515395185" />
+            <POINT time="4.3915978120544" value="6.143370837799112" />
+            <POINT time="4.691597812054411" value="6.1440238169600105" />
+            <POINT time="4.991597812054422" value="6.144546407203822" />
+            <POINT time="5.291597812054434" value="6.145277617843549" />
+            <POINT time="5.591597812054445" value="6.145845342090031" />
+            <POINT time="5.8915978120544565" value="6.14638727804246" />
+            <POINT time="6.191597812054468" value="6.147651109730073" />
+            <POINT time="6.491597812054479" value="6.147737133074413" />
+            <POINT time="6.791597812054491" value="6.149117321988919" />
+            <POINT time="7.091597812054502" value="6.149545536977996" />
+            <POINT time="7.391597812054513" value="6.1502554795820945" />
+            <POINT time="7.523809523800011" value="6.151152750618712" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Zpl_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="0.48489567564109703" />
+            <POINT time="0.19159781205428317" value="0.48134123920227767" />
+            <POINT time="0.4915978120542803" value="0.47579539508400115" />
+            <POINT time="0.7915978120542775" value="0.4701249853052491" />
+            <POINT time="1.0915978120542746" value="0.4645696899746907" />
+            <POINT time="1.391597812054286" value="0.45908770321329617" />
+            <POINT time="1.6915978120542974" value="0.4537957494040868" />
+            <POINT time="1.9915978120543087" value="0.44826519495814104" />
+            <POINT time="2.29159781205432" value="0.44294379640903914" />
+            <POINT time="2.5915978120543315" value="0.437467444570321" />
+            <POINT time="2.891597812054343" value="0.4324584731338475" />
+            <POINT time="3.191597812054354" value="0.4260663819051408" />
+            <POINT time="3.4915978120543656" value="0.42086934357010364" />
+            <POINT time="3.791597812054377" value="0.41537640894112077" />
+            <POINT time="4.091597812054388" value="0.41002519281330363" />
+            <POINT time="4.3915978120544" value="0.40467922007404405" />
+            <POINT time="4.691597812054411" value="0.3994221661561731" />
+            <POINT time="4.991597812054422" value="0.39420977247016165" />
+            <POINT time="5.291597812054434" value="0.38899041110873284" />
+            <POINT time="5.591597812054445" value="0.38378159161688963" />
+            <POINT time="5.8915978120544565" value="0.37844422423229224" />
+            <POINT time="6.191597812054468" value="0.37333346940844503" />
+            <POINT time="6.491597812054479" value="0.36793254838344874" />
+            <POINT time="6.791597812054491" value="0.3627884211953841" />
+            <POINT time="7.091597812054502" value="0.35751468476078685" />
+            <POINT time="7.391597812054513" value="0.3524115764298724" />
+            <POINT time="7.523809523800011" value="0.3492996616102304" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Gaps_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="[0.10185832169099424, 1.018670263753208, 0.20154584988469512, 0.28969223902170954, 0.13089939942891723, 0.3673506526243605]" />
+            <POINT time="0.19159781205428317" value="[0.10189172504047235, 1.025528301560853, 0.20172838719129674, 0.2889415880485891, 0.12991171455723619, 0.37164266372390853]" />
+            <POINT time="0.4915978120542803" value="[0.10189290999519013, 1.0362936387652464, 0.20198719667875223, 0.2875089028378249, 0.12814744100774317, 0.3782953275753617]" />
+            <POINT time="0.7915978120542775" value="[0.10185561142659152, 1.0470508433840118, 0.20220364376559846, 0.2864947057321185, 0.12590570549389324, 0.3849271018421464]" />
+            <POINT time="1.0915978120542746" value="[0.10185058324207606, 1.0585104915649426, 0.2024423279768495, 0.28463277935993575, 0.12458011908364032, 0.3916071338341156]" />
+            <POINT time="1.391597812054286" value="[0.10187633999486442, 1.0702665822321928, 0.20273033025652365, 0.2831990363704475, 0.12319917378708084, 0.39846805753116543]" />
+            <POINT time="1.6915978120542974" value="[0.10174794300115243, 1.0814585280805926, 0.2028151608760195, 0.28262845683967464, 0.1203891336033674, 0.40505442193777613]" />
+            <POINT time="1.9915978120543087" value="[0.10193633234605264, 1.0928419116395613, 0.2032078548064267, 0.2828843894724825, 0.12243764827938206, 0.4124248969720293]" />
+            <POINT time="2.29159781205432" value="[0.1018339236688401, 1.1027726792533532, 0.20331187893491434, 0.2817194132433878, 0.12027393163811598, 0.4190706772394075]" />
+            <POINT time="2.5915978120543315" value="[0.10189121989685092, 1.1132188293365886, 0.2036542269402355, 0.280178605995237, 0.1187702192877395, 0.4261094358798165]" />
+            <POINT time="2.891597812054343" value="[0.10238178955526867, 1.1263555364859112, 0.204305232043793, 0.27401500379719324, 0.1247345936928249, 0.4336067985922517]" />
+            <POINT time="3.191597812054354" value="[0.10208661051002427, 1.135442508081813, 0.2043899583076283, 0.276936138864249, 0.1188117920484191, 0.44021142837465876]" />
+            <POINT time="3.4915978120543656" value="[0.10195433279625228, 1.1458748428899401, 0.20449132224898664, 0.2757897134084138, 0.11622754606627775, 0.4468945341017585]" />
+            <POINT time="3.791597812054377" value="[0.10193151029263992, 1.1568736497986951, 0.2047419521840231, 0.27477835410500645, 0.11445793401516559, 0.4537951080872554]" />
+            <POINT time="4.091597812054388" value="[0.101871859200679, 1.167933377427361, 0.2049314363698437, 0.2735586662508853, 0.11263529158549446, 0.4606210780204156]" />
+            <POINT time="4.3915978120544" value="[0.1018006170358476, 1.179049662188644, 0.20512934152564594, 0.2726951295524064, 0.1104838211766389, 0.46745846336838864]" />
+            <POINT time="4.691597812054411" value="[0.1017447204959498, 1.1904583961824038, 0.20533180730088155, 0.27096009030836243, 0.10794789204358415, 0.47431753210149624]" />
+            <POINT time="4.991597812054422" value="[0.10175201711306053, 1.2014847605332344, 0.2055933757000496, 0.26958383607669034, 0.10635512766327762, 0.481305007952915]" />
+            <POINT time="5.291597812054434" value="[0.10173395352084813, 1.212027429843449, 0.2058239897322573, 0.268448311464512, 0.1045460883031659, 0.48826644161318333]" />
+            <POINT time="5.591597812054445" value="[0.10171686995889045, 1.2229320344476386, 0.20605521074701594, 0.26709803089292444, 0.10285677767842644, 0.49519758497676436]" />
+            <POINT time="5.8915978120544565" value="[0.1017001586687019, 1.2339422442380146, 0.20629332839642875, 0.265869748502002, 0.10122289703328269, 0.5020174639364791]" />
+            <POINT time="6.191597812054468" value="[0.10159774864502966, 1.244727298207396, 0.20640358516901386, 0.2650647876502097, 0.09899188552760699, 0.508658319232317]" />
+            <POINT time="6.491597812054479" value="[0.10165943830404849, 1.2563519552784823, 0.2067613686039984, 0.2634017353359202, 0.09798241478284768, 0.5157284250061956]" />
+            <POINT time="6.791597812054491" value="[0.10155251870355231, 1.2673154534963984, 0.20689744814314112, 0.263135089734062, 0.09500002421894733, 0.5225690993301131]" />
+            <POINT time="7.091597812054502" value="[0.10161019960484426, 1.2789513096984104, 0.20723897634704774, 0.26122272306988437, 0.09360579487303736, 0.5297480420798681]" />
+            <POINT time="7.391597812054513" value="[0.10152239405035812, 1.2899624203268054, 0.20740640056781987, 0.2607195913620253, 0.09253540302344264, 0.5366540891746494]" />
+            <POINT time="7.523809523800011" value="[0.10166365407214671, 1.297913494453884, 0.20770656847572228, 0.2585577784389314, 0.09253648137734728, 0.5415755843618162]" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="force_control_mode">
           <ENTRY_RULE is="Step" />
           <EXIT_RULE is="Last" />
           <EXECUTION_RULE is="Step" />
           <REFERENCE>
-            <POINT time="0.0" value="2.0" />
-            <POINT time="7.523809524" value="2.0" />
+            <POINT time="0.0" value="0.0" />
+            <POINT time="7.523809524" value="0.0" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
       </SIGNAL_TRAJECTORIES>
     </SEGMENT>
-    <!-- PROPOSAL (PSC-3) HARD exception prem_term_slow: Ipl_ref = max(0.0, {Ipl_ref} - 200.0) every PSC tick of 0.001 s (FUNCTION, scriptGenClass.m; {Ipl_ref} = value of the previous tick): 200000 /s from the entry value to 0, held until the watchdog 60.1 s (sized for an entry at 1.192e+07), then STOP; other outputs hold their last value; CSPF_curr_ref from /home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814 at run time 134.55 s, 26.8676 of 60.1 s; BT entry rule Step: every signal of the segment steps to its trajectory (no blend) -->
+    <!-- PROPOSAL (PSC-3) HARD exception prem_term_slow: Ipl_ref = max(0.0, {Ipl_ref} - 200.0) every PSC tick of 0.001 s (FUNCTION, scriptGenClass.m; {Ipl_ref} = value of the previous tick): 200000 /s from the entry value to 0, held until the watchdog 60.1 s (sized for an entry at 1.192e+07), then STOP; other outputs hold their last value; CSPF_curr_ref, Rpl_ref, Zpl_ref, Gaps_ref from cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814 at run time 134.55 s, 26.8676 of 60.1 s; BT entry rule Step: every signal of the segment steps to its trajectory (no blend) -->
     <SEGMENT name="prem_term_slow" id="42" wd_time="60.1" wd_target="STOP">
       <SIGNAL_TRAJECTORIES>
         <SIGNAL_TRAJECTORY name="Ipl_ref">
@@ -388,26 +660,317 @@
             <POINT time="26.86759781205552" value="[28854.87154917043, 4434.468984451125, 14377.301212992676, 9506.808457027182, 27950.394160668955, 35545.022769031064, -15382.65851367005, -360.0749892163887, -6007.024793390252, -929.5073238333542, 7287.634397410817]" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Rpl_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="6.151154043308861" />
+            <POINT time="0.16759781205450963" value="6.152291466465793" />
+            <POINT time="0.467597812054521" value="6.15317955295488" />
+            <POINT time="0.7675978120545324" value="6.154987809180864" />
+            <POINT time="1.0675978120545437" value="6.15821189483473" />
+            <POINT time="1.367597812054555" value="6.160143454745929" />
+            <POINT time="1.6675978120545665" value="6.163426325871273" />
+            <POINT time="1.9675978120545778" value="6.165479766067375" />
+            <POINT time="2.267597812054589" value="6.168638388771714" />
+            <POINT time="2.5675978120546006" value="6.170554340333745" />
+            <POINT time="2.867597812054612" value="6.17352497835345" />
+            <POINT time="3.1675978120546233" value="6.174439646308722" />
+            <POINT time="3.4675978120546347" value="6.175558260574298" />
+            <POINT time="3.767597812054646" value="6.1783003008438255" />
+            <POINT time="4.067597812054657" value="6.1806650303235795" />
+            <POINT time="4.367597812054669" value="6.181269815945365" />
+            <POINT time="4.66759781205468" value="6.182076000046224" />
+            <POINT time="4.9675978120546915" value="6.182715648584083" />
+            <POINT time="5.267597812054703" value="6.183267347564684" />
+            <POINT time="5.567597812054714" value="6.184801730926052" />
+            <POINT time="5.867597812054726" value="6.184449844293858" />
+            <POINT time="6.167597812054737" value="6.183273888989115" />
+            <POINT time="6.467597812054748" value="6.183405379943054" />
+            <POINT time="6.76759781205476" value="6.184187893315319" />
+            <POINT time="7.067597812054771" value="6.1847647949587055" />
+            <POINT time="7.3675978120547825" value="6.185496346200036" />
+            <POINT time="7.667597812054794" value="6.187327863643145" />
+            <POINT time="7.967597812054805" value="6.187420291900396" />
+            <POINT time="8.267597812054817" value="6.189485300568996" />
+            <POINT time="8.567597812054828" value="6.189980258793144" />
+            <POINT time="8.86759781205484" value="6.189037057984323" />
+            <POINT time="9.16759781205485" value="6.189293332853152" />
+            <POINT time="9.467597812054862" value="6.191485630834096" />
+            <POINT time="9.767597812054873" value="6.192511764801613" />
+            <POINT time="10.067597812054885" value="6.194285430782901" />
+            <POINT time="10.367597812054896" value="6.194673855130437" />
+            <POINT time="10.667597812054908" value="6.1969996145214035" />
+            <POINT time="10.967597812054919" value="6.198280405431858" />
+            <POINT time="11.26759781205493" value="6.20114287438421" />
+            <POINT time="11.567597812054942" value="6.200919321617537" />
+            <POINT time="11.867597812054953" value="6.201994401311408" />
+            <POINT time="12.167597812054964" value="6.203293951384583" />
+            <POINT time="12.467597812054976" value="6.206145510194523" />
+            <POINT time="12.767597812054987" value="6.207466501554003" />
+            <POINT time="13.067597812054998" value="6.2102414447305" />
+            <POINT time="13.36759781205501" value="6.212241350003298" />
+            <POINT time="13.667597812055021" value="6.215895355940338" />
+            <POINT time="13.967597812055033" value="6.219029677422642" />
+            <POINT time="14.267597812055044" value="6.222775958061187" />
+            <POINT time="14.567597812055055" value="6.220099152638213" />
+            <POINT time="14.867597812055067" value="6.221341085747399" />
+            <POINT time="15.167597812055078" value="6.219740058895488" />
+            <POINT time="15.46759781205509" value="6.221135729586914" />
+            <POINT time="15.7675978120551" value="6.220549655953557" />
+            <POINT time="16.067597812055112" value="6.220888025488257" />
+            <POINT time="16.367597812055124" value="6.22056744417047" />
+            <POINT time="16.667597812055135" value="6.223074182486724" />
+            <POINT time="16.967597812055146" value="6.222895858227034" />
+            <POINT time="17.267597812055158" value="6.22062239714622" />
+            <POINT time="17.56759781205517" value="6.219988672251355" />
+            <POINT time="17.86759781205518" value="6.22006630087508" />
+            <POINT time="18.16759781205519" value="6.222075895514932" />
+            <POINT time="18.467597812055203" value="6.223644032044805" />
+            <POINT time="18.767597812055214" value="6.22724194199812" />
+            <POINT time="19.067597812055226" value="6.229123105320351" />
+            <POINT time="19.367597812055237" value="6.2325821423458745" />
+            <POINT time="19.66759781205525" value="6.237967103430378" />
+            <POINT time="19.96759781205526" value="6.242153609963928" />
+            <POINT time="20.26759781205527" value="6.234560523765065" />
+            <POINT time="20.567597812055283" value="6.240041014487473" />
+            <POINT time="20.867597812055294" value="6.244727831507964" />
+            <POINT time="21.167597812055305" value="6.252327476119884" />
+            <POINT time="21.467597812055317" value="6.25677758827277" />
+            <POINT time="21.767597812055328" value="6.264660729696386" />
+            <POINT time="22.06759781205534" value="6.272602489520439" />
+            <POINT time="22.36759781205535" value="6.284874753290872" />
+            <POINT time="22.667597812055362" value="6.296119147718322" />
+            <POINT time="22.967597812055374" value="6.295412972705363" />
+            <POINT time="23.267597812055385" value="6.309552491697548" />
+            <POINT time="23.867597812055408" value="6.3212604037673685" />
+            <POINT time="24.16759781205542" value="6.3491617930760045" />
+            <POINT time="24.46759781205543" value="6.372992166333105" />
+            <POINT time="24.767597812055442" value="6.395821849436969" />
+            <POINT time="25.067597812055453" value="6.4250103832047" />
+            <POINT time="25.367597812055465" value="6.458715603573996" />
+            <POINT time="25.667597812055476" value="6.494520105211562" />
+            <POINT time="25.967597812055487" value="6.53182017217307" />
+            <POINT time="26.2675978120555" value="6.571138064466817" />
+            <POINT time="26.56759781205551" value="6.625973055267461" />
+            <POINT time="26.86759781205552" value="6.737548637142172" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Zpl_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="0.3492951783031031" />
+            <POINT time="0.16759781205450963" value="0.34535036805757835" />
+            <POINT time="0.467597812054521" value="0.33677839072403365" />
+            <POINT time="0.7675978120545324" value="0.3272612847526969" />
+            <POINT time="1.0675978120545437" value="0.3182964123160055" />
+            <POINT time="1.367597812054555" value="0.3091725066832624" />
+            <POINT time="1.6675978120545665" value="0.30026638902266245" />
+            <POINT time="1.9675978120545778" value="0.2912594326336587" />
+            <POINT time="2.267597812054589" value="0.28255901455060795" />
+            <POINT time="2.5675978120546006" value="0.2736385845492896" />
+            <POINT time="2.867597812054612" value="0.2650328116946885" />
+            <POINT time="3.1675978120546233" value="0.2567541223980847" />
+            <POINT time="3.4675978120546347" value="0.2473343417516041" />
+            <POINT time="3.767597812054646" value="0.2388841366963646" />
+            <POINT time="4.067597812054657" value="0.22945041365151153" />
+            <POINT time="4.367597812054669" value="0.2177030658010424" />
+            <POINT time="4.66759781205468" value="0.20611719539422202" />
+            <POINT time="4.9675978120546915" value="0.19436131491610623" />
+            <POINT time="5.267597812054703" value="0.1824158941232234" />
+            <POINT time="5.567597812054714" value="0.1711910194058427" />
+            <POINT time="5.867597812054726" value="0.15923702454749425" />
+            <POINT time="6.167597812054737" value="0.14801286336241332" />
+            <POINT time="6.467597812054748" value="0.13577034248754039" />
+            <POINT time="6.76759781205476" value="0.12392446360775995" />
+            <POINT time="7.067597812054771" value="0.11277518699175007" />
+            <POINT time="7.3675978120547825" value="0.10121372404181002" />
+            <POINT time="7.667597812054794" value="0.09012035681645697" />
+            <POINT time="7.967597812054805" value="0.07883841810379147" />
+            <POINT time="8.267597812054817" value="0.0674130506304406" />
+            <POINT time="8.567597812054828" value="0.05615956098612941" />
+            <POINT time="8.86759781205484" value="0.04552026769953287" />
+            <POINT time="9.16759781205485" value="0.03432897217283914" />
+            <POINT time="9.467597812054862" value="0.023164878245660016" />
+            <POINT time="9.767597812054873" value="0.012066974575448688" />
+            <POINT time="10.067597812054885" value="0.0016535220105415537" />
+            <POINT time="10.367597812054896" value="-0.008690072153106085" />
+            <POINT time="10.667597812054908" value="-0.01941889960318537" />
+            <POINT time="10.967597812054919" value="-0.030122186376187948" />
+            <POINT time="11.26759781205493" value="-0.040277596731030874" />
+            <POINT time="11.567597812054942" value="-0.05022299311027157" />
+            <POINT time="11.867597812054953" value="-0.06050301612507796" />
+            <POINT time="12.167597812054964" value="-0.07102636727852404" />
+            <POINT time="12.467597812054976" value="-0.08110354303100448" />
+            <POINT time="12.767597812054987" value="-0.09089072046339013" />
+            <POINT time="13.067597812054998" value="-0.10102059353402144" />
+            <POINT time="13.36759781205501" value="-0.11090092917920502" />
+            <POINT time="13.667597812055021" value="-0.12038996503878849" />
+            <POINT time="13.967597812055033" value="-0.13019883383914604" />
+            <POINT time="14.267597812055044" value="-0.13904915281805635" />
+            <POINT time="14.567597812055055" value="-0.14914645680030053" />
+            <POINT time="14.867597812055067" value="-0.16339879704149865" />
+            <POINT time="15.167597812055078" value="-0.18061352744839954" />
+            <POINT time="15.46759781205509" value="-0.1985130224890546" />
+            <POINT time="15.7675978120551" value="-0.21580282554660637" />
+            <POINT time="16.067597812055112" value="-0.23289763993705687" />
+            <POINT time="16.367597812055124" value="-0.24994655728869808" />
+            <POINT time="16.667597812055135" value="-0.2676117456433269" />
+            <POINT time="16.967597812055146" value="-0.28473699286672" />
+            <POINT time="17.267597812055158" value="-0.3007740604321373" />
+            <POINT time="17.56759781205517" value="-0.3177762191529935" />
+            <POINT time="17.86759781205518" value="-0.3350143281555197" />
+            <POINT time="18.16759781205519" value="-0.3509767061815305" />
+            <POINT time="18.467597812055203" value="-0.3661196435900723" />
+            <POINT time="18.767597812055214" value="-0.38117860481400356" />
+            <POINT time="19.067597812055226" value="-0.39729175402425243" />
+            <POINT time="19.367597812055237" value="-0.4117476247070906" />
+            <POINT time="19.66759781205525" value="-0.42609615021844877" />
+            <POINT time="19.96759781205526" value="-0.44095832844592175" />
+            <POINT time="20.26759781205527" value="-0.45640370458675983" />
+            <POINT time="20.567597812055283" value="-0.470093636696831" />
+            <POINT time="20.867597812055294" value="-0.4835121736372862" />
+            <POINT time="21.167597812055305" value="-0.49747396848181963" />
+            <POINT time="21.467597812055317" value="-0.5093985424452988" />
+            <POINT time="21.767597812055328" value="-0.5227318178141298" />
+            <POINT time="22.06759781205534" value="-0.5334165847066169" />
+            <POINT time="22.36759781205535" value="-0.5420021001213821" />
+            <POINT time="22.667597812055362" value="-0.548485931140826" />
+            <POINT time="22.967597812055374" value="-0.5595242144268529" />
+            <POINT time="23.267597812055385" value="-0.5658008511507425" />
+            <POINT time="23.867597812055408" value="-0.5822447416034182" />
+            <POINT time="24.16759781205542" value="-0.5864611984643228" />
+            <POINT time="24.46759781205543" value="-0.5877182066498328" />
+            <POINT time="24.767597812055442" value="-0.5851281922679978" />
+            <POINT time="25.067597812055453" value="-0.5815713441677782" />
+            <POINT time="25.367597812055465" value="-0.5772994916649736" />
+            <POINT time="25.667597812055476" value="-0.5726576239587217" />
+            <POINT time="25.967597812055487" value="-0.5684870959396702" />
+            <POINT time="26.2675978120555" value="-0.5632161606503224" />
+            <POINT time="26.56759781205551" value="-0.5565788013751255" />
+            <POINT time="26.86759781205552" value="-0.5491878704327163" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Gaps_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="[0.10166385758416396, 1.2979249494934237, 0.207707000924873, 0.2585546639348888, 0.09253648293092186, 0.5415826747147752]" />
+            <POINT time="0.16759781205450963" value="[0.1018429254615099, 1.3080041066996078, 0.20808750794614403, 0.2558142477402997, 0.09253784990327743, 0.5478213945264793]" />
+            <POINT time="0.467597812054521" value="[0.10284880923126952, 1.3344317962244348, 0.2094724971169487, 0.24370258880714274, 0.10042836649185925, 0.5628652045999937]" />
+            <POINT time="0.7675978120545324" value="[0.10289420285099614, 1.3552138744060478, 0.21006731385739302, 0.24204498655555162, 0.096020746392429, 0.5766925742882394]" />
+            <POINT time="1.0675978120545437" value="[0.10297102196748155, 1.3752728142806054, 0.2106044506898827, 0.23875763359381671, 0.09287798430808275, 0.5905532817404524]" />
+            <POINT time="1.367597812054555" value="[0.10320218839937831, 1.3966935896031398, 0.21132877026640218, 0.23386033925114483, 0.09189422378933106, 0.604922387131224]" />
+            <POINT time="1.6675978120545665" value="[0.10327195548099488, 1.4193504010409064, 0.21186918075560426, 0.23079682863445874, 0.08870021324300734, 0.619295332621963]" />
+            <POINT time="1.9675978120545778" value="[0.10344904997391406, 1.4397966571495704, 0.21254266131273722, 0.22636309592431336, 0.08704857020556984, 0.6339660216649511]" />
+            <POINT time="2.267597812054589" value="[0.10351216234647609, 1.4605166357376487, 0.21304821483578693, 0.2225425688971824, 0.08450234699852197, 0.6484384699441651]" />
+            <POINT time="2.5675978120546006" value="[0.10365727610327322, 1.482146445098341, 0.21371559620839542, 0.21808931795891823, 0.08112544282771772, 0.6632437891374298]" />
+            <POINT time="2.867597812054612" value="[0.10374028918022622, 1.503914791814632, 0.21423231909263643, 0.21471967962092958, 0.07799186500005814, 0.6777343431481181]" />
+            <POINT time="3.1675978120546233" value="[0.10433500974005419, 1.5279695913562992, 0.21520522639794692, 0.20648841573545504, 0.08258082471551369, 0.6925592924229043]" />
+            <POINT time="3.4675978120546347" value="[0.10424816460137884, 1.5492085015824326, 0.21573238057266586, 0.2060288396059454, 0.07622996926058093, 0.7065929061026456]" />
+            <POINT time="3.767597812054646" value="[0.1042115511765552, 1.5702104272338477, 0.2161537574723892, 0.20359129821866404, 0.07223738773254289, 0.7205454845468626]" />
+            <POINT time="4.067597812054657" value="[0.10492685144961851, 1.5899729098902995, 0.21853294239690788, 0.19877220769764806, 0.06928165089977047, 0.7368066614760306]" />
+            <POINT time="4.367597812054669" value="[0.10698328007171896, 1.609874096444228, 0.22489501435882242, 0.1924001582739671, 0.0659210393819103, 0.756056717117493]" />
+            <POINT time="4.66759781205468" value="[0.10902155728397456, 1.630103094578073, 0.23124720994945722, 0.18584959183856298, 0.06317137240083853, 0.7746422476811887]" />
+            <POINT time="4.9675978120546915" value="[0.11098160460202311, 1.6510404417587532, 0.2375597473871565, 0.1803989599218784, 0.059390321571268466, 0.7929693279364193]" />
+            <POINT time="5.267597812054703" value="[0.11286158244000723, 1.673525198384752, 0.2438148688946246, 0.17379458358052188, 0.05426845672594971, 0.8112432482687358]" />
+            <POINT time="5.567597812054714" value="[0.11481239925066081, 1.693417236969699, 0.2500748657793209, 0.16882468933089673, 0.050025557913790014, 0.8296672545964695]" />
+            <POINT time="5.867597812054726" value="[0.11679925416263125, 1.713760885624438, 0.25651658117343756, 0.1637678689650278, 0.04752218689682203, 0.8486450211044069]" />
+            <POINT time="6.167597812054737" value="[0.11910680007449846, 1.7362110631166787, 0.26313327956509497, 0.1533723487238667, 0.0509988470837627, 0.8681084321565562]" />
+            <POINT time="6.467597812054748" value="[0.12069533419884744, 1.7556521792926998, 0.2690827036804092, 0.15179654158782646, 0.04320061094829539, 0.8863910917639688]" />
+            <POINT time="6.76759781205476" value="[0.12249115297502347, 1.7758077931306313, 0.2751854375299154, 0.1470795231206991, 0.036250126571854044, 0.905012749076992]" />
+            <POINT time="7.067597812054771" value="[0.12444712891581586, 1.796253268300929, 0.28144171723373085, 0.14165666714784167, 0.03332390775843919, 0.9244630578783966]" />
+            <POINT time="7.3675978120547825" value="[0.12639498240914446, 1.8170971120568506, 0.28769787034374955, 0.13687225654374677, 0.029247378471642996, 0.9440196317524016]" />
+            <POINT time="7.667597812054794" value="[0.12829055927984034, 1.8383121845602526, 0.29386597312383844, 0.13243352656592536, 0.024350751473633594, 0.9633051173818198]" />
+            <POINT time="7.967597812054805" value="[0.13037343395451795, 1.8579168676916793, 0.30026609356776834, 0.12638321525328272, 0.021944492106903718, 0.9830123857078731]" />
+            <POINT time="8.267597812054817" value="[0.1322935169374475, 1.8763892448218742, 0.30648794166913285, 0.12138567096857775, 0.017516182123583336, 1.002360061721119]" />
+            <POINT time="8.567597812054828" value="[0.1343553759993411, 1.8954079591067596, 0.3128882771639821, 0.11572893555821516, 0.013996867614585844, 1.0221054278058272]" />
+            <POINT time="8.86759781205484" value="[0.1370615080414485, 1.9179275223069787, 0.3198099303447002, 0.10509236494461262, 0.017576714651978482, 1.0431711112230566]" />
+            <POINT time="9.16759781205485" value="[0.1385632949860674, 1.9366995075577125, 0.3258131190731726, 0.10174123554835812, 0.009269011258954032, 1.0625838579829205]" />
+            <POINT time="9.467597812054862" value="[0.14048604352103422, 1.9581139662634395, 0.33208597158610254, 0.09745981296112892, 0.004820921942811858, 1.0825055107162351]" />
+            <POINT time="9.767597812054873" value="[0.1424866858517333, 1.979145635164832, 0.33849660524432507, 0.09242987371108716, 0.000269740316948491, 1.1027850072932213]" />
+            <POINT time="10.067597812054885" value="[0.14446500896385323, 1.9993127463322296, 0.34487863601264973, 0.08666302242406293, 0.0012034577939585922, 1.1230092468805746]" />
+            <POINT time="10.367597812054896" value="[0.14655864994232523, 0.02241762643854219, 0.3514262176344972, 0.08100735441179728, 0.0021371752709686935, 1.1435735145932984]" />
+            <POINT time="10.667597812054908" value="[0.14854802139278392, 0.04869395189933545, 0.35786368592898443, 0.07475252369839606, 0.0030708927479787948, 1.1639130251417564]" />
+            <POINT time="10.967597812054919" value="[0.15069486567951895, 0.07439800728854619, 0.3646113006769294, 0.06951298414988699, 0.004004610224988896, 1.184774100397265]" />
+            <POINT time="11.26759781205493" value="[0.15286800327999936, 0.10272677414912072, 0.37127076372039286, 0.06311714288628088, 0.004938327701998997, 1.2056019150567028]" />
+            <POINT time="11.567597812054942" value="[0.15524720540388662, 0.12356622610371033, 0.3780462422741889, 0.05635418978604437, 0.0058720451790090986, 1.2272336056460114]" />
+            <POINT time="11.867597812054953" value="[0.15680653659641414, 0.12467113821977001, 0.3842569977686398, 0.0529916672244572, 0.0068057626560192, 1.247878249984023]" />
+            <POINT time="12.167597812054964" value="[0.15860525948956142, 0.14375794576058182, 0.390534980662951, 0.04957133045314445, 0.007739480133029301, 1.2690238754098797]" />
+            <POINT time="12.467597812054976" value="[0.16073354804798448, 0.16687854978794217, 0.39703007677763336, 0.044138719198266736, 0.008673197610039401, 1.2905706639817873]" />
+            <POINT time="12.767597812054987" value="[0.16266244650461195, 0.18547462256085978, 0.4034695141253224, 0.0365471825430121, 0.009606915087049504, 1.31197807137616]" />
+            <POINT time="13.067597812054998" value="[0.16484268979484482, 0.2063545564283834, 0.4100279449794219, 0.031290263923553746, 0.010540632564059604, 1.3337853970434392]" />
+            <POINT time="13.36759781205501" value="[0.1670835965718993, 0.22446363191680427, 0.4166784266291941, 0.025189902907360374, 0.011474350041069706, 1.3556312514347124]" />
+            <POINT time="13.667597812055021" value="[0.16924049150667722, 0.2445525010882094, 0.4232737010339084, 0.01922633891673785, 0.012408067518079807, 1.3780061438897542]" />
+            <POINT time="13.967597812055033" value="[0.17125468678157071, 0.2644503516866304, 0.42980379226988885, 0.01295686048742633, 0.013341784995089909, 1.4010624343191267]" />
+            <POINT time="14.267597812055044" value="[0.17334539232950588, 0.2853003871740536, 0.43642410760269407, 0.00588031931260113, 0.014275502472100009, 1.4242872470869785]" />
+            <POINT time="14.567597812055055" value="[0.17614772377737084, 0.29825092014816396, 0.4436493071120954, 1.845286106816811, 0.015209219949110111, 1.4492003855605462]" />
+            <POINT time="14.867597812055067" value="[0.181365403311066, 0.3299934607902934, 0.4570016192349926, 1.8071263729685922, 0.01614293742612021, 1.4763368023132808]" />
+            <POINT time="15.167597812055078" value="[0.18966554959657658, 0.3690042589036789, 0.47556698768306727, 1.7611664136528362, 0.01707665490313031, 1.510646519659413]" />
+            <POINT time="15.46759781205509" value="[0.19782938509403533, 0.41639365552420154, 0.4940537642138118, 1.7274510663625309, 0.018010372380140416, 1.5465296706686755]" />
+            <POINT time="15.7675978120551" value="[0.2057140971186329, 0.4567506185483089, 0.5126686368879212, 1.695709378389575, 0.018944089857150515, 1.5830536887875306]" />
+            <POINT time="16.067597812055112" value="[0.2137275588973715, 0.501767599728203, 0.5312315820133963, 1.6544837061009063, 0.019877807334160613, 1.6190361927391854]" />
+            <POINT time="16.367597812055124" value="[0.22219642708863815, 0.5426111231186777, 0.5494068338060912, 1.6217628840373648, 0.02081152481117072, 1.656294377218825]" />
+            <POINT time="16.667597812055135" value="[0.2306673693636522, 0.5894080947293189, 0.5676842319003081, 1.590566336901045, 0.021745242288180817, 1.6931677937704641]" />
+            <POINT time="16.967597812055146" value="[0.23920969917935087, 0.6273772243432509, 0.5861616553341615, 1.5622817737147392, 0.022678959765190923, 1.7328553603272572]" />
+            <POINT time="17.267597812055158" value="[0.24866451913329127, 0.6611176616858739, 0.6053134987816366, 1.5556889139955927, 0.02361267724220102, 1.7763382816280628]" />
+            <POINT time="17.56759781205517" value="[0.2553774515502188, 0.6920089379004035, 0.6228686047849877, 1.5023184729055754, 0.02454639471921112, 1.8128482084081599]" />
+            <POINT time="17.86759781205518" value="[0.2635737009925193, 0.723113440546256, 0.6419436529912387, 1.4755818193740295, 0.025480112196221226, 1.8533703467560567]" />
+            <POINT time="18.16759781205519" value="[0.2716897487211839, 0.7569730158124701, 0.6604306479251939, 1.4479379655475488, 0.026413829673231325, 1.8974533600684433]" />
+            <POINT time="18.467597812055203" value="[0.27936098232729584, 0.8233116131159551, 0.6783991372314848, 1.514497322727161, 0.027347547150241423, 1.9394938259912426]" />
+            <POINT time="18.767597812055214" value="[0.2877555819562718, 0.8526408870503548, 0.6972827924335868, 1.491368705309332, 0.02828126462725153, 1.9838857873150013]" />
+            <POINT time="19.067597812055226" value="[0.2959556625161708, 0.8781418825637723, 0.7165929547923902, 1.470035187064402, 0.029214982104261628, 1.9838857873150013]" />
+            <POINT time="19.367597812055237" value="[0.30427191011278415, 0.9052383070350486, 0.7360238048522267, 1.452968242255361, 0.030148699581271733, 1.9838857873150013]" />
+            <POINT time="19.66759781205525" value="[0.3125863712324165, 0.929382214210456, 0.754541295869336, 1.4115305976444568, 0.031082417058281832, 1.9838857873150013]" />
+            <POINT time="19.96759781205526" value="[0.32142001232803025, 0.947361882164286, 0.7735000092513714, 1.3919437156938639, 0.03201613453529194, 1.9838857873150013]" />
+            <POINT time="20.26759781205527" value="[0.33058828453454925, 0.95680424225384, 0.7927612934474523, 1.3846196842611513, 0.032949852012302036, 1.9838857873150013]" />
+            <POINT time="20.567597812055283" value="[0.33885547812805167, 0.9710203150424308, 0.8121564758868247, 1.349594938371499, 0.033883569489312135, 1.9838857873150013]" />
+            <POINT time="20.867597812055294" value="[0.3477908782183009, 0.9825854340425481, 0.8321229070883432, 1.3308581721560655, 0.03481728696632224, 1.9838857873150013]" />
+            <POINT time="21.167597812055305" value="[0.3566509758460901, 0.9946448533216845, 0.8522081826830078, 1.3114032467249863, 0.03575100444333234, 1.9838857873150013]" />
+            <POINT time="21.467597812055317" value="[0.3659057702243272, 1.0019556064339128, 0.8718253120835122, 1.2875273196976673, 0.03668472192034244, 1.9838857873150013]" />
+            <POINT time="21.767597812055328" value="[0.3751620330267478, 1.007037272271933, 0.8915750181956451, 1.2734361181567362, 0.03761843939735254, 1.9838857873150013]" />
+            <POINT time="22.06759781205534" value="[0.38786769594805665, 1.018800739029389, 0.9080099515588104, 1.2357492204995144, 0.03855215687436264, 1.9838857873150013]" />
+            <POINT time="22.36759781205535" value="[0.40192508754997647, 1.0315175683903468, 0.9241197844702925, 1.1837274084252702, 0.03948587435137274, 1.9838857873150013]" />
+            <POINT time="22.667597812055362" value="[0.4165481178889713, 1.0406939066730043, 0.9404312995855807, 1.137472128864811, 0.040419591828382846, 1.9838857873150013]" />
+            <POINT time="22.967597812055374" value="[0.4310753336603546, 1.045200132191105, 0.957508375685218, 1.0897758753640814, 0.041353309305392945, 1.9838857873150013]" />
+            <POINT time="23.267597812055385" value="[0.44410868523564107, 1.0461642591511349, 0.973770497513208, 1.0498819228443377, 0.04228702678240305, 1.9838857873150013]" />
+            <POINT time="23.867597812055408" value="[0.46938674504136807, 1.089677777816321, 1.006523629052813, 1.1978601960096864, 0.04415446173642325, 1.9838857873150013]" />
+            <POINT time="24.16759781205542" value="[0.48395754928942886, 1.1054203222659231, 1.0233678754750724, 1.1741515286669515, 0.04508817921343335, 1.9838857873150013]" />
+            <POINT time="24.46759781205543" value="[0.49274554489625944, 1.133639992850536, 1.0323241026618044, 1.1937750387941963, 0.04602189669044345, 1.9838857873150013]" />
+            <POINT time="24.767597812055442" value="[0.49583345289925895, 1.180765572179718, 1.033248587793569, 1.2505966532865618, 0.04695561416745355, 1.9838857873150013]" />
+            <POINT time="25.067597812055453" value="[0.4997195286327954, 1.2337796400410406, 1.0344145659634258, 1.3553848500605086, 0.047889331644463656, 1.9838857873150013]" />
+            <POINT time="25.367597812055465" value="[0.5027980971141449, 1.2928539850538274, 1.0349492563396563, 1.4403095280451634, 0.048823049121473755, 1.9838857873150013]" />
+            <POINT time="25.667597812055476" value="[0.5070808837971945, 1.3527666669072542, 1.0358028477392702, 1.5658356949189831, 0.04975676659848386, 1.9838857873150013]" />
+            <POINT time="25.967597812055487" value="[0.5114636291071802, 1.418685080025435, 1.0364064063446814, 1.7370261468797594, 0.05069048407549396, 1.9838857873150013]" />
+            <POINT time="26.2675978120555" value="[0.5171043069119092, 1.4878239731128948, 1.0370386925497388, 1.9191341704008638, 0.05162420155250406, 1.9838857873150013]" />
+            <POINT time="26.56759781205551" value="[0.5241970233763299, 1.5700089940700614, 1.0381309139924841, 1.9191341704008638, 0.052557919029514164, 1.9838857873150013]" />
+            <POINT time="26.86759781205552" value="[0.5366016774455115, 1.7133992867856003, 1.0394056781453211, 1.9191341704008638, 0.17027975413254132, 1.9838857873150013]" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="force_control_mode">
           <ENTRY_RULE is="Step" />
           <EXIT_RULE is="Last" />
           <EXECUTION_RULE is="Step" />
           <REFERENCE>
-            <POINT time="0.0" value="3.0" />
-            <POINT time="60.1" value="3.0" />
+            <POINT time="0.0" value="0.0" />
+            <POINT time="60.1" value="0.0" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
       </SIGNAL_TRAJECTORIES>
     </SEGMENT>
-    <!-- PROPOSAL (PSC-3) HARD exception prem_term_fast: Ipl_ref = max(0.0, {Ipl_ref} - 2000.0) every PSC tick of 0.001 s (FUNCTION, scriptGenClass.m; {Ipl_ref} = value of the previous tick): 2e+06 /s from the entry value to 0, held until the watchdog 8.05 s (sized for an entry at 1.51e+07), then STOP; other outputs hold their last value; CSPF_curr_ref from /home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_T3_z_exc_termination_psibtorax_20261124_011648 at run time 130.654 s, 5.8636 of 8.05 s; BT entry rule Step: every signal of the segment steps to its trajectory (no blend) -->
-    <SEGMENT name="prem_term_fast" id="41" wd_time="8.05" wd_target="STOP">
+    <!-- PROPOSAL (PSC-3) HARD exception prem_term_fast: Ipl_ref = max(0.0, {Ipl_ref} - 300.0) every PSC tick of 0.001 s (FUNCTION, scriptGenClass.m; {Ipl_ref} = value of the previous tick): 300000 /s from the entry value to 0, held until the watchdog 50.8333 s (sized for an entry at 1.51e+07), then STOP; other outputs hold their last value; CSPF_curr_ref, Rpl_ref, Zpl_ref, Gaps_ref from cases/runs/inverse_convergence_105073_T3_z_exc_termination_psibtorax_20261124_011648 at run time 130.654 s, 5.8636 of 50.8333 s; BT entry rule Step: every signal of the segment steps to its trajectory (no blend) -->
+    <SEGMENT name="prem_term_fast" id="41" wd_time="50.833333333" wd_target="STOP">
       <SIGNAL_TRAJECTORIES>
         <SIGNAL_TRAJECTORY name="Ipl_ref">
           <ENTRY_RULE is="None" />
           <EXIT_RULE is="Last" />
           <EXECUTION_RULE is="Linear" />
           <REFERENCE>
-            <FUNCTION code="max(0.0, {Ipl_ref} - 2000.0)" />
+            <FUNCTION code="max(0.0, {Ipl_ref} - 300.0)" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="CSPF_curr_ref">
@@ -435,13 +998,88 @@
             <POINT time="5.863597812054593" value="[30193.05678126189, 2420.663557740569, 12385.443763831649, 5877.0460988281375, 32575.224416894107, 29349.141474655036, -15465.71211545916, 1526.673743628404, -6796.125868162739, 1534.7239551673722, 2882.360798963219]" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Rpl_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="6.147300473089988" />
+            <POINT time="0.16359781205437685" value="6.153776093471179" />
+            <POINT time="0.4635978120543882" value="6.175044578952804" />
+            <POINT time="0.7635978120543996" value="6.194470043977388" />
+            <POINT time="1.063597812054411" value="6.212084743756468" />
+            <POINT time="1.3635978120544223" value="6.23241345642618" />
+            <POINT time="1.6635978120544337" value="6.2452846306477685" />
+            <POINT time="1.963597812054445" value="6.263664091018123" />
+            <POINT time="2.2635978120544564" value="6.276155792849499" />
+            <POINT time="2.563597812054468" value="6.301253481426055" />
+            <POINT time="2.863597812054479" value="6.32601159554838" />
+            <POINT time="3.1635978120544905" value="6.359898672636562" />
+            <POINT time="3.463597812054502" value="6.374886956937942" />
+            <POINT time="4.663597812054547" value="6.483191719943681" />
+            <POINT time="4.963597812054559" value="6.5486980720967916" />
+            <POINT time="5.26359781205457" value="6.519523058646704" />
+            <POINT time="5.5635978120545815" value="6.647369738942901" />
+            <POINT time="5.863597812054593" value="6.897733356502875" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Zpl_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="0.4094414654822752" />
+            <POINT time="0.16359781205437685" value="0.39573540170677834" />
+            <POINT time="0.4635978120543882" value="0.355136622922111" />
+            <POINT time="0.7635978120543996" value="0.31346325570885886" />
+            <POINT time="1.063597812054411" value="0.27396890352964526" />
+            <POINT time="1.3635978120544223" value="0.2278558397008644" />
+            <POINT time="1.6635978120544337" value="0.1704937096360165" />
+            <POINT time="1.963597812054445" value="0.11830699964343275" />
+            <POINT time="2.2635978120544564" value="0.06650690649065014" />
+            <POINT time="2.563597812054468" value="0.01214011997665427" />
+            <POINT time="2.863597812054479" value="-0.03870246001791547" />
+            <POINT time="3.1635978120544905" value="-0.0829443520558531" />
+            <POINT time="3.463597812054502" value="-0.14420790947105128" />
+            <POINT time="4.663597812054547" value="-0.4611132757224586" />
+            <POINT time="4.963597812054559" value="-0.5038187614874111" />
+            <POINT time="5.26359781205457" value="-0.5522467723283826" />
+            <POINT time="5.5635978120545815" value="-0.5486215388243829" />
+            <POINT time="5.863597812054593" value="-0.4949655660056911" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
+        <SIGNAL_TRAJECTORY name="Gaps_ref">
+          <EXECUTION_RULE is="Linear" />
+          <ENTRY_RULE is="Step" />
+          <EXIT_RULE is="last" />
+          <REFERENCE>
+            <POINT time="0.0" value="[0.10310606979435089, 1.1785720652274392, 0.2061883008911664, 0.26061469608040605, 0.12237089250176261, 0.46670801672606554]" />
+            <POINT time="0.16359781205437685" value="[0.10448743467347049, 1.2177877976031075, 0.2082235994696304, 0.24241425211595358, 0.129739179532772, 0.49047148166152826]" />
+            <POINT time="0.4635978120543882" value="[0.10807182304283552, 1.3391485201511621, 0.21395634605988598, 0.18854719366154477, 0.14699694562811894, 0.5637910192215951]" />
+            <POINT time="0.7635978120543996" value="[0.11090653452052783, 1.4530596212314977, 0.2191221619188255, 0.14199816338576887, 0.16192180694907324, 0.6396392471083904]" />
+            <POINT time="1.063597812054411" value="[0.11289635135319714, 1.5676052657060655, 0.22349720459327016, 0.09988732402964295, 0.16247720740578905, 0.7153158748227416]" />
+            <POINT time="1.3635978120544223" value="[0.11995991722720938, 1.6771236742702533, 0.2430883873969759, 0.053112000855622093, 0.15765518785447766, 0.804515282716876]" />
+            <POINT time="1.6635978120544337" value="[0.1317324973552423, 0.005874328098582722, 0.27607830197303773, 0.1937445320871051, 0.15916157748296186, 0.9046781684821702]" />
+            <POINT time="1.963597812054445" value="[0.14357573138247315, 0.21869483911304546, 0.3087627542326583, 0.3343770633185881, 0.15025883997716558, 1.0100375843870122]" />
+            <POINT time="2.2635978120544564" value="[0.15564476046667775, 0.4121772990248085, 0.3419561626609707, 0.4750095945500712, 0.13984612211065495, 1.1184098575669215]" />
+            <POINT time="2.563597812054468" value="[0.16807505938977357, 0.5978764812233388, 0.3756628532785325, 0.6156421257815541, 0.12886843500177908, 1.2308912992327752]" />
+            <POINT time="2.863597812054479" value="[0.1800510387208, 0.7678442777564016, 0.40828203900450954, 0.7562746570130372, 0.1264133144219105, 1.34684723647033]" />
+            <POINT time="3.1635978120544905" value="[0.19336966078996107, 0.9248784311384142, 0.4419578385161861, 0.8969071882445202, 0.10443512873820023, 1.4714558625875123]" />
+            <POINT time="3.463597812054502" value="[0.21698974381895447, 1.1151395444277798, 0.49937465748671594, 1.0375397194760032, 0.08067093443713257, 1.6267655607609817]" />
+            <POINT time="4.663597812054547" value="[0.40971345076701987, 1.6395236631783032, 0.8803595537837212, 1.6000698444019352, 0.08823834992661461, 1.6267655607609817]" />
+            <POINT time="4.963597812054559" value="[0.4675051473248126, 1.6858904075162722, 0.9631694019438625, 1.5564980989841597, 0.09013020379898512, 1.6267655607609817]" />
+            <POINT time="5.26359781205457" value="[0.5374191261020433, 1.4657404924875628, 1.0464418680482226, 1.2245782149247768, 0.09202205767135563, 1.6267655607609817]" />
+            <POINT time="5.5635978120545815" value="[0.5401427314689757, 1.7503626914621746, 1.0422601669690337, 1.2955867181454395, 0.09391391154372615, 1.6267655607609817]" />
+            <POINT time="5.863597812054593" value="[0.5763423985666326, 1.8034293757494821, 1.0462126398405351, 1.7522632167159853, 0.09580576541609666, 1.6267655607609817]" />
+          </REFERENCE>
+        </SIGNAL_TRAJECTORY>
         <SIGNAL_TRAJECTORY name="force_control_mode">
           <ENTRY_RULE is="Step" />
           <EXIT_RULE is="Last" />
           <EXECUTION_RULE is="Step" />
           <REFERENCE>
-            <POINT time="0.0" value="3.0" />
-            <POINT time="8.05" value="3.0" />
+            <POINT time="0.0" value="7.0" />
+            <POINT time="50.833333333" value="7.0" />
           </REFERENCE>
         </SIGNAL_TRAJECTORY>
       </SIGNAL_TRAJECTORIES>

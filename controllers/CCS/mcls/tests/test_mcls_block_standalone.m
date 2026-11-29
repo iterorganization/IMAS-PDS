@@ -7,13 +7,13 @@ function test_mcls_block_standalone(repo, ccs, do_update)
 % Clock + t_offset = pulse time), for the committed mode table of the case ip_story_mockup, loaded with
 % controllers/CCS/mcls/mcls_load_table.m:
 %   story       cases/input/psc/ip_story_mockup/mcls_table.yaml: Ipl_est (PCS frame) along the nominal ramp-down knots
-%               of the table header (150.017598 s 14.581 MA, 155.417598 s 13.473 MA, extended linearly), ForceControlMode
-%               0, then the last mode for 157 <= t < 159 s, then 0 again. The expected mode sequence comes from the
-%               table itself (expected_modes: the transition rule of MCLS.m lines 19-23, 28, 56-62, 141-153, for a table
-%               without enabling conditions whose modes list themselves first in NextEnabledModes): mode 1 (flattop_gaps)
-%               while its time/Ip windows hold, mode 2 (rampdown_position) from the first tick where only its windows
-%               hold (155.3 s), the forced mode from 157 s, still forced after the force returns to 0 (it lists only
-%               itself); VS/Ip/Shape/SCIpScaling of each tick = the table row of the expected mode. A note line prints,
+%               (150.017598 s 14.581 MA, 155.417598 s 13.473 MA, extended linearly), ForceControlMode 0, then the last
+%               row for 157 <= t < 159 s, then 0 again. The expected mode sequence comes from the table itself
+%               (expected_modes: the transition rule of MCLS.m lines 19-23, 28, 56-62, 141-153, for a table without
+%               enabling conditions whose modes list themselves first in NextEnabledModes; rows = MCM number + 1 since
+%               2026-11-27, mcls_load_table.m): the starting row (MCM5 flattop_gaps, windows 20-218.1 s / 5-16 MA)
+%               throughout, the forced last row (MCM6 no_shape) from 157 s, still forced after the force returns to 0 (it
+%               lists only itself); VS/Ip/Shape/SCIpScaling of each tick = the table row of the expected mode. A note line prints,
 %               for the record, the Ip-window and Ipmin tests of mode 1 for an IMAS-signed Ip (-15 MA, the sign the
 %               wrapper would feed WITHOUT its Gain -1): it documents why the wrapper negates Ip (printed only, not checked).
 % Part 2 (Simulink, needs PCS_PATH and the module chain of ../model_build/build_mcls_controller.sh): load_system of
@@ -42,8 +42,8 @@ tv = 150:0.1:160;
 Sx = table_struct(fullfile(repo, 'cases', 'input', 'psc', 'ip_story_mockup', 'mcls_table.yaml'), fullfile(diary_dir, 'story_diary.txt'));
 % the IMAS-sign case, shown for the record (printed, not checked): with Ipl_est = -15 MA the Ip-window test of mode 1
 % fails, and alarm 2 (Ipl_est < Ipmin) would fire if it were enabled
-fprintf('  note: with Ipl_est = -15 MA, Ip0intervals test of mode 1 (MCLS.m:61) is %d; Ipmin test (:66) would be alarm 2 = %d\n', ...
-    -15e6 >= Sx.MCMode(1).Ip0intervals, -15e6 < Sx.MCMode(1).Ipmin);
+fprintf('  note: with Ipl_est = -15 MA, Ip0intervals test of the starting row %d (MCLS.m:61) is %d; Ipmin test (:66) would be alarm 2 = %d\n', ...
+    Sx.StartingMode, -15e6 >= Sx.MCMode(Sx.StartingMode).Ip0intervals, -15e6 < Sx.MCMode(Sx.StartingMode).Ipmin);
 clear MCLS
 M = Sx.MCMode;
 ipl = interp1([150.017598 155.417598], [14.581e6 13.473e6], tv, 'linear', 'extrap');

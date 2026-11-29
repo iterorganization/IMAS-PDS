@@ -15,6 +15,7 @@ from ip_waveform_export.cut import cut_design, cut_note
 from ip_waveform_export.export_psc_config import (
     FILES,
     TYPE_ADDITIONS,
+    fill_unset,
     parse_psc,
     write_psc_config,
 )
@@ -60,7 +61,10 @@ def _cli():
 
 def _coil_run():
     t = np.arange(70.0, 200.0, 2.5)
-    return t, {n: 1e3 * (k + 1) + 10.0 * k * t for k, n in enumerate(COILS)}
+    cur = {n: 1e3 * (k + 1) + 10.0 * k * t for k, n in enumerate(COILS)}
+    cur |= {"Rpl_ref": 6.0 + 1e-3 * t, "Zpl_ref": 0.5 - 1e-3 * t}
+    cur["Gaps_ref"] = np.stack([0.1 * (k + 1) + 1e-4 * t for k in range(6)], 1)
+    return t, cur
 
 
 # ----------------------------------------------------------------------------- D20 cut
@@ -324,6 +328,7 @@ def _variant(tmp_path, mutate):
             "type_addition",
         ),
         (lambda d: d["events"]["ip_too_high"].update(signal="ip_x"), "not declared"),
+        (lambda d: d["events"]["z_excursion"].update(reference="nope"), "not declared"),
         (lambda d: d["psc"]["references"]["Rpl_ref"].pop("source"), "source"),
         (
             lambda d: d["exception_handling"]["soft"][1].update(wd_target="flat-top"),
@@ -404,6 +409,14 @@ def test_coil_runs_replace_constants_per_segment(cut, tmp_path):
             assert v[:, k] == pytest.approx(
                 IMAS_TO_PCS_CURRENT_SIGN * np.interp(x + t0, t, cur[n])
             )
+        for n in (
+            "Rpl_ref",
+            "Zpl_ref",
+        ):  # declared scalar references of the run, as read
+            pts = by_id[sid]["trajectories"][n]["points"]
+            assert [p[0] for p in pts] == pytest.approx(x)
+            assert [p[1] for p in pts] == pytest.approx(np.interp(x + t0, t, cur[n]))
+        assert "Gaps_ref" not in by_id[sid]["trajectories"]  # not declared
     assert len(by_id["0"]["trajectories"]["CSPF_curr_ref"]["points"]) > 2
     assert by_id["41"]["trajectories"]["CSPF_curr_ref"]["ENTRY_RULE"] == "Step"
     assert "CSPF_curr_ref" not in by_id["42"]["trajectories"]
@@ -411,9 +424,71 @@ def test_coil_runs_replace_constants_per_segment(cut, tmp_path):
     assert by_id["22"]["trajectories"] == {}
     text = (d / FILES["refgen"]).read_text(encoding="ISO-8859-1")
     assert "trajectories of inverse runs in flat-top, ip_termination" in text
-    assert "runB at run time 90 s" in text
+    assert "CSPF_curr_ref, Rpl_ref, Zpl_ref from runB at run time 90 s" in text
     p = predict(cut, {"ip_too_high": [(T_CUT + 3.0, None)]}, psc_config_dir=d)
     assert p.segment_id[-1] == 99
+
+
+def test_gap_reference_from_runs_needs_the_declared_dimension(tmp_path):
+    t, cur = _coil_run()
+
+    def gaps(n):
+        def mutate(doc):
+            doc["psc"]["references"]["Gaps_ref"] = {
+                "description": "gaps",
+                "source": "test",
+                "value": [0.1] * n,
+            }
+
+        return cut_design(_variant(tmp_path, mutate), T_CUT)
+
+    d = write_psc_config(
+        gaps(6), tmp_path, {"flat-top": ("runA", None)}, read=lambda run: (t, cur)
+    )
+    seg0 = parse_psxml(d / FILES["refgen"])["segments"][0]
+    pts = seg0["trajectories"]["Gaps_ref"]["points"]
+    assert np.array([p[1] for p in pts]) == pytest.approx(
+        np.stack(
+            [
+                np.interp(
+                    np.array([p[0] for p in pts]) + T_CUT, t, cur["Gaps_ref"][:, k]
+                )
+                for k in range(6)
+            ],
+            1,
+        )
+    )
+    with pytest.raises(ValidationError, match="6 columns, declared 5"):
+        write_psc_config(
+            gaps(5), tmp_path, {"flat-top": ("runA", None)}, read=lambda run: (t, cur)
+        )
+
+
+def test_fill_unset_interpolates_unset_gaps():
+    t = np.arange(5.0)
+    g = np.array([[1.0, -9e40], [2.0, 0.5], [np.nan, 0.7], [4.0, -9e40], [5.0, 0.9]])
+    with pytest.warns(UserWarning, match="gap 1: 1 slice"):
+        f = fill_unset(t, g, "gap")
+    assert f[:, 0] == pytest.approx([1, 2, 3, 4, 5])
+    assert f[:, 1] == pytest.approx([0.5, 0.5, 0.7, 0.8, 0.9])
+    with pytest.raises(ValueError, match="no slice"):
+        fill_unset(t, np.full((5, 1), np.nan), "gap")
+
+
+def test_event_reference_can_name_a_schedule_output(tmp_path):
+    def mutate(doc):
+        doc["events"]["z_excursion"]["reference"] = "Zpl_ref"
+
+    d = write_psc_config(cut_design(_variant(tmp_path, mutate), T_CUT), tmp_path)
+    root = ET.parse(d / FILES["glob"]).getroot()
+    code = {
+        m.get("output"): req(req(m.find(f"{GLOBMON_NS}SCRIPT")).get("code"))
+        for m in root.iter(f"{GLOBMON_NS}MONITORING")
+    }["glb_ps__z_excursion"]
+    assert code.startswith("abs({z_meas.value} - {Zpl_ref}) > 0.02")
+    keys = _keys(ET.parse(d / FILES["intf"]).getroot())
+    assert keys["Zpl_ref"][1]["value"] == "0.59340371"  # first-tick value of {Zpl_ref}
+    assert keys["CSPF_curr_ref"][1]["value"] == "0"
 
 
 def test_coil_runs_coverage_and_validation(cut, tmp_path):
@@ -446,7 +521,7 @@ def test_coil_runs_coverage_and_validation(cut, tmp_path):
 def test_cli_coil_run_feeds_psc_config(tmp_path, monkeypatch):
     t, cur = _coil_run()
     monkeypatch.setattr(
-        "ip_waveform_export.export_psps_dto.circuit_currents", lambda run: (t, cur)
+        "ip_waveform_export.export_psc_config.run_signals", lambda run: (t, cur)
     )
     rc = _cli().main(
         [
@@ -719,16 +794,16 @@ def _make_mcls(files, tmp_path, modes, table=None):
 
 
 def test_mcls_forced_in_sets_force_control_mode(files, tmp_path):
-    modes = {
-        "a": {"mcm": 1, "next": [1, 2]},
+    modes = {  # mcm = MCM number = table row - 1; the force value is the row
+        "a": {"mcm": 0, "next": [0, 1]},
         "term": {
-            "mcm": 2,
+            "mcm": 1,
             "vs_kz_scaling": 1.5,
             "forced_in": ["ip_termination", "eof_termination"],
         },
     }
     table = [
-        {"Name": "a", "NextEnabledModes": [1, 2]},
+        {"Name": "a", "NextEnabledModes": [0, 1]},
         {"Name": "term", "VSKzScaling": 1.5},
     ]
     got = _make_mcls(files, tmp_path, modes, table)
@@ -743,32 +818,37 @@ def test_mcls_forced_in_sets_force_control_mode(files, tmp_path):
 @pytest.mark.parametrize(
     "modes,table,msg",
     [
-        ({"m": {"mcm": 0, "forced_in": ["ip_termination"]}}, None, "integer mcm"),
+        ({"m": {"mcm": -1, "forced_in": ["ip_termination"]}}, None, "integer mcm"),
         ({"m": {"forced_in": ["ip_termination"]}}, None, "integer mcm"),
         (
-            {"m": {"mcm": 1, "forced_in": ["s"]}, "n": {"mcm": 2, "forced_in": ["s"]}},
+            {"m": {"mcm": 0, "forced_in": ["s"]}, "n": {"mcm": 1, "forced_in": ["s"]}},
             None,
             "forced by modes",
         ),
-        ({"m": {"mcm": 1, "forced_in": ["nope"]}}, None, "not found"),
+        ({"m": {"mcm": 0, "forced_in": ["nope"]}}, None, "not found"),
         (
-            {"m": {"mcm": 1, "forced_in": ["ip_termination"]}},
+            {"m": {"mcm": 0, "forced_in": ["ip_termination"]}},
             [{"Name": "x"}],
-            "is not MCM1",
+            "is not row 1",
         ),
         (
-            {"m": {"mcm": 1, "vs_kz_scaling": 1.5, "forced_in": ["ip_termination"]}},
+            {"m": {"mcm": 1, "forced_in": ["ip_termination"]}},
+            [{"Name": "m"}],
+            "is not row 2",
+        ),
+        (
+            {"m": {"mcm": 0, "vs_kz_scaling": 1.5, "forced_in": ["ip_termination"]}},
             [{"Name": "m"}],
             "VSKzScaling 1 of",
         ),
         (
-            {"m": {"mcm": 1, "next": [1, 2], "forced_in": ["ip_termination"]}},
-            [{"Name": "m", "NextEnabledModes": [1]}],
+            {"m": {"mcm": 0, "next": [0, 1], "forced_in": ["ip_termination"]}},
+            [{"Name": "m", "NextEnabledModes": [0]}],
             "NextEnabledModes",
         ),
         (
-            {"m": {"mcm": 1, "forced_in": ["ip_termination"]}},
-            [{"Name": "m", "NextEnabledModes": [1]}],
+            {"m": {"mcm": 0, "forced_in": ["ip_termination"]}},
+            [{"Name": "m", "NextEnabledModes": [0]}],
             "NextEnabledModes",
         ),
     ],

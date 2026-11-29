@@ -233,7 +233,7 @@
                   },
                   "signal": {
                     "type": "string",
-                    "value": "|z_meas - 0.5812|"
+                    "value": "|z_meas - Zpl_ref|"
                   },
                   "test": {
                     "type": "string",
@@ -570,7 +570,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -587,7 +587,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -604,7 +604,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -621,7 +621,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -638,7 +638,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -655,7 +655,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -672,7 +672,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -689,7 +689,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -706,7 +706,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps; rampdown/rampdown_position"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -723,41 +723,7 @@
                   },
                   "where": {
                     "type": "string",
-                    "value": "flattop/flattop_gaps"
-                  }
-                }
-              },
-              {
-                "type": "struct",
-                "value": {
-                  "field": {
-                    "type": "string",
-                    "value": "modes[].shape_control_ref"
-                  },
-                  "reason": {
-                    "type": "string",
-                    "value": "PDS value 'none' has no entry in the mock catalogue (id '0' written)"
-                  },
-                  "where": {
-                    "type": "string",
-                    "value": "rampdown/rampdown_position"
-                  }
-                }
-              },
-              {
-                "type": "struct",
-                "value": {
-                  "field": {
-                    "type": "string",
-                    "value": "modes[].overlapping_modes_priority"
-                  },
-                  "reason": {
-                    "type": "string",
-                    "value": "padded with 0 to the common array length of the segment's modes (parser: one array type per list)"
-                  },
-                  "where": {
-                    "type": "string",
-                    "value": "rampdown"
+                    "value": "flattop/flattop_gaps; rampdown/flattop_gaps"
                   }
                 }
               },
@@ -804,7 +770,7 @@
                   },
                   "reason": {
                     "type": "string",
-                    "value": "placeholder waveform (zeros) (one placeholder point per point list) for ip_control.*.parameters.ip, shape_control.1.rcentroid, shape_control.1.zcentroid, shape_control.2.refpoint, shape_control.2.points, shape_control.3.refpoint, shape_control.3.points, shape_control.3.xp.r, shape_control.3.xp.z, shape_control.4.gaps[0], shape_control.4.gaps[1], shape_control.4.gaps[2], shape_control.4.gaps[3], shape_control.4.gaps[4], shape_control.4.gaps[5], waveforms_by_circuit.cs3u, waveforms_by_circuit.cs2u, waveforms_by_circuit.cs1, waveforms_by_circuit.cs2l, waveforms_by_circuit.cs3l, waveforms_by_circuit.pf1, waveforms_by_circuit.pf2, waveforms_by_circuit.pf3, waveforms_by_circuit.pf4, waveforms_by_circuit.pf5, waveforms_by_circuit.pf6: this exception segment has no Ip trajectory in the design (the GUI rejects an empty setpoints object); modes inherited from nominal segment 'rampdown' (flattop_gaps, rampdown_position; whole-segment window, Ip windows of that segment)"
+                    "value": "placeholder waveform (zeros) (one placeholder point per point list) for ip_control.*.parameters.ip, shape_control.1.rcentroid, shape_control.1.zcentroid, shape_control.2.refpoint, shape_control.2.points, shape_control.3.refpoint, shape_control.3.points, shape_control.3.xp.r, shape_control.3.xp.z, shape_control.4.gaps[0], shape_control.4.gaps[1], shape_control.4.gaps[2], shape_control.4.gaps[3], shape_control.4.gaps[4], shape_control.4.gaps[5], waveforms_by_circuit.cs3u, waveforms_by_circuit.cs2u, waveforms_by_circuit.cs1, waveforms_by_circuit.cs2l, waveforms_by_circuit.cs3l, waveforms_by_circuit.pf1, waveforms_by_circuit.pf2, waveforms_by_circuit.pf3, waveforms_by_circuit.pf4, waveforms_by_circuit.pf5, waveforms_by_circuit.pf6: this exception segment has no Ip trajectory in the design (the GUI rejects an empty setpoints object); modes inherited from nominal segment 'rampdown' (flattop_gaps; whole-segment window, Ip windows of that segment)"
                   },
                   "where": {
                     "type": "string",
@@ -821,11 +787,11 @@
                   },
                   "reason": {
                     "type": "string",
-                    "value": "placeholder waveform (zeros) (one placeholder point per point list) for shape_control.1.rcentroid, shape_control.1.zcentroid, shape_control.2.refpoint, shape_control.2.points, shape_control.3.refpoint, shape_control.3.points, shape_control.3.xp.r, shape_control.3.xp.z, shape_control.4.gaps[0], shape_control.4.gaps[1], shape_control.4.gaps[2], shape_control.4.gaps[3], shape_control.4.gaps[4], shape_control.4.gaps[5]; the other waveforms are filled; modes inherited from nominal segment 'rampdown' (flattop_gaps, rampdown_position; whole-segment window, Ip windows of that segment)"
+                    "value": "placeholder waveform (zeros) (one placeholder point per point list) for shape_control.1.rcentroid, shape_control.1.zcentroid, shape_control.2.refpoint, shape_control.2.points, shape_control.3.refpoint, shape_control.3.points, shape_control.3.xp.r, shape_control.3.xp.z, shape_control.4.gaps[0], shape_control.4.gaps[1], shape_control.4.gaps[2], shape_control.4.gaps[3], shape_control.4.gaps[4], shape_control.4.gaps[5]; the other waveforms are filled; modes inherited from nominal segment 'rampdown' (flattop_gaps; whole-segment window, Ip windows of that segment)"
                   },
                   "where": {
                     "type": "string",
-                    "value": "eof_rampdown_a"
+                    "value": "eof_rampdown_a; eof_rampdown_b; prem_term_slow"
                   }
                 }
               },
@@ -838,28 +804,11 @@
                   },
                   "reason": {
                     "type": "string",
-                    "value": "placeholder waveform (zeros) (one placeholder point per point list) for shape_control.1.rcentroid, shape_control.1.zcentroid, shape_control.2.refpoint, shape_control.2.points, shape_control.3.refpoint, shape_control.3.points, shape_control.3.xp.r, shape_control.3.xp.z, shape_control.4.gaps[0], shape_control.4.gaps[1], shape_control.4.gaps[2], shape_control.4.gaps[3], shape_control.4.gaps[4], shape_control.4.gaps[5]; the other waveforms are filled; mode 'rampdown_position' forced by the PSC (mode library forced_in; whole-segment window, full Ip window)"
+                    "value": "placeholder waveform (zeros) (one placeholder point per point list) for shape_control.1.rcentroid, shape_control.1.zcentroid, shape_control.2.refpoint, shape_control.2.points, shape_control.3.refpoint, shape_control.3.points, shape_control.3.xp.r, shape_control.3.xp.z, shape_control.4.gaps[0], shape_control.4.gaps[1], shape_control.4.gaps[2], shape_control.4.gaps[3], shape_control.4.gaps[4], shape_control.4.gaps[5]; the other waveforms are filled; mode 'no_shape' forced by the PSC (mode library forced_in; whole-segment window, full Ip window)"
                   },
                   "where": {
                     "type": "string",
-                    "value": "eof_rampdown_b"
-                  }
-                }
-              },
-              {
-                "type": "struct",
-                "value": {
-                  "field": {
-                    "type": "string",
-                    "value": "exception segment setpoint (all but ip_control.*.parameters.ip)"
-                  },
-                  "reason": {
-                    "type": "string",
-                    "value": "placeholder waveform (zeros) (one placeholder point per point list) for shape_control.1.rcentroid, shape_control.1.zcentroid, shape_control.2.refpoint, shape_control.2.points, shape_control.3.refpoint, shape_control.3.points, shape_control.3.xp.r, shape_control.3.xp.z, shape_control.4.gaps[0], shape_control.4.gaps[1], shape_control.4.gaps[2], shape_control.4.gaps[3], shape_control.4.gaps[4], shape_control.4.gaps[5]; the other waveforms are filled; mode 'premature_termination' forced by the PSC (mode library forced_in; whole-segment window, full Ip window)"
-                  },
-                  "where": {
-                    "type": "string",
-                    "value": "prem_term_slow; prem_term_fast"
+                    "value": "prem_term_fast"
                   }
                 }
               },
@@ -872,7 +821,7 @@
                   },
                   "reason": {
                     "type": "string",
-                    "value": "STOP carries a placeholder setpoint: zero-length placeholders (xValues [0, 0]), one placeholder point, inherited modes; the GUI rejects an empty setpoints object; modes inherited from nominal segment 'rampdown' (flattop_gaps, rampdown_position; whole-segment window, Ip windows of that segment)"
+                    "value": "STOP carries a placeholder setpoint: zero-length placeholders (xValues [0, 0]), one placeholder point, inherited modes; the GUI rejects an empty setpoints object; modes inherited from nominal segment 'rampdown' (flattop_gaps; whole-segment window, Ip windows of that segment)"
                   },
                   "where": {
                     "type": "string",
@@ -921,7 +870,7 @@
                       },
                       "run": {
                         "type": "string",
-                        "value": "/home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_design_20261122_224152"
+                        "value": "cases/runs/inverse_convergence_105073_design_20261122_224152"
                       },
                       "run_time_at_segment_start_s": {
                         "type": "float64",
@@ -1127,7 +1076,7 @@
                       },
                       "run": {
                         "type": "string",
-                        "value": "/home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_design_20261122_224152"
+                        "value": "cases/runs/inverse_convergence_105073_design_20261122_224152"
                       },
                       "run_time_at_segment_start_s": {
                         "type": "float64",
@@ -1333,7 +1282,7 @@
                       },
                       "run": {
                         "type": "string",
-                        "value": "/home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814"
+                        "value": "cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814"
                       },
                       "run_time_at_segment_start_s": {
                         "type": "float64",
@@ -1539,7 +1488,7 @@
                       },
                       "run": {
                         "type": "string",
-                        "value": "/home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814"
+                        "value": "cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814"
                       },
                       "run_time_at_segment_start_s": {
                         "type": "float64",
@@ -1745,7 +1694,7 @@
                       },
                       "run": {
                         "type": "string",
-                        "value": "/home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814"
+                        "value": "cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814"
                       },
                       "run_time_at_segment_start_s": {
                         "type": "float64",
@@ -1951,7 +1900,7 @@
                       },
                       "run": {
                         "type": "string",
-                        "value": "/home/ITER/schneim/public/git/pds-student/cases/runs/inverse_convergence_105073_T3_z_exc_termination_psibtorax_20261124_011648"
+                        "value": "cases/runs/inverse_convergence_105073_T3_z_exc_termination_psibtorax_20261124_011648"
                       },
                       "run_time_at_segment_start_s": {
                         "type": "float64",
@@ -2916,7 +2865,7 @@
                                               "yValues": {
                                                 "type": "array",
                                                 "element_type": "float32",
-                                                "value": [6.1645002365112305, 6.1645002365112305],
+                                                "value": [6.119900226593018, 6.119900226593018],
                                                 "display": {
                                                   "units": "m"
                                                 }
@@ -2937,7 +2886,7 @@
                                               "yValues": {
                                                 "type": "array",
                                                 "element_type": "float32",
-                                                "value": [0.5812000036239624, 0.5812000036239624],
+                                                "value": [0.6144000291824341, 0.6144000291824341],
                                                 "display": {
                                                   "units": "m"
                                                 }
@@ -3822,7 +3771,7 @@
                                       },
                                       "ip0s": {
                                         "type": "int32",
-                                        "value": 13500000,
+                                        "value": 5000000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -4439,7 +4388,7 @@
                                               "yValues": {
                                                 "type": "array",
                                                 "element_type": "float32",
-                                                "value": [6.1645002365112305, 6.1645002365112305],
+                                                "value": [6.119900226593018, 6.119900226593018],
                                                 "display": {
                                                   "units": "m"
                                                 }
@@ -4460,7 +4409,7 @@
                                               "yValues": {
                                                 "type": "array",
                                                 "element_type": "float32",
-                                                "value": [0.5812000036239624, 0.5812000036239624],
+                                                "value": [0.6144000291824341, 0.6144000291824341],
                                                 "display": {
                                                   "units": "m"
                                                 }
@@ -5338,14 +5287,14 @@
                                       },
                                       "t0f": {
                                         "type": "float32",
-                                        "value": 7.699999809265137,
+                                        "value": 70.35442352294922,
                                         "display": {
                                           "units": "s"
                                         }
                                       },
                                       "ip0s": {
                                         "type": "int32",
-                                        "value": 13500000,
+                                        "value": 5000000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -5360,12 +5309,12 @@
                                       "overlapping_modes": {
                                         "type": "array",
                                         "element_type": "int32",
-                                        "value": [2]
+                                        "value": []
                                       },
                                       "overlapping_modes_priority": {
                                         "type": "array",
                                         "element_type": "int32",
-                                        "value": [1, 2]
+                                        "value": []
                                       },
                                       "shape_control_ref": {
                                         "type": "struct",
@@ -5377,451 +5326,6 @@
                                           "name": {
                                             "type": "string",
                                             "value": "Gaps"
-                                          }
-                                        }
-                                      },
-                                      "ip_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "1"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "Integrated CS/PF"
-                                          }
-                                        }
-                                      },
-                                      "vs_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "4"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "VS1+VS3"
-                                          }
-                                        }
-                                      },
-                                      "transition_conditions": {
-                                        "type": "struct",
-                                        "value": {
-                                          "transition_conditions_diverted": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "transition_conditions_control_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "transition_conditions_xp_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "control_conditions": {
-                                        "type": "struct",
-                                        "value": {
-                                          "control_conditions_xp_up_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "control_conditions_dsep_min": {
-                                            "type": "float32",
-                                            "value": 0.0
-                                          },
-                                          "control_conditions_vs3_failure_management": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "control_conditions_vs3_kicks": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "alarms": {
-                                        "type": "struct",
-                                        "value": {
-                                          "maximum_time": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "s"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "ip_less_than_min_ip": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "ip_more_than_min_ip": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_ip_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_rpl_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_zpl_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_gap_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_flux_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "wb"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_cs_pf_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "snu": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "vs1_mc_allocator_mode": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "scp_ip_scaling": {
-                                        "type": "string",
-                                        "value": "off",
-                                        "constraints": {
-                                          "choice": [
-                                            "off",
-                                            "ip_nominal",
-                                            "ip_measured"
-                                          ]
-                                        }
-                                      },
-                                      "vs_ip_scaling": {
-                                        "type": "string",
-                                        "value": "off",
-                                        "constraints": {
-                                          "choice": [
-                                            "off",
-                                            "ip_nominal",
-                                            "ip_measured"
-                                          ]
-                                        }
-                                      },
-                                      "ref_smooth": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "current_limit_avoidance": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "vs_kz_scaling": {
-                                        "type": "float32",
-                                        "value": 1.5
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "type": "struct",
-                                    "value": {
-                                      "id": {
-                                        "type": "string",
-                                        "value": "mode-rampdown-position"
-                                      },
-                                      "name": {
-                                        "type": "string",
-                                        "value": "rampdown_position"
-                                      },
-                                      "t0s": {
-                                        "type": "float32",
-                                        "value": 7.599999904632568,
-                                        "display": {
-                                          "units": "s"
-                                        }
-                                      },
-                                      "t0f": {
-                                        "type": "float32",
-                                        "value": 70.35442352294922,
-                                        "display": {
-                                          "units": "s"
-                                        }
-                                      },
-                                      "ip0s": {
-                                        "type": "int32",
-                                        "value": 0,
-                                        "display": {
-                                          "units": "A"
-                                        }
-                                      },
-                                      "ip0f": {
-                                        "type": "int32",
-                                        "value": 13600000,
-                                        "display": {
-                                          "units": "A"
-                                        }
-                                      },
-                                      "overlapping_modes": {
-                                        "type": "array",
-                                        "element_type": "int32",
-                                        "value": [1]
-                                      },
-                                      "overlapping_modes_priority": {
-                                        "type": "array",
-                                        "element_type": "int32",
-                                        "value": [2, 0]
-                                      },
-                                      "shape_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "0"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "none"
                                           }
                                         }
                                       },
@@ -7281,7 +6785,7 @@
                                       },
                                       "ip0s": {
                                         "type": "int32",
-                                        "value": 13500000,
+                                        "value": 5000000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -7296,12 +6800,12 @@
                                       "overlapping_modes": {
                                         "type": "array",
                                         "element_type": "int32",
-                                        "value": [2]
+                                        "value": []
                                       },
                                       "overlapping_modes_priority": {
                                         "type": "array",
                                         "element_type": "int32",
-                                        "value": [1, 2]
+                                        "value": []
                                       },
                                       "shape_control_ref": {
                                         "type": "struct",
@@ -7313,451 +6817,6 @@
                                           "name": {
                                             "type": "string",
                                             "value": "Gaps"
-                                          }
-                                        }
-                                      },
-                                      "ip_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "1"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "Integrated CS/PF"
-                                          }
-                                        }
-                                      },
-                                      "vs_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "4"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "VS1+VS3"
-                                          }
-                                        }
-                                      },
-                                      "transition_conditions": {
-                                        "type": "struct",
-                                        "value": {
-                                          "transition_conditions_diverted": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "transition_conditions_control_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "transition_conditions_xp_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "control_conditions": {
-                                        "type": "struct",
-                                        "value": {
-                                          "control_conditions_xp_up_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "control_conditions_dsep_min": {
-                                            "type": "float32",
-                                            "value": 0.0
-                                          },
-                                          "control_conditions_vs3_failure_management": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "control_conditions_vs3_kicks": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "alarms": {
-                                        "type": "struct",
-                                        "value": {
-                                          "maximum_time": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "s"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "ip_less_than_min_ip": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "ip_more_than_min_ip": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_ip_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_rpl_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_zpl_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_gap_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_flux_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "wb"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_cs_pf_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "snu": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "vs1_mc_allocator_mode": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "scp_ip_scaling": {
-                                        "type": "string",
-                                        "value": "off",
-                                        "constraints": {
-                                          "choice": [
-                                            "off",
-                                            "ip_nominal",
-                                            "ip_measured"
-                                          ]
-                                        }
-                                      },
-                                      "vs_ip_scaling": {
-                                        "type": "string",
-                                        "value": "off",
-                                        "constraints": {
-                                          "choice": [
-                                            "off",
-                                            "ip_nominal",
-                                            "ip_measured"
-                                          ]
-                                        }
-                                      },
-                                      "ref_smooth": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "current_limit_avoidance": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "vs_kz_scaling": {
-                                        "type": "float32",
-                                        "value": 1.5
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "type": "struct",
-                                    "value": {
-                                      "id": {
-                                        "type": "string",
-                                        "value": "mode-rampdown-position"
-                                      },
-                                      "name": {
-                                        "type": "string",
-                                        "value": "rampdown_position"
-                                      },
-                                      "t0s": {
-                                        "type": "float32",
-                                        "value": 0.0,
-                                        "display": {
-                                          "units": "s"
-                                        }
-                                      },
-                                      "t0f": {
-                                        "type": "float32",
-                                        "value": 2.0,
-                                        "display": {
-                                          "units": "s"
-                                        }
-                                      },
-                                      "ip0s": {
-                                        "type": "int32",
-                                        "value": 0,
-                                        "display": {
-                                          "units": "A"
-                                        }
-                                      },
-                                      "ip0f": {
-                                        "type": "int32",
-                                        "value": 13600000,
-                                        "display": {
-                                          "units": "A"
-                                        }
-                                      },
-                                      "overlapping_modes": {
-                                        "type": "array",
-                                        "element_type": "int32",
-                                        "value": [1]
-                                      },
-                                      "overlapping_modes_priority": {
-                                        "type": "array",
-                                        "element_type": "int32",
-                                        "value": [2, 0]
-                                      },
-                                      "shape_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "0"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "none"
                                           }
                                         }
                                       },
@@ -9244,7 +8303,7 @@
                                       },
                                       "ip0s": {
                                         "type": "int32",
-                                        "value": 13500000,
+                                        "value": 5000000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -9259,12 +8318,12 @@
                                       "overlapping_modes": {
                                         "type": "array",
                                         "element_type": "int32",
-                                        "value": [2]
+                                        "value": []
                                       },
                                       "overlapping_modes_priority": {
                                         "type": "array",
                                         "element_type": "int32",
-                                        "value": [1, 2]
+                                        "value": []
                                       },
                                       "shape_control_ref": {
                                         "type": "struct",
@@ -9276,451 +8335,6 @@
                                           "name": {
                                             "type": "string",
                                             "value": "Gaps"
-                                          }
-                                        }
-                                      },
-                                      "ip_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "1"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "Integrated CS/PF"
-                                          }
-                                        }
-                                      },
-                                      "vs_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "4"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "VS1+VS3"
-                                          }
-                                        }
-                                      },
-                                      "transition_conditions": {
-                                        "type": "struct",
-                                        "value": {
-                                          "transition_conditions_diverted": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "transition_conditions_control_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "transition_conditions_xp_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "control_conditions": {
-                                        "type": "struct",
-                                        "value": {
-                                          "control_conditions_xp_up_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "control_conditions_dsep_min": {
-                                            "type": "float32",
-                                            "value": 0.0
-                                          },
-                                          "control_conditions_vs3_failure_management": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "control_conditions_vs3_kicks": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "alarms": {
-                                        "type": "struct",
-                                        "value": {
-                                          "maximum_time": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "s"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "ip_less_than_min_ip": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "ip_more_than_min_ip": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_ip_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_rpl_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_zpl_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_gap_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_flux_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "wb"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_cs_pf_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "snu": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "vs1_mc_allocator_mode": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "scp_ip_scaling": {
-                                        "type": "string",
-                                        "value": "off",
-                                        "constraints": {
-                                          "choice": [
-                                            "off",
-                                            "ip_nominal",
-                                            "ip_measured"
-                                          ]
-                                        }
-                                      },
-                                      "vs_ip_scaling": {
-                                        "type": "string",
-                                        "value": "off",
-                                        "constraints": {
-                                          "choice": [
-                                            "off",
-                                            "ip_nominal",
-                                            "ip_measured"
-                                          ]
-                                        }
-                                      },
-                                      "ref_smooth": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "current_limit_avoidance": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "vs_kz_scaling": {
-                                        "type": "float32",
-                                        "value": 1.5
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "type": "struct",
-                                    "value": {
-                                      "id": {
-                                        "type": "string",
-                                        "value": "mode-rampdown-position"
-                                      },
-                                      "name": {
-                                        "type": "string",
-                                        "value": "rampdown_position"
-                                      },
-                                      "t0s": {
-                                        "type": "float32",
-                                        "value": 0.0,
-                                        "display": {
-                                          "units": "s"
-                                        }
-                                      },
-                                      "t0f": {
-                                        "type": "float32",
-                                        "value": 7.47599983215332,
-                                        "display": {
-                                          "units": "s"
-                                        }
-                                      },
-                                      "ip0s": {
-                                        "type": "int32",
-                                        "value": 0,
-                                        "display": {
-                                          "units": "A"
-                                        }
-                                      },
-                                      "ip0f": {
-                                        "type": "int32",
-                                        "value": 13600000,
-                                        "display": {
-                                          "units": "A"
-                                        }
-                                      },
-                                      "overlapping_modes": {
-                                        "type": "array",
-                                        "element_type": "int32",
-                                        "value": [1]
-                                      },
-                                      "overlapping_modes_priority": {
-                                        "type": "array",
-                                        "element_type": "int32",
-                                        "value": [2, 0]
-                                      },
-                                      "shape_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "0"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "none"
                                           }
                                         }
                                       },
@@ -10227,7 +8841,7 @@
                   },
                   "action": {
                     "type": "string",
-                    "value": "MCLS forced to MCM2 rampdown_position (force_control_mode 2); Ip 13.5 -> 11.92 MA at 0.21 MA/s, then 42 [from_entry: the PSC computes the reference on line from its value at entry, Ipl_ref = max(1.192e+07, {Ipl_ref} - 210) every 0.001 s tick; this waveform is the example entry 13.4972 MA (prescribed |Ip| of its coil run at run time 127.026 s): ramp 7.511 s at 0.21 MA/s, then 11.92 MA to the watchdog 7.52381 s]"
+                    "value": "Ip 13.5 -> 11.92 MA at 0.21 MA/s (MCM5 gap control kept), then 42 [from_entry: the PSC computes the reference on line from its value at entry, Ipl_ref = max(1.192e+07, {Ipl_ref} - 210) every 0.001 s tick; this waveform is the example entry 13.4972 MA (prescribed |Ip| of its coil run at run time 127.026 s): ramp 7.511 s at 0.21 MA/s, then 11.92 MA to the watchdog 7.52381 s]"
                   }
                 }
               },
@@ -11185,11 +9799,11 @@
                                     "value": {
                                       "id": {
                                         "type": "string",
-                                        "value": "mode-rampdown-position"
+                                        "value": "mode-flattop-gaps"
                                       },
                                       "name": {
                                         "type": "string",
-                                        "value": "rampdown_position"
+                                        "value": "flattop_gaps"
                                       },
                                       "t0s": {
                                         "type": "float32",
@@ -11207,7 +9821,7 @@
                                       },
                                       "ip0s": {
                                         "type": "int32",
-                                        "value": 0,
+                                        "value": 5000000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -11234,11 +9848,11 @@
                                         "value": {
                                           "id": {
                                             "type": "string",
-                                            "value": "0"
+                                            "value": "4"
                                           },
                                           "name": {
                                             "type": "string",
-                                            "value": "none"
+                                            "value": "Gaps"
                                           }
                                         }
                                       },
@@ -11745,7 +10359,7 @@
                   },
                   "action": {
                     "type": "string",
-                    "value": "MCLS forced to MCM3 premature_termination (force_control_mode 3); Ip ramp-down to 0 at 0.2 MA/s from the entry value [from_entry: the PSC computes the reference on line from its value at entry, Ipl_ref = max(0, {Ipl_ref} - 200) every 0.001 s tick; this waveform is the example entry 11.92 MA (prescribed |Ip| of its coil run at run time 134.55 s): ramp 59.600 s at 0.2 MA/s, then 0 MA to the watchdog 60.1 s]"
+                    "value": "Ip ramp-down to 0 at 0.2 MA/s from the entry value (MCM5 gap control kept) [from_entry: the PSC computes the reference on line from its value at entry, Ipl_ref = max(0, {Ipl_ref} - 200) every 0.001 s tick; this waveform is the example entry 11.92 MA (prescribed |Ip| of its coil run at run time 134.55 s): ramp 59.600 s at 0.2 MA/s, then 0 MA to the watchdog 60.1 s]"
                   }
                 }
               },
@@ -12703,11 +11317,11 @@
                                     "value": {
                                       "id": {
                                         "type": "string",
-                                        "value": "mode-premature-termination"
+                                        "value": "mode-flattop-gaps"
                                       },
                                       "name": {
                                         "type": "string",
-                                        "value": "premature_termination"
+                                        "value": "flattop_gaps"
                                       },
                                       "t0s": {
                                         "type": "float32",
@@ -12725,7 +11339,7 @@
                                       },
                                       "ip0s": {
                                         "type": "int32",
-                                        "value": 0,
+                                        "value": 5000000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -12752,11 +11366,11 @@
                                         "value": {
                                           "id": {
                                             "type": "string",
-                                            "value": "0"
+                                            "value": "4"
                                           },
                                           "name": {
                                             "type": "string",
-                                            "value": "none"
+                                            "value": "Gaps"
                                           }
                                         }
                                       },
@@ -13178,7 +11792,7 @@
                   },
                   "duration": {
                     "type": "float64",
-                    "value": 8.05,
+                    "value": 50.833333333,
                     "constraints": {
                       "range": {
                         "min": 0,
@@ -13211,7 +11825,7 @@
                       },
                       "watchdog_s": {
                         "type": "float32",
-                        "value": 8.050000190734863,
+                        "value": 50.83333206176758,
                         "display": {
                           "units": "s"
                         }
@@ -13232,7 +11846,7 @@
                   },
                   "action": {
                     "type": "string",
-                    "value": "MCLS forced to MCM3 premature_termination (force_control_mode 3); Ip ramp-down to 0 at 2 MA/s from the entry value [from_entry: the PSC computes the reference on line from its value at entry, Ipl_ref = max(0, {Ipl_ref} - 2000) every 0.001 s tick; this waveform is the example entry 12.7367 MA (prescribed |Ip| of its coil run at run time 130.654 s): ramp 6.368 s at 2 MA/s, then 0 MA to the watchdog 8.05 s]"
+                    "value": "MCLS forced to MCM6 no_shape (force_control_mode 7); Ip ramp-down to 0 at 0.3 MA/s from the entry value [from_entry: the PSC computes the reference on line from its value at entry, Ipl_ref = max(0, {Ipl_ref} - 300) every 0.001 s tick; this waveform is the example entry 12.7367 MA (prescribed |Ip| of its coil run at run time 130.654 s): ramp 42.456 s at 0.3 MA/s, then 0 MA to the watchdog 50.8333 s]"
                   }
                 }
               },
@@ -13298,7 +11912,7 @@
                                               "xValues": {
                                                 "type": "array",
                                                 "element_type": "float32",
-                                                "value": [0.0, 8.050000190734863],
+                                                "value": [0.0, 50.83333206176758],
                                                 "display": {
                                                   "units": "s"
                                                 }
@@ -13319,7 +11933,7 @@
                                               "xValues": {
                                                 "type": "array",
                                                 "element_type": "float32",
-                                                "value": [0.0, 8.050000190734863],
+                                                "value": [0.0, 50.83333206176758],
                                                 "display": {
                                                   "units": "s"
                                                 }
@@ -13361,7 +11975,7 @@
                                                   "xValues": {
                                                     "type": "array",
                                                     "element_type": "float32",
-                                                    "value": [0.0, 8.050000190734863],
+                                                    "value": [0.0, 50.83333206176758],
                                                     "display": {
                                                       "units": "s"
                                                     }
@@ -13382,7 +11996,7 @@
                                                   "xValues": {
                                                     "type": "array",
                                                     "element_type": "float32",
-                                                    "value": [0.0, 8.050000190734863],
+                                                    "value": [0.0, 50.83333206176758],
                                                     "display": {
                                                       "units": "s"
                                                     }
@@ -13411,7 +12025,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13432,7 +12046,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13482,7 +12096,7 @@
                                                   "xValues": {
                                                     "type": "array",
                                                     "element_type": "float32",
-                                                    "value": [0.0, 8.050000190734863],
+                                                    "value": [0.0, 50.83333206176758],
                                                     "display": {
                                                       "units": "s"
                                                     }
@@ -13503,7 +12117,7 @@
                                                   "xValues": {
                                                     "type": "array",
                                                     "element_type": "float32",
-                                                    "value": [0.0, 8.050000190734863],
+                                                    "value": [0.0, 50.83333206176758],
                                                     "display": {
                                                       "units": "s"
                                                     }
@@ -13532,7 +12146,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13553,7 +12167,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13585,7 +12199,7 @@
                                                   "xValues": {
                                                     "type": "array",
                                                     "element_type": "float32",
-                                                    "value": [0.0, 8.050000190734863],
+                                                    "value": [0.0, 50.83333206176758],
                                                     "display": {
                                                       "units": "s"
                                                     }
@@ -13606,7 +12220,7 @@
                                                   "xValues": {
                                                     "type": "array",
                                                     "element_type": "float32",
-                                                    "value": [0.0, 8.050000190734863],
+                                                    "value": [0.0, 50.83333206176758],
                                                     "display": {
                                                       "units": "s"
                                                     }
@@ -13657,7 +12271,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13687,7 +12301,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13717,7 +12331,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13747,7 +12361,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13777,7 +12391,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13807,7 +12421,7 @@
                                                       "xValues": {
                                                         "type": "array",
                                                         "element_type": "float32",
-                                                        "value": [0.0, 8.050000190734863],
+                                                        "value": [0.0, 50.83333206176758],
                                                         "display": {
                                                           "units": "s"
                                                         }
@@ -13855,7 +12469,7 @@
                                               "xValues": {
                                                 "type": "array",
                                                 "element_type": "float32",
-                                                "value": [0.0, 6.368350028991699, 8.050000190734863],
+                                                "value": [0.0, 42.455665588378906, 50.83333206176758],
                                                 "display": {
                                                   "units": "s"
                                                 }
@@ -14190,11 +12804,11 @@
                                     "value": {
                                       "id": {
                                         "type": "string",
-                                        "value": "mode-premature-termination"
+                                        "value": "mode-no-shape"
                                       },
                                       "name": {
                                         "type": "string",
-                                        "value": "premature_termination"
+                                        "value": "no_shape"
                                       },
                                       "t0s": {
                                         "type": "float32",
@@ -14205,7 +12819,7 @@
                                       },
                                       "t0f": {
                                         "type": "float32",
-                                        "value": 8.050000190734863,
+                                        "value": 50.83333206176758,
                                         "display": {
                                           "units": "s"
                                         }
@@ -15667,7 +14281,7 @@
                                       },
                                       "ip0s": {
                                         "type": "int32",
-                                        "value": 13500000,
+                                        "value": 5000000,
                                         "display": {
                                           "units": "A"
                                         }
@@ -15699,451 +14313,6 @@
                                           "name": {
                                             "type": "string",
                                             "value": "Gaps"
-                                          }
-                                        }
-                                      },
-                                      "ip_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "1"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "Integrated CS/PF"
-                                          }
-                                        }
-                                      },
-                                      "vs_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "4"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "VS1+VS3"
-                                          }
-                                        }
-                                      },
-                                      "transition_conditions": {
-                                        "type": "struct",
-                                        "value": {
-                                          "transition_conditions_diverted": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "transition_conditions_control_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "transition_conditions_xp_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "control_conditions": {
-                                        "type": "struct",
-                                        "value": {
-                                          "control_conditions_xp_up_in_box": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "control_conditions_dsep_min": {
-                                            "type": "float32",
-                                            "value": 0.0
-                                          },
-                                          "control_conditions_vs3_failure_management": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          },
-                                          "control_conditions_vs3_kicks": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "r": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "z": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dr": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              },
-                                              "dz": {
-                                                "type": "float32",
-                                                "value": 0.0
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "alarms": {
-                                        "type": "struct",
-                                        "value": {
-                                          "maximum_time": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "s"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "ip_less_than_min_ip": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "ip_more_than_min_ip": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_ip_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_rpl_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_zpl_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_gap_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "m"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_flux_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "wb"
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "max_cs_pf_ctrl_error": {
-                                            "type": "struct",
-                                            "value": {
-                                              "enabled": {
-                                                "type": "bool",
-                                                "value": false
-                                              },
-                                              "threshold": {
-                                                "type": "float32",
-                                                "value": 0.0,
-                                                "display": {
-                                                  "units": "a"
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "snu": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "vs1_mc_allocator_mode": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "scp_ip_scaling": {
-                                        "type": "string",
-                                        "value": "off",
-                                        "constraints": {
-                                          "choice": [
-                                            "off",
-                                            "ip_nominal",
-                                            "ip_measured"
-                                          ]
-                                        }
-                                      },
-                                      "vs_ip_scaling": {
-                                        "type": "string",
-                                        "value": "off",
-                                        "constraints": {
-                                          "choice": [
-                                            "off",
-                                            "ip_nominal",
-                                            "ip_measured"
-                                          ]
-                                        }
-                                      },
-                                      "ref_smooth": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "current_limit_avoidance": {
-                                        "type": "bool",
-                                        "value": false
-                                      },
-                                      "vs_kz_scaling": {
-                                        "type": "float32",
-                                        "value": 1.5
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "type": "struct",
-                                    "value": {
-                                      "id": {
-                                        "type": "string",
-                                        "value": "mode-rampdown-position"
-                                      },
-                                      "name": {
-                                        "type": "string",
-                                        "value": "rampdown_position"
-                                      },
-                                      "t0s": {
-                                        "type": "float32",
-                                        "value": 0.0,
-                                        "display": {
-                                          "units": "s"
-                                        }
-                                      },
-                                      "t0f": {
-                                        "type": "float32",
-                                        "value": 0.0,
-                                        "display": {
-                                          "units": "s"
-                                        }
-                                      },
-                                      "ip0s": {
-                                        "type": "int32",
-                                        "value": 0,
-                                        "display": {
-                                          "units": "A"
-                                        }
-                                      },
-                                      "ip0f": {
-                                        "type": "int32",
-                                        "value": 13600000,
-                                        "display": {
-                                          "units": "A"
-                                        }
-                                      },
-                                      "overlapping_modes": {
-                                        "type": "array",
-                                        "element_type": "int32",
-                                        "value": []
-                                      },
-                                      "overlapping_modes_priority": {
-                                        "type": "array",
-                                        "element_type": "int32",
-                                        "value": []
-                                      },
-                                      "shape_control_ref": {
-                                        "type": "struct",
-                                        "value": {
-                                          "id": {
-                                            "type": "string",
-                                            "value": "0"
-                                          },
-                                          "name": {
-                                            "type": "string",
-                                            "value": "none"
                                           }
                                         }
                                       },

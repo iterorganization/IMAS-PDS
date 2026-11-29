@@ -110,7 +110,14 @@ if guard.on
     elseif guard.window > 0 && t_out - guard.anchor(3) >= guard.window
         stop_run(logger, t_out, sprintf('current centre frozen at (R, Z) = (%.4f, %.4f) m since t=%.4f s', rpl, zpl, guard.anchor(3)));
     end
-    z_err = zpl - interp1(evalin('base', 't_ref'), evalin('base', 'zpl_ref'), t_out - evalin('base', 't_start'));
+    % Z reference = the PSC Zpl_ref of the previous tick (logged by log_row.m: the MCLS wrapper takes it from the PSC bus,
+    % the PS.xml trajectory of the active segment), the init's design-run timeseries before the first logged tick
+    if evalin('base', 'exist(''psc_zpl_ref'', ''var'')')
+        z_ref = evalin('base', 'psc_zpl_ref');
+    else
+        z_ref = interp1(evalin('base', 't_ref'), evalin('base', 'zpl_ref'), t_out - evalin('base', 't_start'));
+    end
+    z_err = zpl - z_ref;
     if guard.zmax > 0 && abs(z_err) > guard.zmax
         stop_run(logger, t_out, sprintf('|Z_cc - Z_ref| = %.3f m above stop_z_error = %g m', abs(z_err), guard.zmax));
     end

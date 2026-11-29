@@ -10,7 +10,9 @@
 % Options: psc_enabled = 1 configures the PSC block (pulse supervision) from psc_config_dir. 
 %          mcls_enabled = 1 (needs psc_enabled) runs pcssp_controller_and_ps_mcls: the same model plus the MCLS, with
 %          KCURR's coil references from the PSC output psc_ref__CSPF_curr_ref (PS.xml trajectories) instead of the
-%          From Workspace CSPF_curr_ref
+%          From Workspace CSPF_curr_ref; since step A (2026-11-27) also Rpl_ref / Zpl_ref / Gaps_ref from the PSC outputs
+%          (psc_ref__Rpl_ref, psc_ref__Zpl_ref, psc_ref__Gaps_ref), the From Workspace timeseries below staying the
+%          references of the wrapper without MCLS and the first-tick fallback of the stop-on-loss guard
 
 fprintf('Controller Initialization\n')
 DEBUG_LOG = true;       % writes simulink_log.csv in the run directory (columns: sig, below)
@@ -332,6 +334,7 @@ if instance.reuse_instance()
             end
         end
         h = [{'t'}, h{:}];
+        zref_col = find(strcmp(h, 'Z_ref')) - 1;   % column of Z_ref in the logger vector: log_row.m keeps the last value as psc_zpl_ref (guard of muscle_nice2control.m)
         f = fopen(csv_file, 'w');  fprintf(f, '%s\n', strjoin(h, ','));  fclose(f);
     end
 
