@@ -743,191 +743,6 @@
                       "covered_until_s": {
                         "type": "float64",
                         "value": 31.882401999999985
-                      },
-                      "max_error_rule": {
-                        "type": "string",
-                        "value": "max(0.5 % of the circuit range in the segment, 50 A)"
-                      },
-                      "circuits": {
-                        "type": "struct",
-                        "value": {
-                          "cs3u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 6
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 32.01247024536133,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 6
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 38.85841369628906,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 6
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 37.92820739746094,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 0.0,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs3l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 6
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 21.473628997802734,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 0.0,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf2": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 5
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 21.043142318725586,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf3": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 6
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 6.198409557342529,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf4": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 0.0,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf5": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 0.0,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf6": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 0.0,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          }
-                        }
                       }
                     }
                   },
@@ -949,191 +764,6 @@
                       "covered_until_s": {
                         "type": "float64",
                         "value": 60.06426447872178
-                      },
-                      "max_error_rule": {
-                        "type": "string",
-                        "value": "max(0.5 % of the circuit range in the segment, 50 A)"
-                      },
-                      "circuits": {
-                        "type": "struct",
-                        "value": {
-                          "cs3u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 11
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 53.57527542114258,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 13
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 0.0,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 9
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 142.21356201171875,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 13
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 0.0,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs3l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 152.42214965820312,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 12
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 54.18973922729492,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf2": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 11
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 48.079708099365234,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf3": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 12
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 31.303651809692383,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf4": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 233.186767578125,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf5": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 12
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 38.30816650390625,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf6": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 12
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 46.07487487792969,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          }
-                        }
                       }
                     }
                   },
@@ -1155,191 +785,6 @@
                       "covered_until_s": {
                         "type": "float64",
                         "value": 7.475999999999999
-                      },
-                      "max_error_rule": {
-                        "type": "string",
-                        "value": "max(0.5 % of the circuit range in the segment, 50 A)"
-                      },
-                      "circuits": {
-                        "type": "struct",
-                        "value": {
-                          "cs3u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 8
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 48.68401336669922,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 8
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 40.95120620727539,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 10
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 38.06100845336914,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 19
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 40.056785583496094,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs3l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 38.889556884765625,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 12
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 44.255924224853516,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf2": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 16
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 45.16300964355469,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf3": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 9
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 48.69466781616211,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf4": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 10
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 45.61461639404297,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf5": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 18
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 42.13417053222656,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf6": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 18
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 48.18817138671875,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          }
-                        }
                       }
                     }
                   },
@@ -1361,191 +806,6 @@
                       "covered_until_s": {
                         "type": "float64",
                         "value": 7.523809523800011
-                      },
-                      "max_error_rule": {
-                        "type": "string",
-                        "value": "max(0.5 % of the circuit range in the segment, 50 A)"
-                      },
-                      "circuits": {
-                        "type": "struct",
-                        "value": {
-                          "cs3u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 7
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 48.408077239990234,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 8
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 45.717411041259766,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 5
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 40.715858459472656,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 15
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 43.135887145996094,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs3l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 9
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 47.07162857055664,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 14
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 47.9990348815918,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf2": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 12
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 49.099979400634766,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf3": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 5
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 47.25310516357422,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf4": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 11
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 41.91510772705078,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf5": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 13
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 49.71180725097656,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf6": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 13
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 49.055110931396484,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          }
-                        }
                       }
                     }
                   },
@@ -1567,191 +827,6 @@
                       "covered_until_s": {
                         "type": "float64",
                         "value": 26.86759781205552
-                      },
-                      "max_error_rule": {
-                        "type": "string",
-                        "value": "max(0.5 % of the circuit range in the segment, 50 A)"
-                      },
-                      "circuits": {
-                        "type": "struct",
-                        "value": {
-                          "cs3u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 27
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 49.57756042480469,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 19
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 97.54259490966797,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 5
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 210.10523986816406,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 19
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 120.16085052490234,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs3l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 40
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 44.060054779052734,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 25
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 74.37821960449219,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf2": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 38
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 77.66212463378906,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf3": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 21
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 65.4170913696289,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf4": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 16
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 152.84910583496094,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf5": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 52
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 75.0748062133789,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf6": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 52
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 48.19025421142578,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          }
-                        }
                       }
                     }
                   },
@@ -1773,191 +848,6 @@
                       "covered_until_s": {
                         "type": "float64",
                         "value": 5.863597812054593
-                      },
-                      "max_error_rule": {
-                        "type": "string",
-                        "value": "max(0.5 % of the circuit range in the segment, 50 A)"
-                      },
-                      "circuits": {
-                        "type": "struct",
-                        "value": {
-                          "cs3u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 15
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 57.05868148803711,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2u": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 9
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 106.34913635253906,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 8
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 223.1079559326172,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs2l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 13
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 104.69944763183594,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "cs3l": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 13
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 40.36243438720703,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf1": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 14
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 64.56498718261719,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf2": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 15
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 70.71914672851562,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf3": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 12
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 80.32319641113281,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf4": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 9
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 154.05117797851562,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf5": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 18
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 0.0,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          },
-                          "pf6": {
-                            "type": "struct",
-                            "value": {
-                              "points": {
-                                "type": "int32",
-                                "value": 17
-                              },
-                              "max_error_A": {
-                                "type": "float32",
-                                "value": 54.040733337402344,
-                                "display": {
-                                  "units": "A"
-                                }
-                              }
-                            }
-                          }
-                        }
                       }
                     }
                   }
@@ -3378,7 +2268,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 5.399999618530273, 10.5, 15.899999618530273, 21.0, 31.882402420043945],
+                                        "value": [0.0, 5.399999618530273, 10.5, 15.899999618530273, 21.0, 26.399999618530273, 31.882402420043945],
                                         "display": {
                                           "units": "s"
                                         }
@@ -3386,7 +2276,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [18443.18359375, 18598.41796875, 18404.75390625, 18384.099609375, 17979.765625, 18251.677734375],
+                                        "value": [18443.18359375, 18598.41796875, 18404.75390625, 18384.099609375, 17979.765625, 18082.6796875, 18251.677734375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -3399,7 +2289,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 5.399999618530273, 10.5, 15.899999618530273, 26.399999618530273, 31.882402420043945],
+                                        "value": [0.0, 5.399999618530273, 10.5, 15.899999618530273, 21.0, 26.399999618530273, 31.882402420043945],
                                         "display": {
                                           "units": "s"
                                         }
@@ -3407,7 +2297,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-16944.51171875, -17145.5, -16941.994140625, -17350.822265625, -17743.5, -17988.8671875],
+                                        "value": [-16944.51171875, -17145.5, -16941.994140625, -17350.822265625, -17502.693359375, -17743.5, -17988.8671875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -3420,7 +2310,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 5.399999618530273, 10.5, 21.0, 26.399999618530273, 31.882402420043945],
+                                        "value": [0.0, 5.399999618530273, 10.5, 15.899999618530273, 21.0, 26.399999618530273, 31.882402420043945],
                                         "display": {
                                           "units": "s"
                                         }
@@ -3428,7 +2318,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-40938.48046875, -41077.53515625, -41817.828125, -42159.390625, -42464.8828125, -41978.84375],
+                                        "value": [-40938.48046875, -41077.53515625, -41817.828125, -41955.5625, -42159.390625, -42464.8828125, -41978.84375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -3462,7 +2352,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 5.399999618530273, 10.5, 21.0, 26.399999618530273, 31.882402420043945],
+                                        "value": [0.0, 5.399999618530273, 10.5, 15.899999618530273, 21.0, 26.399999618530273, 31.882402420043945],
                                         "display": {
                                           "units": "s"
                                         }
@@ -3470,7 +2360,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [33473.25390625, 33311.76953125, 32310.794921875, 31642.125, 31646.462890625, 30975.42578125],
+                                        "value": [33473.25390625, 33311.76953125, 32310.794921875, 31945.43359375, 31642.125, 31646.462890625, 30975.42578125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -3504,7 +2394,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 5.399999618530273, 21.0, 26.399999618530273, 31.882402420043945],
+                                        "value": [0.0, 5.399999618530273, 10.5, 15.899999618530273, 21.0, 26.399999618530273, 31.882402420043945],
                                         "display": {
                                           "units": "s"
                                         }
@@ -3512,7 +2402,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-30321.5546875, -29694.509765625, -31038.708984375, -31212.89453125, -31266.7890625],
+                                        "value": [-30321.5546875, -29694.509765625, -30155.001953125, -30578.37890625, -31038.708984375, -31212.89453125, -31266.7890625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -3525,7 +2415,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 5.399999618530273, 10.5, 21.0, 26.399999618530273, 31.882402420043945],
+                                        "value": [0.0, 5.399999618530273, 10.5, 15.899999618530273, 21.0, 26.399999618530273, 31.882402420043945],
                                         "display": {
                                           "units": "s"
                                         }
@@ -3533,7 +2423,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-19383.69921875, -19495.35546875, -19493.98828125, -19044.4453125, -18928.095703125, -18362.046875],
+                                        "value": [-19383.69921875, -19495.35546875, -19493.98828125, -19256.595703125, -19044.4453125, -18928.095703125, -18362.046875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -4901,7 +3791,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 12.817597389221191, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -4909,7 +3799,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [18251.677734375, 18323.119140625, 15685.9638671875, 11394.3525390625, 10690.0703125, 8711.0908203125, 7173.34521484375, 4352.06298828125, 1983.925048828125, -2646.494140625, -4868.68212890625],
+                                        "value": [18251.677734375, 18323.119140625, 17020.443359375, 15685.9638671875, 13441.4658203125, 11394.3525390625, 10690.0703125, 8711.0908203125, 7173.34521484375, 4352.06298828125, 1983.925048828125, -2646.494140625, -4868.68212890625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -4943,7 +3833,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 23.317598342895508, 33.817596435546875, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -4951,7 +3841,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-41978.84375, -41773.37890625, -39020.109375, -29758.70703125, -24845.880859375, -19149.3359375, -16272.8974609375, -13885.935546875, -9930.4765625],
+                                        "value": [-41978.84375, -41773.37890625, -39020.109375, -35959.05078125, -32655.177734375, -29758.70703125, -27309.720703125, -24845.880859375, -21774.015625, -19149.3359375, -16272.8974609375, -13885.935546875, -9930.4765625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -4985,7 +3875,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 28.71759796142578, 39.21759796142578, 49.71759796142578, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -4993,7 +3883,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [30975.42578125, 30691.7578125, 27981.77734375, 15776.7275390625, 8851.890625, 608.0426635742188, -6152.6865234375],
+                                        "value": [30975.42578125, 30691.7578125, 27981.77734375, 25048.67578125, 22031.673828125, 18898.197265625, 15776.7275390625, 12437.609375, 8851.890625, 4844.80908203125, 608.0426635742188, -2690.00927734375, -6152.6865234375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -5006,7 +3896,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -5014,7 +3904,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [16247.0634765625, 16213.8525390625, 18793.62109375, 20555.177734375, 22005.490234375, 22383.015625, 23662.35546875, 25142.529296875, 28518.98828125, 31903.9375, 35101.83984375, 28141.509765625],
+                                        "value": [16247.0634765625, 16213.8525390625, 18793.62109375, 20555.177734375, 22005.490234375, 22383.015625, 23662.35546875, 25142.529296875, 28518.98828125, 31903.9375, 35101.83984375, 31725.1953125, 28141.509765625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -5027,7 +3917,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -5035,7 +3925,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-31266.7890625, -31289.572265625, -32685.154296875, -32142.20703125, -29700.814453125, -28096.1875, -28694.01171875, -27230.9609375, -22534.259765625, -17769.078125, -12006.20703125],
+                                        "value": [-31266.7890625, -31289.572265625, -31757.125, -32259.263671875, -32685.154296875, -32142.20703125, -29700.814453125, -28096.1875, -28694.01171875, -27230.9609375, -22534.259765625, -17769.078125, -12006.20703125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -5048,7 +3938,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -5056,7 +3946,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-18362.046875, -18122.759765625, -16341.248046875, -12437.8876953125, -10991.27734375, -11518.201171875, -11657.7060546875, -11039.9609375, -11277.5771484375, -13054.7578125, -13162.4033203125, -12561.9541015625],
+                                        "value": [-18362.046875, -18122.759765625, -16341.248046875, -14476.6337890625, -12437.8876953125, -10991.27734375, -11518.201171875, -11657.7060546875, -11039.9609375, -11277.5771484375, -13054.7578125, -13162.4033203125, -12561.9541015625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -5069,7 +3959,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 23.317598342895508, 33.817596435546875, 44.317596435546875, 49.71759796142578, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -5077,7 +3967,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-44500.9921875, -44098.18359375, -28830.52734375, -18463.37890625, -8940.7509765625, -3307.4951171875, 5047.611328125],
+                                        "value": [-44500.9921875, -44098.18359375, -40405.40234375, -36612.0859375, -32733.349609375, -28830.52734375, -23483.099609375, -18463.37890625, -13609.912109375, -8940.7509765625, -3307.4951171875, 1005.6690063476562, 5047.611328125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -5090,7 +3980,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -5098,7 +3988,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-3685.08447265625, -4081.22607421875, -11476.9716796875, -14533.9462890625, -17051.248046875, -20043.49609375, -22513.2421875, -24388.564453125, -25460.38671875, -26324.51953125, -24780.939453125, -22498.166015625],
+                                        "value": [-3685.08447265625, -4081.22607421875, -7846.4443359375, -11476.9716796875, -14533.9462890625, -17051.248046875, -20043.49609375, -22513.2421875, -24388.564453125, -25460.38671875, -26324.51953125, -24780.939453125, -22498.166015625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -5111,7 +4001,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.3175978660583496, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
+                                        "value": [0.0, 2.3175978660583496, 7.717597961425781, 12.817597389221191, 18.21759796142578, 23.317598342895508, 28.71759796142578, 33.817596435546875, 39.21759796142578, 44.317596435546875, 49.71759796142578, 54.817596435546875, 60.064266204833984],
                                         "display": {
                                           "units": "s"
                                         }
@@ -5119,7 +4009,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [12197.1943359375, 12306.884765625, 15753.6572265625, 16964.1953125, 17798.390625, 18516.353515625, 19036.640625, 19393.666015625, 19261.220703125, 18829.01171875, 16295.748046875, 14018.7919921875],
+                                        "value": [12197.1943359375, 12306.884765625, 14033.4365234375, 15753.6572265625, 16964.1953125, 17798.390625, 18516.353515625, 19036.640625, 19393.666015625, 19261.220703125, 18829.01171875, 16295.748046875, 14018.7919921875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -7910,7 +6800,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 2.5675978660583496, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -7918,7 +6808,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [19094.8359375, 19714.75390625, 20398.703125, 20776.779296875, 20732.591796875, 20812.5, 21029.779296875, 21396.271484375],
+                                        "value": [19094.8359375, 19714.75390625, 19815.013671875, 19892.185546875, 19997.720703125, 20102.828125, 20175.53125, 20252.26953125, 20302.138671875, 20398.703125, 20461.30078125, 20544.701171875, 20616.439453125, 20697.390625, 20776.779296875, 20732.591796875, 20812.5, 21029.779296875, 21035.205078125, 21076.748046875, 21112.58984375, 21159.3984375, 21225.953125, 21271.294921875, 21321.318359375, 21377.91796875, 21396.271484375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -7931,7 +6821,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.4675978124141693, 0.7675977945327759, 2.5675978660583496, 4.367597579956055, 4.667597770690918, 4.967597961425781, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -7939,7 +6829,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-17117.193359375, -16945.775390625, -16988.705078125, -16616.11328125, -16465.220703125, -16479.5078125, -16716.671875, -16473.634765625],
+                                        "value": [-17117.193359375, -17030.064453125, -16945.775390625, -16988.705078125, -16913.078125, -16823.556640625, -16815.78125, -16725.943359375, -16692.837890625, -16616.11328125, -16613.75390625, -16543.30078125, -16544.650390625, -16476.0625, -16478.482421875, -16465.220703125, -16479.5078125, -16716.671875, -16680.57421875, -16634.208984375, -16607.361328125, -16577.57421875, -16563.9375, -16527.052734375, -16504.1328125, -16477.73828125, -16473.634765625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -7952,7 +6842,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 1.0675978660583496, 3.167597770690918, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.56759786605835, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -7960,7 +6850,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-41180.43359375, -41550.1171875, -41474.6015625, -41105.5625, -40105.359375, -39375.75390625, -39154.90625, -38769.859375, -38319.05078125, -37119.3671875],
+                                        "value": [-41180.43359375, -41550.1171875, -41474.6015625, -41252.7734375, -41105.5625, -40984.53515625, -40812.3984375, -40702.53515625, -40563.984375, -40407.0390625, -40238.90234375, -40105.359375, -39906.78125, -39774.24609375, -39596.21484375, -39375.75390625, -39154.90625, -38769.859375, -38506.95703125, -38319.05078125, -38139.69921875, -37967.77734375, -37765.6875, -37580.71484375, -37392.33203125, -37191.17578125, -37119.3671875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -7973,7 +6863,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 7.06759786605835, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -7981,7 +6871,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-12048.91015625, -11580.291015625, -11447.65234375, -11710.763671875, -11510.3193359375, -11612.333984375, -11496.4912109375, -11477.46484375, -11570.9521484375, -11495.6748046875, -11638.158203125, -11562.0849609375, -11654.5419921875, -11590.005859375, -11738.845703125, -12370.8564453125, -12552.5263671875, -12866.5390625, -12980.1953125],
+                                        "value": [-12048.91015625, -11580.291015625, -11447.65234375, -11710.763671875, -11642.693359375, -11510.3193359375, -11612.333984375, -11496.4912109375, -11519.701171875, -11477.46484375, -11570.9521484375, -11495.6748046875, -11638.158203125, -11562.0849609375, -11654.5419921875, -11590.005859375, -11738.845703125, -12370.8564453125, -12552.5263671875, -12566.220703125, -12628.2236328125, -12669.4755859375, -12756.4423828125, -12812.7578125, -12866.5390625, -12946.04296875, -12980.1953125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -7994,7 +6884,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 6.467597961425781, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -8002,7 +6892,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [33369.74609375, 33147.08984375, 32451.376953125, 32465.623046875, 32665.830078125, 32628.8828125, 32697.412109375],
+                                        "value": [33369.74609375, 33329.40234375, 33308.25390625, 33330.546875, 33319.0546875, 33289.671875, 33277.22265625, 33242.37890625, 33207.203125, 33207.22265625, 33193.11328125, 33174.19921875, 33178.171875, 33156.3671875, 33147.08984375, 32451.376953125, 32465.623046875, 32665.830078125, 32645.6328125, 32632.779296875, 32624.38671875, 32617.525390625, 32628.8828125, 32688.16015625, 32686.53125, 32701.060546875, 32697.412109375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -8015,7 +6905,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.3675978183746338, 1.667597770690918, 2.2675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -8023,7 +6913,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [16413.00390625, 16573.62890625, 16538.3515625, 16776.908203125, 16765.74609375, 16906.669921875, 16934.572265625, 17203.046875, 17625.712890625, 17721.921875, 17982.376953125, 18380.998046875],
+                                        "value": [16413.00390625, 16573.62890625, 16538.3515625, 16776.908203125, 16771.76953125, 16765.74609375, 16906.669921875, 16878.169921875, 16934.572265625, 16974.984375, 17039.947265625, 17024.552734375, 17139.849609375, 17115.92578125, 17203.046875, 17625.712890625, 17721.921875, 17982.376953125, 18050.673828125, 18069.296875, 18106.94140625, 18144.134765625, 18217.466796875, 18266.50390625, 18302.357421875, 18363.205078125, 18380.998046875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -8036,7 +6926,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.667597770690918, 4.967597961425781, 5.267597675323486, 6.167597770690918, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -8044,7 +6934,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-30470.2109375, -31385.912109375, -31139.38671875, -31363.216796875, -30968.46484375, -31043.23828125, -30829.904296875, -30667.587890625, -30482.03125, -30544.625, -30352.021484375, -30564.078125, -30927.28515625, -30963.1015625, -30737.126953125, -30598.296875],
+                                        "value": [-30470.2109375, -31385.912109375, -31139.38671875, -31363.216796875, -31176.212890625, -30968.46484375, -31043.23828125, -30829.904296875, -30790.71875, -30676.908203125, -30667.587890625, -30482.03125, -30544.625, -30352.021484375, -30377.544921875, -30523.91796875, -30564.078125, -30927.28515625, -30963.1015625, -30859.564453125, -30800.3828125, -30737.126953125, -30736.3984375, -30687.552734375, -30629.759765625, -30609.69921875, -30598.296875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -8057,7 +6947,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.9675978422164917, 4.06759786605835, 4.667597770690918, 5.267597675323486, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -8065,7 +6955,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-19049.845703125, -18538.4453125, -18559.583984375, -18375.025390625, -18213.7421875, -17703.66796875, -17465.72265625, -17069.25390625, -16437.12109375],
+                                        "value": [-19049.845703125, -18538.4453125, -18559.583984375, -18375.025390625, -18350.326171875, -18342.662109375, -18224.279296875, -18213.7421875, -18135.845703125, -18077.8203125, -17982.767578125, -17957.580078125, -17830.32421875, -17808.646484375, -17703.66796875, -17586.337890625, -17465.72265625, -17218.794921875, -17069.25390625, -17004.123046875, -16923.384765625, -16844.556640625, -16740.052734375, -16654.12890625, -16573.685546875, -16470.45703125, -16437.12109375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -8078,7 +6968,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.9675978422164917, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -8086,7 +6976,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-44435.32421875, -45350.87109375, -45259.9296875, -44959.8828125, -44353.33203125, -42881.71875, -42636.00390625, -42190.296875, -41886.4140625, -40435.59375],
+                                        "value": [-44435.32421875, -45350.87109375, -45259.9296875, -44959.8828125, -44812.71484375, -44702.22265625, -44468.21875, -44353.33203125, -44158.34375, -43994.80078125, -43780.75, -43654.48046875, -43410.87890625, -43293.375, -43082.35546875, -42881.71875, -42636.00390625, -42190.296875, -41886.4140625, -41698.296875, -41505.9296875, -41321.66015625, -41101.59765625, -40908.40625, -40714.49609375, -40509.77734375, -40435.59375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -8099,7 +6989,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.667597770690918, 4.967597961425781, 5.267597675323486, 6.167597770690918, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -8107,7 +6997,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-3961.090576171875, -2783.035888671875, -2702.457763671875, -3208.702880859375, -3163.883056640625, -3458.4677734375, -3405.372314453125, -3651.97607421875, -3859.6884765625, -3835.378173828125, -4135.71923828125, -4093.754638671875, -4317.912109375, -4931.30712890625, -5759.22509765625, -6088.99853515625, -6425.5732421875, -7113.15966796875],
+                                        "value": [-3961.090576171875, -2783.035888671875, -2702.457763671875, -3208.702880859375, -3224.195556640625, -3163.883056640625, -3458.4677734375, -3405.372314453125, -3562.269287109375, -3651.97607421875, -3859.6884765625, -3835.378173828125, -4135.71923828125, -4093.754638671875, -4317.912109375, -4654.95166015625, -4931.30712890625, -5759.22509765625, -6088.99853515625, -6176.6943359375, -6308.95849609375, -6425.5732421875, -6625.3623046875, -6752.06689453125, -6878.11962890625, -7049.8955078125, -7113.15966796875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -8120,7 +7010,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 7.06759786605835, 7.47599983215332],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.47599983215332],
                                         "display": {
                                           "units": "s"
                                         }
@@ -8128,7 +7018,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [12673.1240234375, 12167.0615234375, 12037.078125, 12367.9716796875, 12169.0302734375, 12313.349609375, 12181.3193359375, 12257.6826171875, 12156.802734375, 12303.2509765625, 12185.578125, 12272.3251953125, 12716.404296875, 12844.767578125, 13486.0, 13597.826171875, 13624.8603515625, 13693.048828125],
+                                        "value": [12673.1240234375, 12167.0615234375, 12037.078125, 12367.9716796875, 12296.234375, 12169.0302734375, 12313.349609375, 12181.3193359375, 12197.4814453125, 12192.7119140625, 12257.6826171875, 12156.802734375, 12303.2509765625, 12185.578125, 12272.3251953125, 12716.404296875, 12844.767578125, 13486.0, 13597.826171875, 13561.96484375, 13566.0673828125, 13563.1552734375, 13632.009765625, 13620.11328125, 13624.8603515625, 13672.6337890625, 13693.048828125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9428,7 +8318,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.59159779548645, 2.8915977478027344, 6.491597652435303, 7.091598033905029, 7.391597747802734, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9436,7 +8326,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [21396.271484375, 21738.228515625, 21932.84765625, 22145.01171875, 22116.90234375, 21681.6953125, 21692.111328125],
+                                        "value": [21396.271484375, 21428.7109375, 21480.845703125, 21495.28125, 21567.40625, 21616.943359375, 21632.849609375, 21677.7109375, 21716.505859375, 21738.228515625, 21932.84765625, 21902.119140625, 21944.833984375, 21969.34765625, 22001.853515625, 22004.90625, 22005.0234375, 22030.171875, 22039.076171875, 22069.615234375, 22092.916015625, 22102.025390625, 22145.01171875, 22098.818359375, 22116.90234375, 21681.6953125, 21692.111328125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9449,7 +8339,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.59159779548645, 2.8915977478027344, 7.091598033905029, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9457,7 +8347,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-16473.634765625, -16367.0009765625, -16281.6181640625, -16401.798828125, -16318.6455078125, -16463.025390625, -15894.736328125, -15633.302734375],
+                                        "value": [-16473.634765625, -16466.380859375, -16451.02734375, -16421.58984375, -16388.390625, -16367.0009765625, -16281.6181640625, -16401.798828125, -16319.8251953125, -16318.6455078125, -16463.025390625, -16451.9453125, -16387.388671875, -16364.0400390625, -16326.1416015625, -16293.9697265625, -16246.7724609375, -16223.6640625, -16179.80859375, -16143.4140625, -16101.3173828125, -16014.08984375, -16011.6845703125, -15906.798828125, -15894.736328125, -15688.828125, -15633.302734375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9470,7 +8360,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.59159779548645, 2.8915977478027344, 6.491597652435303, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9478,7 +8368,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-37119.3671875, -35315.82421875, -34969.45703125, -32315.97265625, -31623.9453125],
+                                        "value": [-37119.3671875, -36992.4453125, -36783.28515625, -36595.76953125, -36374.3359375, -36143.7265625, -35973.40234375, -35713.30859375, -35527.875, -35315.82421875, -34969.45703125, -34730.8125, -34524.26171875, -34295.26953125, -34071.51171875, -33863.7265625, -33662.58203125, -33441.24609375, -33231.14453125, -33003.2578125, -32775.91796875, -32575.09765625, -32315.97265625, -32155.560546875, -31936.408203125, -31743.70703125, -31623.9453125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9491,7 +8381,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9499,7 +8389,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-12980.1953125, -13374.220703125, -13329.224609375, -13534.408203125, -13483.314453125, -13629.1259765625, -14050.73828125, -14206.4619140625, -14173.0400390625, -14743.0068359375, -14706.69921875, -14858.2509765625, -14833.9228515625, -14921.9755859375, -14850.7236328125],
+                                        "value": [-12980.1953125, -13040.5595703125, -13126.4658203125, -13207.7900390625, -13257.4140625, -13374.220703125, -13329.224609375, -13534.408203125, -13483.314453125, -13629.1259765625, -14050.73828125, -14206.4619140625, -14173.0400390625, -14287.4208984375, -14348.939453125, -14424.1572265625, -14478.73828125, -14559.5673828125, -14624.79296875, -14676.4091796875, -14743.0068359375, -14706.69921875, -14858.2509765625, -14833.9228515625, -14921.9755859375, -14865.5673828125, -14850.7236328125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9512,7 +8402,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.691597819328308, 1.9915977716445923, 2.59159779548645, 2.8915977478027344, 3.491597890853882, 7.091598033905029, 7.391597747802734, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9520,7 +8410,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [32697.412109375, 32743.71875, 32480.87890625, 32493.24609375, 32697.49609375, 32645.6484375, 32899.2265625, 32697.05859375, 32707.841796875],
+                                        "value": [32697.412109375, 32690.962890625, 32704.568359375, 32702.140625, 32729.40625, 32755.892578125, 32743.71875, 32480.87890625, 32484.6875, 32493.24609375, 32697.49609375, 32637.001953125, 32645.6484375, 32667.51953125, 32690.21875, 32696.841796875, 32764.9140625, 32786.875, 32803.78125, 32828.6875, 32854.6796875, 32862.84375, 32904.03515625, 32884.87890625, 32899.2265625, 32697.05859375, 32707.841796875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9533,7 +8423,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 5.291597843170166, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9541,7 +8431,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [18380.998046875, 18661.603515625, 18623.9296875, 18930.44921875, 18923.142578125, 19024.349609375, 19333.5703125, 19658.544921875, 19742.55859375, 19849.822265625, 19792.439453125, 19861.927734375, 20210.8828125, 20256.59375],
+                                        "value": [18380.998046875, 18412.4453125, 18480.357421875, 18515.748046875, 18580.5625, 18661.603515625, 18623.9296875, 18930.44921875, 18923.142578125, 19024.349609375, 19333.5703125, 19354.646484375, 19366.814453125, 19432.494140625, 19480.748046875, 19519.576171875, 19561.236328125, 19622.5859375, 19658.544921875, 19710.642578125, 19760.099609375, 19742.55859375, 19849.822265625, 19792.439453125, 19861.927734375, 20210.8828125, 20256.59375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9554,7 +8444,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9562,7 +8452,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-30598.296875, -30530.119140625, -30341.013671875, -30590.5234375, -30439.259765625, -30504.58984375, -30877.47265625, -30694.6875, -30558.7421875, -30666.787109375, -30511.267578125, -30641.291015625],
+                                        "value": [-30598.296875, -30578.142578125, -30576.787109375, -30524.466796875, -30510.705078125, -30530.119140625, -30341.013671875, -30590.5234375, -30439.259765625, -30504.58984375, -30877.47265625, -30883.4453125, -30791.81640625, -30807.330078125, -30784.6484375, -30761.92578125, -30732.255859375, -30740.220703125, -30712.177734375, -30703.052734375, -30694.6875, -30558.7421875, -30666.787109375, -30511.267578125, -30564.66015625, -30654.251953125, -30641.291015625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9575,7 +8465,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 2.291597843170166, 3.1915977001190186, 7.091598033905029, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9583,7 +8473,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-16437.12109375, -15688.3896484375, -15184.4912109375, -13799.7392578125, -13606.0458984375],
+                                        "value": [-16437.12109375, -16378.201171875, -16272.0556640625, -16180.0126953125, -16078.8681640625, -15959.4658203125, -15914.6396484375, -15739.1552734375, -15688.3896484375, -15554.947265625, -15325.2578125, -15184.4912109375, -15116.5654296875, -14992.2177734375, -14888.6884765625, -14775.591796875, -14674.8603515625, -14560.52734375, -14450.814453125, -14343.0322265625, -14228.2021484375, -14156.5439453125, -14005.978515625, -13923.3359375, -13799.7392578125, -13672.978515625, -13606.0458984375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9596,7 +8486,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.59159779548645, 2.8915977478027344, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9604,7 +8494,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-40435.59375, -39444.57421875, -39328.7109375, -39069.48828125, -38711.25, -38305.19140625, -36220.74609375, -36089.53515625, -35815.25, -35722.5390625, -35205.78515625],
+                                        "value": [-40435.59375, -40304.4765625, -40083.8984375, -39899.1640625, -39676.33203125, -39444.57421875, -39328.7109375, -39069.48828125, -38932.28515625, -38711.25, -38305.19140625, -38071.5, -37875.4140625, -37652.26171875, -37436.6484375, -37250.21875, -37049.71875, -36831.41796875, -36641.78125, -36426.359375, -36220.74609375, -36089.53515625, -35815.25, -35722.5390625, -35488.0625, -35302.98046875, -35205.78515625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9617,7 +8507,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 4.091598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9625,7 +8515,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-7113.15966796875, -7949.3994140625, -7902.2109375, -8294.9248046875, -8274.7099609375, -8514.1767578125, -9183.8798828125, -9777.8193359375, -10579.166015625, -10550.802734375, -10843.6494140625, -10778.626953125, -11135.4853515625],
+                                        "value": [-7113.15966796875, -7224.9775390625, -7412.66650390625, -7546.173828125, -7719.8837890625, -7949.3994140625, -7902.2109375, -8294.9248046875, -8274.7099609375, -8514.1767578125, -9183.8798828125, -9379.849609375, -9431.6904296875, -9630.822265625, -9777.8193359375, -9898.3720703125, -10009.2060546875, -10174.6787109375, -10295.591796875, -10436.271484375, -10579.166015625, -10550.802734375, -10843.6494140625, -10778.626953125, -10974.5498046875, -11092.51171875, -11135.4853515625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -9638,7 +8528,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 4.691597938537598, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.523809432983398],
+                                        "value": [0.0, 0.1915978193283081, 0.4915978014469147, 0.7915977835655212, 1.0915977954864502, 1.391597867012024, 1.691597819328308, 1.9915977716445923, 2.291597843170166, 2.59159779548645, 2.8915977478027344, 3.1915977001190186, 3.491597890853882, 3.791597843170166, 4.091598033905029, 4.391597747802734, 4.691597938537598, 4.991597652435303, 5.291597843170166, 5.591598033905029, 5.891597747802734, 6.191597938537598, 6.491597652435303, 6.791597843170166, 7.091598033905029, 7.391597747802734, 7.523809432983398],
                                         "display": {
                                           "units": "s"
                                         }
@@ -9646,7 +8536,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [13693.048828125, 13951.5419921875, 13831.583984375, 14157.3310546875, 14065.765625, 14161.5029296875, 14664.9521484375, 14697.1025390625, 14806.935546875, 14712.8310546875, 14855.4384765625, 14719.3955078125, 14837.4169921875],
+                                        "value": [13693.048828125, 13729.1318359375, 13786.5869140625, 13796.2041015625, 13853.3583984375, 13951.5419921875, 13831.583984375, 14157.3310546875, 14065.765625, 14161.5029296875, 14664.9521484375, 14678.85546875, 14626.6142578125, 14693.455078125, 14720.9814453125, 14723.3447265625, 14697.1025390625, 14740.0263671875, 14749.65234375, 14776.3818359375, 14806.935546875, 14712.8310546875, 14855.4384765625, 14719.3955078125, 14780.1318359375, 14838.431640625, 14837.4169921875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -10946,7 +9836,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 2.2675979137420654, 2.867597818374634, 3.167597770690918, 4.06759786605835, 4.967597961425781, 5.267597675323486, 5.867597579956055, 6.167597770690918, 8.567597389221191, 8.867597579956055, 11.267598152160645, 11.567597389221191, 11.867597579956055, 14.267598152160645, 14.567597389221191, 16.367597579956055, 17.267597198486328, 18.167598724365234, 18.46759796142578, 20.567598342895508, 22.067598342895508, 23.267597198486328, 23.867597579956055, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -10954,7 +9844,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [21692.126953125, 21705.33203125, 21904.904296875, 22073.830078125, 22078.236328125, 22204.10546875, 22220.73046875, 22920.205078125, 23269.12109375, 23685.35546875, 23985.359375, 25145.533203125, 25409.791015625, 26488.7890625, 26678.736328125, 26506.890625, 27424.162109375, 27654.580078125, 28594.857421875, 29198.2265625, 29642.09765625, 27935.37890625, 29128.791015625, 29662.06640625, 29870.947265625, 29032.31640625, 28854.87109375],
+                                        "value": [21692.126953125, 21705.33203125, 21904.904296875, 21955.548828125, 21954.0390625, 22038.9453125, 22027.896484375, 22064.708984375, 22073.830078125, 22090.216796875, 22078.236328125, 22204.10546875, 22210.53515625, 22168.5390625, 22220.73046875, 22448.419921875, 22689.54296875, 22920.205078125, 23269.12109375, 23444.66796875, 23685.35546875, 23985.359375, 24126.306640625, 24252.513671875, 24436.865234375, 24610.619140625, 24719.703125, 24866.36328125, 24985.060546875, 25145.533203125, 25409.791015625, 25525.154296875, 25652.46875, 25798.978515625, 25943.20703125, 26081.455078125, 26190.638671875, 26335.271484375, 26488.7890625, 26678.736328125, 26506.890625, 26618.419921875, 26726.6640625, 26822.83203125, 26934.96875, 27073.341796875, 27175.755859375, 27292.068359375, 27424.162109375, 27654.580078125, 27762.1015625, 27928.98046875, 28101.841796875, 28248.248046875, 28397.294921875, 28594.857421875, 28773.986328125, 28966.064453125, 29198.2265625, 29317.66015625, 29490.931640625, 29642.09765625, 27935.37890625, 28116.578125, 28289.78125, 28446.056640625, 28581.61328125, 28743.416015625, 29005.412109375, 29128.791015625, 29261.798828125, 29370.296875, 29491.271484375, 29584.95703125, 29662.06640625, 29699.203125, 29747.763671875, 29841.634765625, 29870.947265625, 29032.31640625, 29059.021484375, 29033.87109375, 28998.3359375, 28977.59375, 28954.89453125, 28931.458984375, 28907.880859375, 28872.96875, 28850.228515625, 28854.87109375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -10967,7 +9857,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.7675977945327759, 5.56759786605835, 8.867597579956055, 11.567597389221191, 11.867597579956055, 17.867597579956055, 18.167598724365234, 18.46759796142578, 19.96759796142578, 20.267597198486328, 21.167598724365234, 21.767597198486328, 22.667598724365234, 22.96759796142578, 23.867597579956055, 25.96759796142578, 26.567598342895508, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -10975,7 +9865,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-15633.22265625, -15371.779296875, -11863.6083984375, -9591.541015625, -7430.83837890625, -6832.21142578125, -1499.525634765625, -1281.462158203125, -564.8546142578125, 989.8256225585938, 1624.4248046875, 2604.1318359375, 3462.653076171875, 3437.25439453125, 3794.247802734375, 3432.72412109375, 4129.693359375, 4457.34033203125, 4434.46875],
+                                        "value": [-15633.22265625, -15562.8359375, -15545.666015625, -15371.779296875, -15118.6552734375, -14951.509765625, -14696.775390625, -14504.9091796875, -14230.7744140625, -14012.8076171875, -13740.421875, -13613.697265625, -13423.57421875, -13147.494140625, -12882.01953125, -12694.5107421875, -12486.123046875, -12280.3857421875, -12117.923828125, -11863.6083984375, -11685.498046875, -11548.0478515625, -11324.9521484375, -11108.01953125, -10888.76953125, -10684.8662109375, -10440.3623046875, -10212.9912109375, -9953.98828125, -9751.744140625, -9591.541015625, -9344.6923828125, -9088.2412109375, -8874.5244140625, -8607.298828125, -8403.28125, -8129.07177734375, -7912.6298828125, -7647.52490234375, -7430.83837890625, -6832.21142578125, -6609.21728515625, -6346.01416015625, -6062.798828125, -5785.1435546875, -5529.48828125, -5245.7998046875, -4954.8837890625, -4668.5126953125, -4339.17724609375, -4111.31640625, -3829.05810546875, -3564.442626953125, -3328.90234375, -3082.4951171875, -2860.93994140625, -2606.310791015625, -2338.473388671875, -2009.1915283203125, -1758.9400634765625, -1499.525634765625, -1281.462158203125, -564.8546142578125, -284.8097839355469, 6.858202934265137, 295.94818115234375, 651.5797119140625, 989.8256225585938, 1624.4248046875, 1900.4805908203125, 2258.649658203125, 2604.1318359375, 3073.005126953125, 3462.653076171875, 3506.1044921875, 3522.093505859375, 3437.25439453125, 3794.247802734375, 3731.62353515625, 3432.72412109375, 3517.6826171875, 3580.12548828125, 3716.159912109375, 3765.188720703125, 3903.8935546875, 4001.981689453125, 4129.693359375, 4324.59521484375, 4457.34033203125, 4434.46875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -10988,7 +9878,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 8.867597579956055, 19.067598342895508, 22.96759796142578, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -10996,7 +9886,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-31623.7734375, -19185.5078125, -2857.592529296875, 4659.94775390625, 14377.30078125],
+                                        "value": [-31623.7734375, -31471.958984375, -31009.9609375, -30577.63671875, -30210.775390625, -29763.279296875, -29390.611328125, -28958.693359375, -28548.951171875, -28112.646484375, -27712.548828125, -27223.912109375, -26734.759765625, -26304.794921875, -25897.494140625, -25545.544921875, -25172.46875, -24794.716796875, -24398.984375, -24024.40625, -23581.55859375, -23147.20703125, -22686.77734375, -22291.015625, -21844.88671875, -21406.48046875, -20992.23046875, -20531.68359375, -20100.3828125, -19653.509765625, -19185.5078125, -18697.75, -18236.18359375, -17784.9609375, -17298.6875, -16835.24609375, -16370.6025390625, -15902.31640625, -15409.3779296875, -14911.08203125, -14500.8779296875, -13995.298828125, -13492.6279296875, -13013.546875, -12517.77734375, -12019.232421875, -11518.4833984375, -11019.9873046875, -10511.8076171875, -10005.279296875, -9541.7412109375, -9145.6142578125, -8701.52734375, -8253.365234375, -7812.3759765625, -7364.859375, -6894.19873046875, -6421.04150390625, -5934.87548828125, -5406.4541015625, -4882.20166015625, -4357.56005859375, -3920.41650390625, -3389.112060546875, -2857.592529296875, -2287.63623046875, -1762.7816162109375, -1191.6956787109375, -736.2928466796875, -115.14625549316406, 475.825927734375, 1080.568603515625, 1636.2886962890625, 2245.246826171875, 2852.210693359375, 3503.945556640625, 4146.513671875, 4659.94775390625, 5381.3642578125, 6825.09033203125, 7563.8046875, 8292.8740234375, 9004.1416015625, 9772.19140625, 10497.25390625, 11240.568359375, 11972.8271484375, 12682.134765625, 13438.205078125, 14377.30078125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -11009,7 +9899,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.4675978124141693, 2.867597818374634, 3.467597723007202, 5.867597579956055, 6.767597675323486, 10.367597579956055, 11.567597389221191, 11.867597579956055, 14.267598152160645, 14.567597389221191, 17.567598342895508, 18.167598724365234, 18.46759796142578, 22.067598342895508, 23.267597198486328, 24.167598724365234, 25.96759796142578, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -11017,7 +9907,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-14850.7021484375, -15081.578125, -14031.458984375, -14126.697265625, -12609.251953125, -12207.1953125, -10017.0830078125, -9227.896484375, -8657.5595703125, -6737.04541015625, -6699.8740234375, -2403.28955078125, -1702.3050537109375, -579.2833251953125, 4100.29248046875, 6364.71533203125, 7898.1455078125, 9094.73828125, 9506.80859375],
+                                        "value": [-14850.7021484375, -14831.88671875, -15081.578125, -14970.1669921875, -14762.3046875, -14699.3935546875, -14524.41796875, -14471.0732421875, -14267.9443359375, -14219.2607421875, -14031.458984375, -14150.095703125, -14126.697265625, -13950.763671875, -13752.5771484375, -13543.259765625, -13319.125, -13108.43359375, -12985.0068359375, -12715.0908203125, -12609.251953125, -12588.3251953125, -12403.580078125, -12207.1953125, -12029.046875, -11845.01171875, -11596.888671875, -11479.1083984375, -11211.4765625, -11069.2802734375, -11044.076171875, -10864.8701171875, -10604.474609375, -10417.70703125, -10198.0205078125, -10017.0830078125, -9772.6943359375, -9601.2587890625, -9335.6513671875, -9227.896484375, -8657.5595703125, -8483.947265625, -8255.318359375, -8024.94677734375, -7781.47021484375, -7569.658203125, -7297.87255859375, -7019.06298828125, -6737.04541015625, -6699.8740234375, -6264.96826171875, -5811.81640625, -5333.7802734375, -4947.1748046875, -4460.21484375, -4032.6220703125, -3573.21630859375, -3186.771728515625, -2848.3818359375, -2403.28955078125, -2056.373291015625, -1702.3050537109375, -579.2833251953125, -176.79164123535156, 167.67344665527344, 528.3978271484375, 967.8955688476562, 1335.7158203125, 1695.8638916015625, 2098.485595703125, 2455.22998046875, 2815.70751953125, 3229.757080078125, 3590.166748046875, 4100.29248046875, 4682.720703125, 5228.2490234375, 5863.388671875, 6364.71533203125, 7343.54541015625, 7898.1455078125, 8193.9423828125, 8409.3369140625, 8542.2177734375, 8807.537109375, 8960.466796875, 9094.73828125, 9248.7607421875, 9391.0068359375, 9506.80859375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -11030,7 +9920,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 1.667597770690918, 2.867597818374634, 3.167597770690918, 4.367597579956055, 4.967597961425781, 5.267597675323486, 5.867597579956055, 6.167597770690918, 7.967597961425781, 8.567597389221191, 8.867597579956055, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.467597961425781, 12.767598152160645, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 16.96759796142578, 17.267597198486328, 18.167598724365234, 18.46759796142578, 19.96759796142578, 20.267597198486328, 20.567598342895508, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.767597198486328, 25.96759796142578, 26.567598342895508, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -11038,7 +9928,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [32707.857421875, 32721.52734375, 32950.73046875, 32984.828125, 33178.953125, 33349.0390625, 33472.1640625, 33599.20703125, 33910.53125, 33995.8203125, 34186.99609375, 34668.44140625, 34782.796875, 34996.3046875, 35538.30078125, 35670.09765625, 35041.16015625, 35099.0078125, 35260.3515625, 35344.87890625, 35583.03515625, 35537.14453125, 35737.4453125, 35998.26953125, 36214.05078125, 36273.3984375, 33713.36328125, 33795.8515625, 34099.71875, 33953.6328125, 33740.55859375, 33774.3515625, 33644.26171875, 33864.3515625, 33689.8125, 30772.072265625, 30128.833984375, 28960.875, 28492.1015625, 27950.39453125],
+                                        "value": [32707.857421875, 32721.52734375, 32950.73046875, 32924.03125, 32923.71875, 32985.5546875, 32984.828125, 33030.4296875, 33053.91796875, 33166.890625, 33178.953125, 33349.0390625, 33361.1875, 33375.6328125, 33414.3515625, 33472.1640625, 33541.609375, 33599.20703125, 33910.53125, 33953.27734375, 33995.8203125, 34186.99609375, 34228.3359375, 34360.8671875, 34460.57421875, 34529.44921875, 34561.2578125, 34668.44140625, 34706.57421875, 34782.796875, 34996.3046875, 35104.66796875, 35129.04296875, 35175.0703125, 35248.5078125, 35301.91796875, 35414.46875, 35468.68359375, 35538.30078125, 35670.09765625, 35041.16015625, 35058.59375, 35099.0078125, 35260.3515625, 35277.48046875, 35317.61328125, 35330.84375, 35331.4765625, 35344.87890625, 35583.03515625, 35537.14453125, 35737.4453125, 35778.37109375, 35827.54296875, 35885.80859375, 35922.671875, 35934.5, 35998.26953125, 36214.05078125, 36223.66796875, 36281.984375, 36273.3984375, 33713.36328125, 33710.12890625, 33730.55078125, 33730.96875, 33810.0, 33795.8515625, 34099.71875, 33953.6328125, 33927.72265625, 33828.88671875, 33842.0, 33773.359375, 33740.55859375, 33774.3515625, 33644.26171875, 33864.3515625, 33689.8125, 30772.072265625, 30576.484375, 30351.306640625, 30128.833984375, 29801.845703125, 29511.525390625, 29216.587890625, 28960.875, 28759.041015625, 28492.1015625, 27950.39453125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -11051,7 +9941,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 1.9675978422164917, 2.867597818374634, 3.467597723007202, 4.06759786605835, 5.867597579956055, 6.167597770690918, 8.567597389221191, 8.867597579956055, 11.567597389221191, 11.867597579956055, 14.867597579956055, 17.267597198486328, 18.167598724365234, 18.46759796142578, 19.667598724365234, 21.167598724365234, 21.767597198486328, 22.667598724365234, 23.267597198486328, 23.867597579956055, 26.567598342895508, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -11059,7 +9949,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [20256.66015625, 20314.607421875, 20722.251953125, 21163.71875, 21193.828125, 21418.72265625, 21380.908203125, 22477.98828125, 22822.525390625, 24303.46875, 24634.859375, 26229.09765625, 26076.125, 27218.625, 29125.384765625, 29670.970703125, 32247.775390625, 32749.791015625, 32829.54296875, 32652.5625, 32953.6171875, 32978.3515625, 35213.83984375, 35320.734375, 35545.0234375],
+                                        "value": [20256.66015625, 20314.607421875, 20722.251953125, 20843.50390625, 20878.021484375, 21049.009765625, 21069.07421875, 21163.71875, 21162.578125, 21227.751953125, 21193.828125, 21380.65234375, 21418.72265625, 21347.2421875, 21380.908203125, 21590.45703125, 21805.169921875, 22001.72265625, 22085.66796875, 22221.548828125, 22477.98828125, 22822.525390625, 22981.6328125, 23137.65234375, 23362.294921875, 23581.572265625, 23722.01171875, 23934.203125, 24089.123046875, 24303.46875, 24634.859375, 24800.560546875, 24965.75, 25154.7578125, 25334.37109375, 25508.677734375, 25660.068359375, 25835.37890625, 26019.11328125, 26229.09765625, 26076.125, 26207.943359375, 26337.62109375, 26440.4765625, 26540.587890625, 26654.455078125, 26742.314453125, 26833.783203125, 26933.02734375, 27080.046875, 27218.625, 27442.494140625, 27679.0625, 27896.95703125, 28128.580078125, 28378.609375, 28629.16796875, 28863.412109375, 29125.384765625, 29277.15234375, 29477.619140625, 29670.970703125, 32247.775390625, 32413.935546875, 32545.890625, 32677.49609375, 32749.791015625, 32820.4140625, 32824.21484375, 32864.859375, 32865.92578125, 32829.54296875, 32744.517578125, 32652.5625, 32737.837890625, 32837.7109375, 32953.6171875, 32912.5859375, 32978.3515625, 35213.83984375, 35250.48828125, 35247.61328125, 35240.64453125, 35285.96484375, 35301.3125, 35320.33203125, 35325.453125, 35293.6796875, 35320.734375, 35545.0234375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -11072,7 +9962,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 2.867597818374634, 3.467597723007202, 4.367597579956055, 5.267597675323486, 5.56759786605835, 6.167597770690918, 8.267598152160645, 9.167597770690918, 10.667597770690918, 11.267598152160645, 11.567597389221191, 11.867597579956055, 13.967597961425781, 14.267598152160645, 14.567597389221191, 15.167597770690918, 16.067598342895508, 16.96759796142578, 18.167598724365234, 18.46759796142578, 19.667598724365234, 19.96759796142578, 20.267597198486328, 21.167598724365234, 21.767597198486328, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.767597198486328, 26.567598342895508, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -11080,7 +9970,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-30641.271484375, -30624.83984375, -30979.39453125, -30919.546875, -30692.970703125, -30731.33203125, -30117.646484375, -30333.12890625, -29590.4296875, -28575.791015625, -28133.271484375, -27874.7265625, -25563.53125, -25157.767578125, -23968.765625, -23576.396484375, -23570.177734375, -23188.314453125, -22313.41015625, -22230.63671875, -22461.890625, -21404.935546875, -19560.724609375, -18126.791015625, -16812.650390625, -17787.341796875, -17200.78515625, -17177.1875, -17504.693359375, -17632.900390625, -18008.6171875, -17363.439453125, -17446.9296875, -17281.734375, -18226.03515625, -17628.08984375, -16062.912109375, -15382.658203125],
+                                        "value": [-30641.271484375, -30624.83984375, -30979.39453125, -30919.546875, -30692.970703125, -30731.33203125, -30533.775390625, -30518.802734375, -30313.9375, -30314.548828125, -30117.646484375, -30294.765625, -30333.12890625, -30125.193359375, -29912.681640625, -29590.4296875, -29258.318359375, -28929.978515625, -28575.791015625, -28133.271484375, -27947.2421875, -27874.7265625, -27514.171875, -27177.26171875, -26864.048828125, -26583.33203125, -26181.4921875, -25937.123046875, -25563.53125, -25369.88671875, -25350.23046875, -25157.767578125, -24842.3046875, -24664.83984375, -24403.345703125, -24247.037109375, -23968.765625, -23824.759765625, -23576.396484375, -23570.177734375, -23188.314453125, -23076.986328125, -22870.048828125, -22778.9453125, -22617.384765625, -22566.931640625, -22409.595703125, -22313.41015625, -22230.63671875, -22461.890625, -21983.060546875, -21404.935546875, -20737.505859375, -20156.533203125, -19560.724609375, -19086.357421875, -18533.58203125, -18126.791015625, -17797.623046875, -17453.830078125, -17150.361328125, -16812.650390625, -17787.341796875, -17582.333984375, -17466.390625, -17295.533203125, -17200.78515625, -17177.1875, -17504.693359375, -17473.658203125, -17546.001953125, -17632.900390625, -17838.48046875, -18008.6171875, -17865.169921875, -17591.30078125, -17363.439453125, -17446.9296875, -17281.734375, -18226.03515625, -18055.228515625, -17867.556640625, -17628.08984375, -17329.50390625, -17060.216796875, -16798.861328125, -16560.97265625, -16359.3427734375, -16062.912109375, -15382.658203125],
                                         "display": {
                                           "units": "A"
                                         }
@@ -11093,7 +9983,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.3675978183746338, 2.867597818374634, 3.7675979137420654, 4.06759786605835, 5.867597579956055, 8.567597389221191, 11.267598152160645, 13.667597770690918, 14.267598152160645, 14.567597389221191, 16.96759796142578, 18.167598724365234, 19.96759796142578, 21.167598724365234, 21.767597198486328, 22.667598724365234, 23.267597198486328, 24.167598724365234, 26.567598342895508, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -11101,7 +9991,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-13605.94921875, -12648.298828125, -11649.5029296875, -10889.580078125, -10763.248046875, -10998.73828125, -11148.8603515625, -10792.7880859375, -9953.5390625, -9657.4970703125, -9409.91796875, -9866.5556640625, -9685.04296875, -8639.55859375, -7455.4365234375, -6695.8671875, -6053.1748046875, -5378.08935546875, -4454.51416015625, -705.9080200195312, -360.0749816894531],
+                                        "value": [-13605.94921875, -13521.1025390625, -13213.099609375, -13022.125, -12873.0224609375, -12648.298828125, -12475.419921875, -12250.6171875, -12079.6591796875, -11837.7333984375, -11649.5029296875, -11361.009765625, -11087.603515625, -10889.580078125, -10763.248046875, -10819.466796875, -10868.8671875, -10906.74609375, -10939.8525390625, -11009.7041015625, -10998.73828125, -10971.2880859375, -11011.54296875, -11047.6455078125, -11080.466796875, -11094.27734375, -11133.7861328125, -11137.1845703125, -11165.0556640625, -11148.8603515625, -11109.4501953125, -11044.46484375, -11038.828125, -11005.9560546875, -10966.7763671875, -10925.015625, -10891.32421875, -10827.1611328125, -10792.7880859375, -10683.0361328125, -10631.671875, -10514.68359375, -10435.1103515625, -10322.798828125, -10210.8330078125, -10075.81640625, -9953.5390625, -9805.3037109375, -9657.4970703125, -9409.91796875, -9416.2685546875, -9526.658203125, -9628.2138671875, -9696.63671875, -9757.0634765625, -9801.0869140625, -9852.9873046875, -9866.5556640625, -9854.7314453125, -9787.9189453125, -9743.1650390625, -9685.04296875, -9473.2412109375, -9353.720703125, -9206.2099609375, -9051.2412109375, -8869.1962890625, -8639.55859375, -8338.4228515625, -8082.8720703125, -7793.3330078125, -7455.4365234375, -7084.72509765625, -6695.8671875, -6470.35595703125, -6255.23388671875, -6053.1748046875, -5658.3125, -5378.08935546875, -4791.81884765625, -4454.51416015625, -4035.33447265625, -3560.43701171875, -3109.652587890625, -2643.16259765625, -2168.18310546875, -1682.400634765625, -1178.52197265625, -705.9080200195312, -360.0749816894531],
                                         "display": {
                                           "units": "A"
                                         }
@@ -11114,7 +10004,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 3.7675979137420654, 5.867597579956055, 9.167597770690918, 13.367597579956055, 16.96759796142578, 19.067598342895508, 19.96759796142578, 20.267597198486328, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.767597198486328, 26.567598342895508, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -11122,7 +10012,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-35205.64453125, -31311.56640625, -28146.16015625, -22442.55078125, -16248.6904296875, -11653.017578125, -8875.462890625, -8027.0068359375, -7269.49560546875, -5321.095703125, -4745.9755859375, -4558.251953125, -3351.576171875, -3754.5283203125, -5182.400390625, -6007.02490234375],
+                                        "value": [-35205.64453125, -35082.43359375, -34594.05859375, -34259.4296875, -34069.15234375, -33707.86328125, -33516.55078125, -33179.1875, -32953.4140625, -32604.021484375, -32391.83203125, -31944.654296875, -31544.5859375, -31311.56640625, -30987.6171875, -30511.365234375, -30051.431640625, -29594.19921875, -29125.255859375, -28724.40234375, -28146.16015625, -27478.080078125, -26969.1171875, -26485.55859375, -25993.728515625, -25504.33203125, -25100.798828125, -24545.873046875, -24147.779296875, -23617.259765625, -22935.8671875, -22442.55078125, -22053.095703125, -21562.8828125, -21156.22265625, -20646.279296875, -20259.671875, -19775.4765625, -19393.181640625, -18809.17578125, -18323.791015625, -17877.517578125, -17509.201171875, -17045.384765625, -16684.89453125, -16248.6904296875, -15929.623046875, -15586.5751953125, -15244.458984375, -14565.2783203125, -14270.2333984375, -13812.728515625, -13504.7626953125, -13115.39453125, -12799.7529296875, -12394.2255859375, -12097.9794921875, -11653.017578125, -11111.7783203125, -10754.5458984375, -10318.2802734375, -9985.5322265625, -9539.8388671875, -9249.9482421875, -8875.462890625, -8585.357421875, -8302.6162109375, -8027.0068359375, -7269.49560546875, -7075.33349609375, -6786.01953125, -6629.0439453125, -6362.93701171875, -6201.29052734375, -5846.794921875, -5598.60546875, -5321.095703125, -4745.9755859375, -4558.251953125, -3351.576171875, -3422.8125, -3529.92529296875, -3754.5283203125, -4034.907958984375, -4318.2626953125, -4556.5234375, -4749.5830078125, -4908.8251953125, -5182.400390625, -6007.02490234375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -11135,7 +10025,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 4.06759786605835, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 10.967597961425781, 11.267598152160645, 11.567597389221191, 12.167597770690918, 13.367597579956055, 14.267598152160645, 14.567597389221191, 14.867597579956055, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 18.167598724365234, 18.46759796142578, 19.367597579956055, 19.96759796142578, 20.267597198486328, 20.567598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.46759796142578, 25.667598724365234, 26.567598342895508, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -11143,7 +10033,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-11135.5478515625, -11190.0234375, -11841.7109375, -11928.421875, -11793.962890625, -11985.9892578125, -11873.4716796875, -12027.875, -11937.3662109375, -12087.5, -11981.212890625, -12407.2392578125, -12586.84765625, -12499.5908203125, -13072.20703125, -13090.0244140625, -13455.4345703125, -14001.3515625, -14505.416015625, -14490.916015625, -14762.583984375, -14735.4453125, -14943.0556640625, -15448.1005859375, -15824.91015625, -15777.298828125, -16062.029296875, -16208.6220703125, -16102.4228515625, -15719.2236328125, -16219.068359375, -15883.57421875, -14936.9326171875, -14674.841796875, -14598.6806640625, -14742.572265625, -14399.1103515625, -14061.3984375, -14438.6064453125, -13748.5517578125, -13152.4384765625, -13485.6416015625, -13006.248046875, -10934.2216796875, -10514.5615234375, -10543.2587890625, -9988.060546875, -10680.822265625, -9168.5927734375, -5253.5693359375, -2462.38671875, -929.50732421875],
+                                        "value": [-11135.5478515625, -11190.0234375, -11841.7109375, -11928.421875, -11793.962890625, -11985.9892578125, -11873.4716796875, -12027.875, -11937.3662109375, -12087.5, -11981.212890625, -12407.2392578125, -12586.84765625, -12477.396484375, -12499.5908203125, -12666.72265625, -12816.6875, -12955.9189453125, -13072.20703125, -13090.0244140625, -13455.4345703125, -14001.3515625, -14120.0390625, -14200.720703125, -14362.880859375, -14505.416015625, -14490.916015625, -14762.583984375, -14735.4453125, -14943.0556640625, -15448.1005859375, -15553.521484375, -15506.5390625, -15608.9404296875, -15635.5615234375, -15757.2763671875, -15711.2978515625, -15824.91015625, -15777.298828125, -16062.029296875, -16167.1494140625, -16208.6220703125, -16144.361328125, -16157.279296875, -16076.4541015625, -16102.4228515625, -15956.24609375, -15840.18359375, -15719.2236328125, -16219.068359375, -15883.57421875, -15767.138671875, -15502.3134765625, -15363.4267578125, -15079.232421875, -14936.9326171875, -14674.841796875, -14598.6806640625, -14742.572265625, -14399.1103515625, -14294.1123046875, -14061.3984375, -14438.6064453125, -14162.861328125, -13995.943359375, -13748.5517578125, -13408.318359375, -13152.4384765625, -13485.6416015625, -13006.248046875, -12716.173828125, -12310.482421875, -11994.0634765625, -11588.6337890625, -11331.4365234375, -10934.2216796875, -10514.5615234375, -10543.2587890625, -9988.060546875, -10680.822265625, -9953.3251953125, -9168.5927734375, -8205.4287109375, -7237.61669921875, -6201.71337890625, -5253.5693359375, -4357.11572265625, -3467.855712890625, -2462.38671875, -929.50732421875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -11156,7 +10046,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 4.06759786605835, 4.967597961425781, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.767597675323486, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.767598152160645, 10.967597961425781, 11.267598152160645, 11.867597579956055, 13.667597770690918, 14.267598152160645, 14.567597389221191, 15.167597770690918, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 18.167598724365234, 18.46759796142578, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 22.067598342895508, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.767597198486328, 26.567598342895508, 26.867597579956055],
+                                        "value": [0.0, 0.16759781539440155, 0.4675978124141693, 0.7675977945327759, 1.0675978660583496, 1.3675978183746338, 1.667597770690918, 1.9675978422164917, 2.2675979137420654, 2.5675978660583496, 2.867597818374634, 3.167597770690918, 3.467597723007202, 3.7675979137420654, 4.06759786605835, 4.367597579956055, 4.667597770690918, 4.967597961425781, 5.267597675323486, 5.56759786605835, 5.867597579956055, 6.167597770690918, 6.467597961425781, 6.767597675323486, 7.06759786605835, 7.367597579956055, 7.667597770690918, 7.967597961425781, 8.267598152160645, 8.567597389221191, 8.867597579956055, 9.167597770690918, 9.467597961425781, 9.767598152160645, 10.067597389221191, 10.367597579956055, 10.667597770690918, 10.967597961425781, 11.267598152160645, 11.567597389221191, 11.867597579956055, 12.167597770690918, 12.467597961425781, 12.767598152160645, 13.067597389221191, 13.367597579956055, 13.667597770690918, 13.967597961425781, 14.267598152160645, 14.567597389221191, 14.867597579956055, 15.167597770690918, 15.467597961425781, 15.767598152160645, 16.067598342895508, 16.367597579956055, 16.667598724365234, 16.96759796142578, 17.267597198486328, 17.567598342895508, 17.867597579956055, 18.167598724365234, 18.46759796142578, 18.767597198486328, 19.067598342895508, 19.367597579956055, 19.667598724365234, 19.96759796142578, 20.267597198486328, 20.567598342895508, 20.867597579956055, 21.167598724365234, 21.46759796142578, 21.767597198486328, 22.067598342895508, 22.367597579956055, 22.667598724365234, 22.96759796142578, 23.267597198486328, 23.867597579956055, 24.167598724365234, 24.46759796142578, 24.767597198486328, 25.067598342895508, 25.367597579956055, 25.667598724365234, 25.96759796142578, 26.267597198486328, 26.567598342895508, 26.867597579956055],
                                         "display": {
                                           "units": "s"
                                         }
@@ -11164,7 +10054,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [14837.416015625, 14836.1298828125, 15303.689453125, 15247.7431640625, 15046.458984375, 15097.4169921875, 14911.3974609375, 14924.2119140625, 14769.8818359375, 14743.2236328125, 14570.458984375, 14842.1611328125, 14825.50390625, 14556.255859375, 14519.5322265625, 14308.955078125, 14469.66796875, 14782.5869140625, 14578.8154296875, 14572.5478515625, 14445.9521484375, 14529.3271484375, 14405.49609375, 14429.45703125, 14714.4794921875, 14438.5771484375, 14183.390625, 14093.4384765625, 14304.3369140625, 13650.001953125, 13375.0703125, 13655.4609375, 13067.884765625, 11868.99609375, 11728.904296875, 11768.6015625, 11394.0322265625, 11032.857421875, 11970.255859375, 11431.8974609375, 11106.9091796875, 10935.705078125, 11030.2705078125, 10731.279296875, 9631.4990234375, 8967.2919921875, 8795.7685546875, 8464.0419921875, 9945.4921875, 9026.20703125, 7625.5263671875, 7287.63427734375],
+                                        "value": [14837.416015625, 14836.1298828125, 15303.689453125, 15247.7431640625, 15046.458984375, 15097.4169921875, 14911.3974609375, 14924.2119140625, 14769.8818359375, 14743.2236328125, 14570.458984375, 14842.1611328125, 14825.50390625, 14642.689453125, 14556.255859375, 14546.6201171875, 14542.8642578125, 14519.5322265625, 14408.951171875, 14308.955078125, 14469.66796875, 14782.5869140625, 14710.857421875, 14578.8154296875, 14588.625, 14572.5478515625, 14445.9521484375, 14529.3271484375, 14405.49609375, 14429.45703125, 14714.4794921875, 14612.865234375, 14490.0166015625, 14438.5771484375, 14385.419921875, 14352.447265625, 14210.435546875, 14183.390625, 14093.4384765625, 14196.736328125, 14304.3369140625, 14226.8994140625, 14123.5908203125, 13972.529296875, 13863.4638671875, 13803.669921875, 13650.001953125, 13508.921875, 13375.0703125, 13655.4609375, 13320.0556640625, 13067.884765625, 12812.0791015625, 12620.3310546875, 12301.8271484375, 12104.8720703125, 11868.99609375, 11728.904296875, 11768.6015625, 11394.0322265625, 11247.2177734375, 11032.857421875, 11970.255859375, 11759.525390625, 11602.001953125, 11431.8974609375, 11106.9091796875, 10935.705078125, 11030.2705078125, 10731.279296875, 10546.1357421875, 10317.7470703125, 10089.76171875, 9871.9208984375, 9631.4990234375, 9278.8017578125, 8967.2919921875, 8795.7685546875, 8464.0419921875, 9945.4921875, 9591.7880859375, 9319.29296875, 9026.20703125, 8838.255859375, 8519.09375, 8299.0888671875, 8102.3125, 7870.96435546875, 7625.5263671875, 7287.63427734375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12433,7 +11323,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16359780728816986, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 2.2635977268218994, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12441,7 +11331,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [22180.373046875, 22462.87109375, 24106.166015625, 24648.916015625, 25585.771484375, 27120.041015625, 29253.82421875, 31057.740234375, 31544.64453125, 32425.275390625, 34201.8125, 34205.91796875, 33132.703125, 32182.439453125, 30193.056640625],
+                                        "value": [22180.373046875, 22462.87109375, 23319.115234375, 24106.166015625, 24648.916015625, 25585.771484375, 27120.041015625, 28223.439453125, 29253.82421875, 30098.72265625, 31057.740234375, 31544.64453125, 32425.275390625, 34201.8125, 34205.91796875, 33132.703125, 32182.439453125, 30193.056640625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12454,7 +11344,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16359780728816986, 1.0635977983474731, 2.863597869873047, 3.4635977745056152, 4.663597583770752, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12462,7 +11352,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-16080.986328125, -15713.501953125, -11701.9443359375, -2518.496337890625, 772.333740234375, 5357.29248046875, 4380.00146484375, 4058.710693359375, 2420.66357421875],
+                                        "value": [-16080.986328125, -15713.501953125, -14354.0634765625, -13136.7783203125, -11701.9443359375, -10086.0537109375, -8664.412109375, -7091.6044921875, -5533.69384765625, -3942.7216796875, -2518.496337890625, -848.5310668945312, 772.333740234375, 5357.29248046875, 4775.560546875, 4380.00146484375, 4058.710693359375, 2420.66357421875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12475,7 +11365,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16359780728816986, 1.9635977745056152, 2.863597869873047, 3.4635977745056152, 4.663597583770752, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12483,7 +11373,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-34134.5390625, -33667.12109375, -23228.435546875, -16784.494140625, -12179.7744140625, -1184.4356689453125, 8522.8095703125, 12385.443359375],
+                                        "value": [-34134.5390625, -33667.12109375, -32150.44921875, -30294.2265625, -28344.5625, -26693.443359375, -25045.212890625, -23228.435546875, -21256.6640625, -19103.93359375, -16784.494140625, -14362.9560546875, -12179.7744140625, -1184.4356689453125, 2246.4365234375, 5260.56982421875, 8522.8095703125, 12385.443359375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12496,7 +11386,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 1.0635977983474731, 1.3635978698730469, 1.9635977745056152, 2.5635979175567627, 3.163597822189331, 3.4635977745056152, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12504,7 +11394,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-13825.0546875, -13407.6943359375, -11751.7529296875, -9366.2763671875, -7322.76953125, -3980.668212890625, -993.74658203125, 1632.6734619140625, 3297.800048828125, 8114.0537109375, 8838.2275390625, 8719.0087890625, 5877.0458984375],
+                                        "value": [-13825.0546875, -13407.6943359375, -11751.7529296875, -10612.2900390625, -9366.2763671875, -7322.76953125, -5742.498046875, -3980.668212890625, -2482.5693359375, -993.74658203125, 264.0992736816406, 1632.6734619140625, 3297.800048828125, 7255.50244140625, 8114.0537109375, 8838.2275390625, 8719.0087890625, 5877.0458984375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12517,7 +11407,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12525,7 +11415,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [32713.951171875, 33508.94140625, 33460.0, 33969.125, 34192.71875, 34611.9140625, 35505.1484375, 36083.47265625, 37217.58203125, 36015.74609375, 36067.97265625, 34544.96484375, 32575.224609375],
+                                        "value": [32713.951171875, 32795.87109375, 33032.953125, 33253.7421875, 33508.94140625, 33460.0, 33969.125, 34192.71875, 34611.9140625, 34884.984375, 35193.6875, 35505.1484375, 36083.47265625, 37217.58203125, 36015.74609375, 36067.97265625, 34544.96484375, 32575.224609375],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12538,7 +11428,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16359780728816986, 0.7635977864265442, 1.3635978698730469, 1.663597822189331, 2.2635977268218994, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12546,7 +11436,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [19827.041015625, 20379.0234375, 22960.17578125, 24305.19140625, 25765.591796875, 28153.58203125, 30161.974609375, 30621.23046875, 31456.140625, 33968.375, 33946.9609375, 32098.86328125, 31283.02734375, 29349.140625],
+                                        "value": [19827.041015625, 20379.0234375, 21734.1640625, 22960.17578125, 23574.716796875, 24305.19140625, 25765.591796875, 26974.955078125, 28153.58203125, 29126.236328125, 30161.974609375, 30621.23046875, 31456.140625, 33968.375, 33946.9609375, 32098.86328125, 31283.02734375, 29349.140625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12559,7 +11449,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.663597822189331, 1.9635977745056152, 2.5635979175567627, 2.863597869873047, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12567,7 +11457,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-30806.900390625, -30824.994140625, -30566.125, -30629.091796875, -30481.431640625, -27487.556640625, -25466.146484375, -22334.6484375, -21447.849609375, -18876.12890625, -14297.0986328125, -14182.3046875, -16031.4716796875, -15368.998046875, -15465.7119140625],
+                                        "value": [-30806.900390625, -30824.994140625, -30566.125, -30629.091796875, -30481.431640625, -28979.8125, -27487.556640625, -25466.146484375, -23968.8984375, -22334.6484375, -21447.849609375, -20232.708984375, -18876.12890625, -14297.0986328125, -14182.3046875, -16031.4716796875, -15368.998046875, -15465.7119140625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12580,7 +11470,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 1.0635977983474731, 1.3635978698730469, 1.9635977745056152, 2.5635979175567627, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12588,7 +11478,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-14896.6279296875, -14632.84375, -13871.474609375, -11802.9150390625, -11648.2587890625, -12441.5224609375, -12757.08984375, -12057.486328125, -10100.060546875, -8581.5498046875, -2858.14306640625, 1526.6737060546875],
+                                        "value": [-14896.6279296875, -14632.84375, -13871.474609375, -12877.771484375, -11802.9150390625, -11648.2587890625, -11964.5673828125, -12441.5224609375, -12615.1669921875, -12757.08984375, -12591.2822265625, -12279.96484375, -12057.486328125, -10100.060546875, -8581.5498046875, -5647.1884765625, -2858.14306640625, 1526.6737060546875],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12601,7 +11491,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.4635978043079376, 1.3635978698730469, 2.863597869873047, 3.163597822189331, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12609,7 +11499,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [-37648.01171875, -36588.984375, -33079.92578125, -22557.5625, -20952.345703125, -10319.9697265625, -8944.5732421875, -5207.71337890625, -6796.1259765625],
+                                        "value": [-37648.01171875, -37375.28125, -36588.984375, -35448.73828125, -34275.14453125, -33079.92578125, -30831.642578125, -28815.724609375, -26612.455078125, -24666.947265625, -22557.5625, -20952.345703125, -18885.740234375, -10319.9697265625, -8944.5732421875, -5207.71337890625, -6108.34765625, -6796.1259765625],
                                         "display": {
                                           "units": "A"
                                         }
@@ -12643,7 +11533,7 @@
                                       "xValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
+                                        "value": [0.0, 0.16359780728816986, 0.4635978043079376, 0.7635977864265442, 1.0635977983474731, 1.3635978698730469, 1.663597822189331, 1.9635977745056152, 2.2635977268218994, 2.5635979175567627, 2.863597869873047, 3.163597822189331, 3.4635977745056152, 4.663597583770752, 4.963597774505615, 5.2635979652404785, 5.563597679138184, 5.863597869873047],
                                         "display": {
                                           "units": "s"
                                         }
@@ -12651,7 +11541,7 @@
                                       "yValues": {
                                         "type": "array",
                                         "element_type": "float32",
-                                        "value": [14664.8798828125, 14710.775390625, 14487.1875, 14602.0576171875, 14276.4462890625, 13541.44921875, 13781.931640625, 13271.087890625, 12824.67578125, 12587.548828125, 11609.7900390625, 10840.65625, 8328.6875, 7462.07666015625, 6228.59619140625, 3929.83935546875, 2882.36083984375],
+                                        "value": [14664.8798828125, 14710.775390625, 14487.1875, 14602.0576171875, 14276.4462890625, 13541.44921875, 13781.931640625, 13472.46875, 13271.087890625, 12824.67578125, 12587.548828125, 11609.7900390625, 10840.65625, 8328.6875, 7462.07666015625, 6228.59619140625, 3929.83935546875, 2882.36083984375],
                                         "display": {
                                           "units": "A"
                                         }

@@ -95,6 +95,12 @@ Decisions (derived from the mock, to be confirmed by the PSPS team):
   setup_pulse_data_from_db.m:26,31; limits 45 kA CS / 48-55 kA PF,
   pcs@aa217bc modules/CLA_CCS/CLA_CCS_ext/CLA_CCS_loadtp.m:16); the PSPS side does
   not use IMAS conventions;
+  converter route: per segment the PS.xml ``CSPF_curr_ref`` POINTs that the PSC
+  converter writes (``export_psc_config.segment_references``, user decision of
+  2026-11-30: every ``--coil-run`` slice of the segment, else the constant
+  ``psc.references.CSPF_curr_ref``; a hard segment without run holds in PS.xml and
+  gets placeholders here), components CS3U..PF4 -> the nine circuits, PF5/PF6 to the
+  extended file;
 * gap slots: the six ``shape_control.4.gaps`` slots (ids gap01..gap06) take, per
   segment, the six components of the PSC reference ``Gaps_ref`` that the converter
   writes into PS.xml (``export_psc_config.segment_references``: the ``--coil-run``
@@ -136,13 +142,13 @@ import json
 import math
 import re
 import uuid
-import warnings
 from pathlib import Path
 
 import numpy as np
 import yaml
 
 from .export_psc_config import (
+    COIL_REF,
     RUN_REFS,
     coil_trajectories,
     event_moves,
@@ -621,15 +627,22 @@ def design_from_two_file_paths(
     )
 
 
-def design_from_pulse_design(design, sources=None, runs=None, read=None) -> dict:
+def design_from_pulse_design(
+    design, sources=None, runs=None, read=None, read_ip=None
+) -> dict:
     """Intermediate design from an ``ip_waveform_export`` PulseDesign (converter YAML).
 
     Carries the Ip waveform, the segments (watchdog transitions), the PROPOSED
     ``events``/``exception_handling`` blocks and the constant ``psc.references``
-    CSPF_curr_ref held over the timed segments, the per-segment ``Rpl_ref``,
-    ``Zpl_ref`` and ``Gaps_ref`` of PS.xml (``segment_references``; ``runs``/``read`` as the
-    converter's ``--coil-run``, ``coil_trajectories``) and the ``modes:`` library and
-    per-segment MCLS windows re-read from the converter YAML (``sources``).
+    per-segment ``CSPF_curr_ref`` (PCS frame), ``Rpl_ref``, ``Zpl_ref`` and ``Gaps_ref``
+    of PS.xml (``segment_references``; ``runs``/``read`` as the converter's
+    ``--coil-run``, ``coil_trajectories``: every run slice of the segment, else the
+    constant ``psc.references``; a hard segment without run has none, PS.xml holds) with
+    their provenance ``coil_runs``, and the ``modes:`` library and per-segment MCLS windows
+    re-read from the converter YAML (``sources``). Without ``events`` /
+    ``exception_handling`` (no PS.xml) the constant CSPF_curr_ref is held over the timed
+    segments instead. A ``from_entry`` hard segment with a run takes its entry value from
+    ``read_ip`` (prescribed run |Ip| at t0, default ``run_ip``) into ``entry_ip``.
     """
     wf = design.waveform
     waves = {wf.ids_path: (np.asarray(wf.time, float), np.asarray(wf.value, float))}
@@ -640,11 +653,11 @@ def design_from_pulse_design(design, sources=None, runs=None, read=None) -> dict
     def const(val):
         return np.asarray(win, float), np.asarray([float(val), float(val)])
 
-    if "CSPF_curr_ref" in refs:
-        for k, c in enumerate(refs["CSPF_curr_ref"]["value"], 1):
-            waves[COIL.format(k=k)] = const(c)
     lib, seg_modes = _raw_modes(sources)
     spec = parse_psc(design) if design.events and design.exception_handling else None
+    if COIL_REF in refs and not spec:
+        for k, c in enumerate(refs[COIL_REF]["value"], 1):
+            waves[COIL.format(k=k)] = const(c)
     coil = coil_trajectories(design, spec, runs, read) if spec and runs else {}
     seg_refs = {  # as written in PS.xml (value strings parsed back)
         n: {
@@ -653,7 +666,7 @@ def design_from_pulse_design(design, sources=None, runs=None, read=None) -> dict
                 [json.loads(v) if isinstance(v, str) else float(v) for _, v in p],
             )
             for r, p in refs.items()
-            if r in RUN_REFS
+            if r in RUN_REFS or r == COIL_REF
         }
         for n, refs in (segment_references(design, spec, coil) if spec else {}).items()
     }
@@ -672,6 +685,22 @@ def design_from_pulse_design(design, sources=None, runs=None, read=None) -> dict
     stop = next(
         ({"name": s.name, "id": s.id} for s in design.segments if s.is_stop), None
     )
+    start = {s.name: s.start for s in timed}
+    coil_runs = {
+        n: {
+            "run": str(run),
+            "t0": start[n] if t0 is None else float(t0),
+            "covered_s": coil[n][0][COIL_REF][-1][0],
+        }
+        for n, (run, t0) in (runs or {}).items()
+        if n in coil
+    }
+    entry = {h.name for h in spec.hard if h.from_entry} if spec else set()
+    entry_ip = {  # a hard segment's run always has its t0 (coil_trajectories)
+        n: (ip, float(t0))
+        for n, (run, t0) in (runs or {}).items()
+        if n in entry and (ip := (read_ip or run_ip)(run, float(t0))) is not None
+    }
     return {
         "name": design.name,
         "pulse": design.globals.get("pulse"),
@@ -681,6 +710,8 @@ def design_from_pulse_design(design, sources=None, runs=None, read=None) -> dict
         "groups": {},
         "segments": segs,
         "segment_refs": seg_refs,
+        "coil_runs": coil_runs,
+        "entry_ip": entry_ip,
         "stop": stop,
         "mode_library": lib,
         "events": design.events,
@@ -720,33 +751,6 @@ def _raw_modes(sources) -> tuple[dict, dict]:
 
 
 # --------------------------------------------------------------------------- coil currents of a run
-#: max deviation of a reduced coil waveform: max(COIL_TOL_REL x its range in the
-#: segment, COIL_TOL_A)
-COIL_TOL_REL, COIL_TOL_A = 0.005, 50.0
-
-
-def reduce_pwl(
-    t: np.ndarray, y: np.ndarray, tol: float
-) -> tuple[np.ndarray, np.ndarray]:
-    """Subset of (t, y), ends kept, whose linear interpolation stays within tol of every y.
-
-    Greedy: from each kept point, the farthest next point that keeps the error <= tol.
-    """
-    keep = [0]
-    while keep[-1] < len(t) - 1:
-        i, j = keep[-1], len(t) - 1
-        while (
-            j > i + 1
-            and np.abs(
-                np.interp(t[i : j + 1], t[[i, j]], y[[i, j]]) - y[i : j + 1]
-            ).max()
-            > tol
-        ):
-            j -= 1
-        keep.append(j)
-    return t[keep], y[keep]
-
-
 def circuit_currents(run_dir) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     """(time, {COILS name: conductor current in A, IMAS sign}) of <run_dir>/out_nice pf_active.
 
@@ -801,58 +805,6 @@ def run_ip(run_dir, t0: float) -> float | None:
         nums = re.findall(r"[-+.\de]+", k.group(1).replace("np.float64", ""))
         t, ip = np.asarray(nums, float).reshape(-1, 2).T
     return 1e6 * abs(float(np.interp(t0, t, ip)))
-
-
-def coil_currents_from_runs(
-    design: dict, runs: dict, read=circuit_currents, read_ip=run_ip
-) -> dict:
-    """Copy of design whose coil references in the segments of ``runs`` come from a run.
-
-    ``runs``: segment name -> (run dir, run time of segment t = 0, None = the design
-    start of a nominal segment). The run's circuit currents over the segment, reduced
-    by ``reduce_pwl`` (tolerance COIL_TOL_REL / COIL_TOL_A), become overlays of the
-    segment (exception segments: ``design["overlays"]``); provenance in
-    ``design["coil_runs"]``, written to the extended file only. A run that ends before
-    the segment end gives waveforms ending at its last slice (``covered_s``, warning):
-    nothing is extrapolated. A ``from_entry`` hard segment takes its entry value from
-    ``read_ip`` (prescribed run |Ip| at t0, ``run_ip``) into ``design["entry_ip"]``.
-    """
-    out = copy.deepcopy(design)
-    nominal = {s["name"]: s for s in out["segments"]}
-    excs = {e["name"]: e for e in _exceptions(out)}
-    for name, (run, t0) in runs.items():
-        seg = nominal.get(name)
-        if seg:
-            dur, overlay = seg["end"] - seg["start"], seg["overlay"]
-            t0 = seg["start"] if t0 is None else float(t0)
-        else:
-            dur, t0 = _duration(excs[name]), float(t0)
-            overlay = out.setdefault("overlays", {}).setdefault(name, {})
-            if excs[name].get("from_entry") and (ip := read_ip(run, t0)) is not None:
-                out.setdefault("entry_ip", {})[name] = (ip, t0)
-        t, cur = read(run)
-        stats = {}
-        for k, n in enumerate(COILS, 1):
-            x, y = (np.asarray(a) for a in cut(t, cur[n], t0, t0 + dur))
-            if not x.size or x[0] > TOL:
-                raise ValueError(
-                    f"run {run} does not cover the start of segment {name}"
-                )
-            tol = max(COIL_TOL_REL * float(np.ptp(y)), COIL_TOL_A)
-            xr, yr = reduce_pwl(x, y, tol)
-            overlay[COIL.format(k=k)] = [{"time": list(xr), "value": list(yr)}]
-            stats[n.lower()] = (len(xr), float(np.abs(np.interp(x, xr, yr) - y).max()))
-        if x[-1] < dur - TOL:
-            warnings.warn(
-                f"{name}: run {run} covers {x[-1]:g} of {dur:g} s", stacklevel=2
-            )
-        out.setdefault("coil_runs", {})[name] = {
-            "run": str(run),
-            "t0": t0,
-            "covered_s": float(x[-1]),
-            "stats": stats,
-        }
-    return out
 
 
 # --------------------------------------------------------------------------- cutting
@@ -1268,12 +1220,12 @@ def _setpoint_value(
         }
     )
     circuits = {}
-    for c in CIRCUITS:
-        circuits[c] = wf(  # PCS native frame: -I_IMAS, conductor current in A
-            COIL.format(k=COILS.index(c.upper()) + 1),
-            "A",
-            f"waveforms_by_circuit.{c}",
-            IMAS_TO_PCS_CURRENT_SIGN,
+    for c in CIRCUITS:  # PCS native frame, conductor current in A
+        path = COIL.format(k=COILS.index(c.upper()) + 1)
+        xy = _coil_xy(design, seg, c)
+        used.add(path)
+        circuits[c] = (
+            _wave_node(xy, "A") if xy else wf(path, "A", f"waveforms_by_circuit.{c}")
         )
 
     def catalogue(cat: dict) -> dict:
@@ -1478,6 +1430,17 @@ def _seg_wave(design: dict, seg: dict, path: str):
         x, y = cut(*design["waveforms"][path], seg["start"], seg["end"])
         return (x, y) if x else None
     return None
+
+
+def _coil_xy(design: dict, seg: dict, c: str):
+    """(x segment-relative, y) of circuit c, PCS frame, A: the segment's PS.xml
+    CSPF_curr_ref (``segment_refs``), else the design waveform (IMAS sign, negated);
+    None without either."""
+    k = COILS.index(c.upper())
+    if r := design.get("segment_refs", {}).get(seg["name"], {}).get(COIL_REF):
+        return r[0], [row[k] for row in r[1]]
+    xy = _seg_wave(design, seg, COIL.format(k=k + 1))
+    return xy and (xy[0], [IMAS_TO_PCS_CURRENT_SIGN * v for v in xy[1]])
 
 
 def _units_of(path: str) -> str:
@@ -1956,7 +1919,7 @@ def _extended(
         out = {}
         for c in EXTRA_CIRCUITS:
             path = COIL.format(k=COILS.index(c.upper()) + 1)
-            xy = _seg_wave(design, seg, path)
+            xy = _coil_xy(design, seg, c)
             if xy is None:
                 unf.add(
                     f"waveforms_by_circuit.{c}",
@@ -1965,9 +1928,7 @@ def _extended(
                     "in this segment",
                     seg["name"],
                 )
-            out[c] = _wave_node(
-                xy, "A", IMAS_TO_PCS_CURRENT_SIGN, seg["end"] - seg["start"]
-            )
+            out[c] = _wave_node(xy, "A", duration=seg["end"] - seg["start"])
         return out
 
     # nominal segments: order, role, successor, exit, PSC id; Ip reference; pf5/pf6
@@ -2039,7 +2000,7 @@ def _extended(
                 }
             ),
             "transitions": [],
-            "overlay": dict(design.get("overlays", {}).get(seg_name, {})),
+            "overlay": {},
         }
         pdesign = dict(
             design, waveforms={}, segments=[pseudo], ip_upper_A=_ip_upper_A(design)
@@ -2052,8 +2013,8 @@ def _extended(
         ]
         pf = {}
         for c in EXTRA_CIRCUITS:
-            xy = _seg_wave(pdesign, pseudo, COIL.format(k=COILS.index(c.upper()) + 1))
-            pf[c] = _wave_node(xy, "A", IMAS_TO_PCS_CURRENT_SIGN, dur)
+            xy = _coil_xy(pdesign, pseudo, c)
+            pf[c] = _wave_node(xy, "A", duration=dur)
             if xy is None:
                 ph.append(f"waveforms_by_circuit.{c}")
         _add_ip_and_pf56(value["value"], ip, _ip_ids(value["value"]), pf, [])
@@ -2251,21 +2212,6 @@ def _extended(
                     "run": _str(r["run"]),
                     "run_time_at_segment_start_s": _node("float64", r["t0"]),
                     "covered_until_s": _node("float64", r["covered_s"]),
-                    "max_error_rule": _str(
-                        f"max({COIL_TOL_REL * 100:g} % of the circuit range in the "
-                        f"segment, {COIL_TOL_A:g} A)"
-                    ),
-                    "circuits": _struct(
-                        {
-                            c: _struct(
-                                {
-                                    "points": _node("int32", p),
-                                    "max_error_A": _f32_units(err, "A"),
-                                }
-                            )
-                            for c, (p, err) in r["stats"].items()
-                        }
-                    ),
                 }
             ),
         )

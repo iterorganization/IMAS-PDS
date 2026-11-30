@@ -421,7 +421,7 @@ repository script `docs/psps/work_notes/test11_story_results/json_make_test12_dt
 `eof_rampdown=<T1 run>@119.55`), `--coil-run prem_term_slow=<T1 run>@134.55` (was `eof_termination=`) with `<T1 run>` =
 `cases/runs/inverse_convergence_105073_T1_eof_chain_psibtorax_20261123_110814`, and `--coil-run prem_term_fast=cases/runs/inverse_convergence_105073_T3_z_exc_termination_psibtorax_20261124_011648@130.654`
 (was `ip_termination=`)). Segment 41 in these files: Ip written
-from the T3 entry value 12.7367 MA (prescribed Ip knot of T3 at 130.654 s, from_entry; an earlier 12.6035 MA, interpolated from the NICE slices across the Ip kink, is SUPERSEDED) to 0 at 2 MA/s (6.37 s), held to 8.05 s, coil currents of T3 only up to 5.86 of 8.05 s; details in
+from the T3 entry value 12.7367 MA (prescribed Ip knot of T3 at 130.654 s, from_entry; an earlier 12.6035 MA, interpolated from the NICE slices across the Ip kink, is SUPERSEDED) to 0 at 0.3 MA/s in 42.46 s, held to the watchdog, segment length 50.83 s (values of the extended JSON, 2026-11-30), coil currents of T3 only up to 5.86 s of the segment; details in
 `README_json.md` of that folder.
 Gaps (2026-11-30): `shape_control.4.gaps` gap01..gap06 of the four JSONs = the PS.xml `Gaps_ref` of each segment (the
 `--coil-run` trajectories in the `_coilff` files, equal to PS.xml at float32 precision in all six run segments; the constant
@@ -431,8 +431,15 @@ Rpl/Zpl and coilff only (2026-11-30): `shape_control.1` rcentroid / zcentroid = 
 (m, current centre of the inverse run's equilibrium, machine R/Z as IMAS writes it, no sign change; equal to PS.xml at float32 in
 the six run segments; z_hold placeholders), no longer the constant `psc.references`; their unfilled entries are gone. The two
 psps-dto files without coil currents were deleted; the `_coilff` pair was regenerated (`parse-psps-file -v -f` Succes for both,
-psc_config/ and the RefGen file identical). Known difference: `waveforms_by_circuit` holds the run currents reduced by
-`reduce_pwl` (up to 0.23 kA from the PS.xml `CSPF_curr_ref` POINTs, which keep every run slice).
+psc_config/ and the RefGen file identical). Known difference (SUPERSEDED the same day, next paragraph): `waveforms_by_circuit`
+held the run currents reduced by `reduce_pwl` (up to 0.23 kA from the PS.xml `CSPF_curr_ref` POINTs, which keep every run slice).
+Coil currents aligned with PS.xml (2026-11-30, user decision): `waveforms_by_circuit` (cs3u ... pf4; extended file also pf5/pf6)
+= per segment the PS.xml `CSPF_curr_ref` POINTs (PCS frame, conductor current in A, every run slice; the constant
+`psc.references.CSPF_curr_ref` in a nominal segment without run; z_hold and STOP placeholders, PS.xml holds there); `reduce_pwl`
+removed. Knots per segment now PS.xml = JSON: flattop 7, rampdown 13, eof_rampdown_a 27, eof_rampdown_b 27, prem_term_slow 90,
+prem_term_fast 18 (before: 6, 9, 10, 5, 5, 8 for cs1). Regenerated with the six `--coil-run`: equal to PS.xml at float32 for every
+circuit, Rpl/Zpl and gap in all six run segments; `parse-psps-file -v -f` Succes for both; psc_config/ and the RefGen file
+byte-identical; `pds_additional.coil_current_runs` lost its `max_error_rule` and per-circuit `circuits` statistics.
 
 Renamed 2026-11-24: the PDS "priority levels" (`exception_handling.levels`) are now `exception_handling.escalation`
 (PDS design rank 0 nominal ... 4 STOP; an event only moves to a higher escalation), to keep them apart from the PSC

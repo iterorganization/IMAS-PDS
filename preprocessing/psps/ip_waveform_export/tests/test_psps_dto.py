@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 from ip_waveform_export import load_design
 from ip_waveform_export.cut import cut_design
-from ip_waveform_export.export_psc_config import write_psc_config
+from ip_waveform_export.export_psc_config import COIL_REF, write_psc_config
 from ip_waveform_export.export_psps_dto import (
     ARRAY_ELEMENT_TYPES,
     COILS,
@@ -34,10 +34,8 @@ from ip_waveform_export.export_psps_dto import (
     _str,
     _struct,
     build_dto,
-    coil_currents_from_runs,
     design_from_pulse_design,
     design_from_two_file,
-    reduce_pwl,
     run_ip,
     strip_extensions,
     type_signature,
@@ -520,8 +518,9 @@ def test_design_gap_waveforms_never_fill_a_slot() -> None:
 
 
 def test_shape_slots_equal_the_ps_xml_references_per_segment(tmp_path) -> None:
-    """rcentroid / zcentroid / gap01..gap06 = PS.xml Rpl_ref / Zpl_ref / Gaps_ref of the
-    segment: --coil-run trajectory, else the constant."""
+    """rcentroid / zcentroid / gap01..gap06 / waveforms_by_circuit (extended: + pf5, pf6)
+    = PS.xml Rpl_ref / Zpl_ref / Gaps_ref / CSPF_curr_ref of the segment: --coil-run
+    trajectory, else the constant."""
     from psxml_rules import parse_psxml
     from test_psc_config import T_CUT, _coil_run, _variant
 
@@ -555,13 +554,18 @@ def test_shape_slots_equal_the_ps_xml_references_per_segment(tmp_path) -> None:
                 (sc1["zcentroid"], "Zpl_ref", None),
             ]
             slots += [(g["waveform"], "Gaps_ref", i) for i, g in enumerate(seg_gaps)]
+            circ = setpoint_value(by_name(ext)[p["name"]["value"]])
+            circ = circ["waveforms_by_circuit"]["value"]  # 11 circuits incl. pf5/pf6
+            slots += [(circ[n.lower()], COIL_REF, k) for k, n in enumerate(COILS)]
             for node, r, i in slots:
                 pts, w = trajs[r]["points"], node["value"]
                 assert w["xValues"]["value"] == pytest.approx([x for x, _ in pts])
                 assert w["yValues"]["value"] == pytest.approx(
                     [y if i is None else y[i] for _, y in pts]
                 )
-                assert w["yValues"]["display"] == {"units": "m"}
+                assert w["yValues"]["display"] == {
+                    "units": "A" if r == COIL_REF else "m"
+                }
         assert (
             len(ps["flat-top"]["Zpl_ref"]["points"]) > 2
             if runs
@@ -571,7 +575,7 @@ def test_shape_slots_equal_the_ps_xml_references_per_segment(tmp_path) -> None:
         assert not [
             u
             for u in unfilled(ext)
-            if "shape_control.1" in u["field"] or "gaps" in u["field"]
+            if any(f in u["field"] for f in ("shape_control.1", "gaps", "circuit"))
         ]
 
 
@@ -1538,25 +1542,23 @@ def test_written_files_pass_parse_psps_file(case: str, tmp_path: Path) -> None:
         assert "Succes:" in text and "FAILED" not in text, (path.name, text[:300])
 
 
-def test_reduce_pwl_keeps_the_kinks_within_tolerance() -> None:
-    t = np.arange(11.0)
-    y = np.where(t < 4, 10 * t, 40 - 5 * (t - 4)) + np.where(t == 7, 0.4, 0.0)
-    tr, yr = reduce_pwl(t, y, 0.5)
-    assert list(tr) == [0, 4, 10]
-    assert np.abs(np.interp(t, tr, yr) - y).max() <= 0.5
-
-
-def test_coil_currents_from_runs_fill_nominal_and_exception_segments() -> None:
-    """Nominal segment: run currents at the design start (strict file: only the
-    circuit values change); exception segment: run time given; provenance extended only."""
+def test_coil_currents_of_runs_keep_every_slice_in_nominal_and_hard_segments() -> None:
+    """Run currents (PCS frame) at every run slice of the segment, as PS.xml: nominal at the
+    design start (strict file: only the circuits change), hard segment at its @T0;
+    a run ending inside the segment ends there (no extrapolation, coverage recorded);
+    provenance extended only."""
     base = pulse_design_route()
-    t = np.arange(0.0, 200.0, 5.0)
-    cur = {n: 1e3 * (k + 1) + 10.0 * k * t for k, n in enumerate(COILS)}
-    design = coil_currents_from_runs(
-        base,
-        {"flat-top": ("runA", None), "z_hold": ("runB", 150.0)},
-        read=lambda run: (t, cur),
-    )
+    seg = base["segments"][0]
+    t = np.arange(0.0, seg["end"] - 3.0, 2.5)
+    cur = {n: 1e3 * (k + 1) + 10.0 * k * t**2 for k, n in enumerate(COILS)}
+    runs = {"flat-top": ("runA", None), "ip_termination": ("runB", 50.0)}
+    with pytest.warns(UserWarning, match="covers"):
+        design = design_from_pulse_design(
+            load_design(TOOL / "examples" / "ip_105073_psc.yaml"),
+            None,
+            runs,
+            lambda run: (t, cur),
+        )
     dto0, _ = build_dto(base)
     dto, ext = build_dto(design)
     assert strip_extensions(ext) == dto
@@ -1564,48 +1566,30 @@ def test_coil_currents_from_runs_fill_nominal_and_exception_segments() -> None:
     assert {k: x for k, x in v.items() if k != "waveforms_by_circuit"} == {
         k: x for k, x in v0.items() if k != "waveforms_by_circuit"
     }
-    seg = design["segments"][0]
-    for val, t0 in (
-        (v, seg["start"]),
-        (setpoint_value(by_name(ext)["z_hold"]), 150.0),
+    for val, t0, end in (
+        (v, seg["start"], t[-1]),
+        (setpoint_value(by_name(ext)["ip_termination"]), 50.0, 52.5),
     ):
         circ = val["waveforms_by_circuit"]["value"]
-        for n in COILS:
-            if n.lower() not in circ:
-                continue
+        for n in COILS[: len(circ)]:
             w = circ[n.lower()]["value"]
             x = np.asarray(w["xValues"]["value"])
-            assert x[0] == 0 and len(x) == 2  # linear in time: two points
+            inner = t[(t > t0) & (t < min(end, t[-1]))] - t0
+            assert x == pytest.approx([0.0, *inner, end - t0])
             np.testing.assert_allclose(
                 w["yValues"]["value"],
                 IMAS_TO_PCS_CURRENT_SIGN * np.interp(x + t0, t, cur[n]),
                 rtol=RTOL,
             )
-    runs = additional(ext)["coil_current_runs"]["value"]
-    assert list(runs) == ["flat-top", "z_hold"]
-    assert runs["z_hold"]["value"]["run_time_at_segment_start_s"]["value"] == 150.0
-    assert "coil_current_runs" not in json.dumps(dto)
-
-
-def test_coil_currents_from_a_run_ending_inside_the_segment() -> None:
-    """Waveforms end at the run's last slice (no extrapolation), coverage recorded."""
-    base = pulse_design_route()
-    seg = base["segments"][0]
-    half = (seg["end"] - seg["start"]) / 2
-    t = np.linspace(seg["start"], seg["start"] + half, 5)
-    with pytest.warns(UserWarning, match="covers"):
-        design = coil_currents_from_runs(
-            base,
-            {"flat-top": ("runA", None)},
-            read=lambda run: (t, dict.fromkeys(COILS, t)),
-        )
-    _, ext = build_dto(design)
-    circ = segment_values(ext)[0][1]["waveforms_by_circuit"]["value"]
-    assert all(
-        w["value"]["xValues"]["value"][-1] == pytest.approx(half) for w in circ.values()
+    runs_x = additional(ext)["coil_current_runs"]["value"]
+    assert list(runs_x) == ["flat-top", "ip_termination"]
+    r = runs_x["flat-top"]["value"]
+    assert r["covered_until_s"]["value"] == pytest.approx(t[-1] - seg["start"])
+    assert (
+        runs_x["ip_termination"]["value"]["run_time_at_segment_start_s"]["value"]
+        == 50.0
     )
-    run = additional(ext)["coil_current_runs"]["value"]["flat-top"]["value"]
-    assert run["covered_until_s"]["value"] == pytest.approx(half)
+    assert "coil_current_runs" not in json.dumps(dto)
 
 
 def test_event_transitions_and_escalation_follow_the_psc_behaviour_tree(
@@ -1679,20 +1663,26 @@ def test_story_every_mode_has_an_ip_window() -> None:
     assert set(map(tuple, win.values())) == {((5_000_000, 16_000_000),)}
 
 
-def test_from_entry_hard_segment_ramps_from_the_coil_run_entry_value() -> None:
+def test_from_entry_hard_segment_ramps_from_the_coil_run_entry_value(tmp_path) -> None:
     """from_entry: Ip from the run |Ip| at t0 to 0 at the design rate (15.25 MA / 2 s),
     held to the watchdog 2.5 s; unfilled lists only the waveforms left as placeholders."""
-    base = pulse_design_route()
-    (h,) = [
-        h for h in base["exception_handling"]["hard"] if h["name"] == "ip_termination"
-    ]
-    h["from_entry"] = True
+    from test_psc_config import _variant
+
+    def mutate(doc):
+        (h,) = [
+            h
+            for h in doc["exception_handling"]["hard"]
+            if h["name"] == "ip_termination"
+        ]
+        h.update(from_entry=True, entry_rule="Step")
+
     t = np.arange(0.0, 200.0, 5.0)
-    design = coil_currents_from_runs(
-        base,
+    design = design_from_pulse_design(
+        _variant(tmp_path, mutate),
+        None,
         {"ip_termination": ("runT", 150.0)},
-        read=lambda run: (t, dict.fromkeys(COILS, t)),
-        read_ip=lambda run, t0: 12.2e6,
+        lambda run: (t, dict.fromkeys(COILS, t)),
+        lambda run, t0: 12.2e6,
     )
     _, ext = build_dto(design)
     seg = by_name(ext)["ip_termination"]

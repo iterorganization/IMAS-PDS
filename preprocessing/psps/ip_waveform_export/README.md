@@ -172,6 +172,11 @@ PDS gaps 3, 8, 15, 21, 25, 48 (1-based `boundary.gap` index); design `position_c
 `pds_additional` only, and the `gap_slots=` override is gone.
 `shape_control.1` rcentroid / zcentroid likewise = the PS.xml `Rpl_ref` / `Zpl_ref` of the segment (m, machine R/Z as
 in the IMAS equilibrium, no sign change); design current-centroid waveforms go to `pds_additional` only.
+Coil currents (2026-11-30, user decision): on the converter route `waveforms_by_circuit` (and the extended `pf5`/`pf6`) =
+per segment the PS.xml `CSPF_curr_ref` POINTs (PCS frame, A; components CS3U ... PF4 -> the nine circuits, PF5/PF6 extended
+only): every `--coil-run` slice of the segment, else the constant `psc.references.CSPF_curr_ref`; a hard segment without run
+holds in PS.xml and gets placeholders. The former `reduce_pwl` thinning and the second read of each run are gone;
+`pds_additional.coil_current_runs` keeps run, run time at the segment start and coverage.
 
 **pulse_schedule IDS** (`<out-dir>/ids`, HDF5) (D12). The DD version is selectable with
 `--dd-version` (else `globals.dd_version`, else 4.0.0, the version PDS uses). The Ip node is

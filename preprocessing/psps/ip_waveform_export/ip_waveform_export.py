@@ -204,10 +204,6 @@ def main(argv: list[str] | None = None) -> int:
         dto_design = design_from_pulse_design(
             design, {args.yaml: "converter YAML"}, runs or None
         )
-        if runs:
-            from ip_waveform_export.export_psps_dto import coil_currents_from_runs
-
-            dto_design = coil_currents_from_runs(dto_design, runs)
         for p in write_psps_dto(dto_design, out):
             print("PSPS DTO   :", p)
     if args.ids:
