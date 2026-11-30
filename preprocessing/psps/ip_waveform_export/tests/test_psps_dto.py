@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from ip_waveform_export import load_design
+from ip_waveform_export.cut import cut_design
+from ip_waveform_export.export_psc_config import write_psc_config
 from ip_waveform_export.export_psps_dto import (
     ARRAY_ELEMENT_TYPES,
     COILS,
@@ -354,13 +356,6 @@ def test_waveform_round_trip_and_circuit_map() -> None:
             "pf3",
             "pf4",
         }
-    # overlay replaces gap01 in the flat-top segment
-    gap01 = values[2][1]["shape_control"]["value"]["4"]["value"]["parameters"]["value"][
-        "gaps"
-    ]
-    assert gap01["value"][0]["value"]["waveform"]["value"]["yValues"][
-        "value"
-    ] == pytest.approx([0.15, 0.15])
     assert "_psps_dto_extended.json" in props(dto)["description"]["value"]
 
 
@@ -508,43 +503,85 @@ def _with_gaps(ks) -> dict:
     return design
 
 
-@pytest.mark.parametrize("override", [None, (1, 2, 3, 4, 5, 6)])
-def test_gap_slot_i_takes_pds_gap_of_the_slot_map(override) -> None:
-    """Slot gap0{i+1} = PDS gap PSPS_GAP_SLOTS[i] (or the override); others: no slot."""
+def test_design_gap_waveforms_never_fill_a_slot() -> None:
+    """The pulse_schedule gaps go to pds_additional, one entry per nominal segment."""
     assert PSPS_GAP_SLOTS == (3, 8, 15, 21, 25, 48)
-    slots = PSPS_GAP_SLOTS if override is None else override
-    design = _with_gaps(sorted(set(PSPS_GAP_SLOTS) | {1, 2, 4, 5, 6, 7}))
-    dto, ext = (
-        build_dto(design) if override is None else build_dto(design, gap_slots=override)
-    )
-    for seg_gaps in _gap_waveforms(dto):
-        assert [g["id"]["value"] for g in seg_gaps] == [
-            f"gap{i:02d}" for i in range(1, 7)
-        ]
-        for i, g in enumerate(seg_gaps):
-            y = g["waveform"]["value"]["yValues"]["value"]
-            assert y and y == pytest.approx([0.01 * slots[i]] * len(y))
-    unused = {k for k in (1, 2, 3, 4, 5, 6, 7, 8, 15, 21, 25, 48) if k not in slots}
+    dto, ext = build_dto(_with_gaps(sorted({1, 2, *PSPS_GAP_SLOTS})))
     ws = without_slot(ext)
-    assert set(ws) >= {f"gap {k} value" for k in unused}
-    assert not any(f"gap {k} value" in ws for k in slots)
-    for k in unused:  # one entry per nominal segment, metres
+    for k in (1, 2, *PSPS_GAP_SLOTS):
         assert len(ws[f"gap {k} value"]) == 3
         w = ws[f"gap {k} value"][0]["waveform"]["value"]
         assert w["yValues"]["display"] == {"units": "m"}
-    gap_conv = props(ext)["conventions"]["value"]["gap_slots"]["value"]
-    assert gap_conv.startswith("gap01..gap06 = PDS gaps " + ", ".join(map(str, slots)))
+    assert not any(
+        any(g["waveform"]["value"]["yValues"]["value"])
+        for seg_gaps in _gap_waveforms(dto)
+        for g in seg_gaps
+    )
 
 
-def test_gap_slot_without_design_waveform_is_a_zero_placeholder() -> None:
-    """An empty slot gets the 2-point zero placeholder over the segment, never []."""
-    design = _with_gaps([8])  # only slot gap02 filled
+def test_shape_slots_equal_the_ps_xml_references_per_segment(tmp_path) -> None:
+    """rcentroid / zcentroid / gap01..gap06 = PS.xml Rpl_ref / Zpl_ref / Gaps_ref of the
+    segment: --coil-run trajectory, else the constant."""
+    from psxml_rules import parse_psxml
+    from test_psc_config import T_CUT, _coil_run, _variant
+
+    def mutate(doc):
+        doc["psc"]["references"]["Gaps_ref"] = {
+            "description": "gaps",
+            "source": "test",
+            "value": [0.01 * k for k in range(1, 7)],
+        }
+
+    c, (t, cur) = cut_design(_variant(tmp_path, mutate), T_CUT), _coil_run()
+    for runs in ({"flat-top": ("runA", None)}, None):
+        d = write_psc_config(
+            c, tmp_path / str(bool(runs)), runs, read=lambda r: (t, cur)
+        )
+        ps = {
+            s["attrib"]["name"]: s["trajectories"]
+            for s in parse_psxml(d / "PS.xml")["segments"]
+            if "Gaps_ref" in s["trajectories"]
+        }
+        dto, ext = build_dto(
+            design_from_pulse_design(c, None, runs, lambda r: (t, cur))
+        )
+        for (p, v), seg_gaps in zip(
+            segment_values(dto), _gap_waveforms(dto), strict=True
+        ):
+            trajs = ps[p["name"]["value"]]
+            sc1 = v["shape_control"]["value"]["1"]["value"]["parameters"]["value"]
+            slots = [
+                (sc1["rcentroid"], "Rpl_ref", None),
+                (sc1["zcentroid"], "Zpl_ref", None),
+            ]
+            slots += [(g["waveform"], "Gaps_ref", i) for i, g in enumerate(seg_gaps)]
+            for node, r, i in slots:
+                pts, w = trajs[r]["points"], node["value"]
+                assert w["xValues"]["value"] == pytest.approx([x for x, _ in pts])
+                assert w["yValues"]["value"] == pytest.approx(
+                    [y if i is None else y[i] for _, y in pts]
+                )
+                assert w["yValues"]["display"] == {"units": "m"}
+        assert (
+            len(ps["flat-top"]["Zpl_ref"]["points"]) > 2
+            if runs
+            else ps["flat-top"]["Gaps_ref"]["points"][0][1]
+            == pytest.approx([0.01 * k for k in range(1, 7)])
+        )
+        assert not [
+            u
+            for u in unfilled(ext)
+            if "shape_control.1" in u["field"] or "gaps" in u["field"]
+        ]
+
+
+def test_gap_slot_without_gaps_ref_is_a_zero_placeholder() -> None:
+    """No Gaps_ref: every slot gets the 2-point zero placeholder over the segment, never []."""
+    design = _with_gaps([8])
     dto, ext = build_dto(design)
     for seg, seg_gaps in zip(design["segments"], _gap_waveforms(dto), strict=True):
-        filled = [any(g["waveform"]["value"]["yValues"]["value"]) for g in seg_gaps]
-        assert filled == [False, True, False, False, False, False]
-        for i in (0, 2, 3, 4, 5):
-            w = seg_gaps[i]["waveform"]["value"]
+        for g in seg_gaps:
+            w = g["waveform"]["value"]
             assert w["xValues"]["value"] == [0.0, seg["end"] - seg["start"]]
             assert w["yValues"]["value"] == [0.0, 0.0]
     reasons = {
@@ -552,9 +589,9 @@ def test_gap_slot_without_design_waveform_is_a_zero_placeholder() -> None:
         for u in unfilled(ext)
         if u["field"].startswith("shape_control.4.gaps")
     }
-    assert set(reasons) == {f"shape_control.4.gaps[{i}]" for i in (0, 2, 3, 4, 5)}
+    assert set(reasons) == {f"shape_control.4.gaps[{i}]" for i in range(6)}
     assert reasons["shape_control.4.gaps[5]"] == (
-        "placeholder waveform (zeros), no design waveform 'gap 48 value'"
+        "placeholder waveform (zeros), no Gaps_ref (psc.references or --coil-run)"
     )
 
 
@@ -680,11 +717,9 @@ def test_placeholder_default_mode_on_the_converter_route() -> None:
     assert "placeholder mode 'default'" in conv and "last nominal segment" in conv
 
 
-def test_overlay_of_a_gap_outside_the_slots_goes_to_pds_additional() -> None:
-    """Default slots: the gap 3 overlay is applied; without gap 3 in the slots it is kept per segment."""
+def test_overlay_of_a_design_gap_goes_to_pds_additional() -> None:
+    """The gap 3 overlay is kept per segment in pds_additional."""
     _, ext = build_dto(two_file_design())
-    assert "gap 3 value" not in without_slot(ext)
-    _, ext = build_dto(two_file_design(), gap_slots=(1, 2, 4, 5, 6, 7))
     flat_uuid = by_name(ext)["flattop"]["properties"]["value"]["id"]["value"]
     (flat,) = [
         w
@@ -694,13 +729,6 @@ def test_overlay_of_a_gap_outside_the_slots_goes_to_pds_additional() -> None:
     wave = flat["waveform"]["value"]
     assert wave["xValues"]["value"] == [0.0, 50.0]
     assert wave["yValues"]["value"] == pytest.approx([0.15, 0.15])
-
-
-def test_gap_slots_override_is_checked() -> None:
-    with pytest.raises(ValueError):
-        build_dto(two_file_design(), gap_slots=(1, 2, 3))
-    with pytest.raises(ValueError):
-        build_dto(two_file_design(), gap_slots=(1, 1, 2, 3, 4, 5))
 
 
 def test_deterministic_uuids(tmp_path: Path) -> None:
@@ -1254,7 +1282,8 @@ def test_extended_unfilled_conventions_additional() -> None:
     assert list(conv).index("keys") == list(conv).index("lists") + 1
     assert conv["keys"]["value"].startswith("struct keys contain only letters, digits")
     assert conv["gap_slots"]["value"] == (
-        "gap01..gap06 = PDS gaps 3, 8, 15, 21, 25, 48 (assumption, may change)"
+        "gap01..gap06 = PSC Gaps_ref of the segment (PS.xml) = PDS gaps 3, 8, 15, 21, 25, "
+        "48 (assumption, may change)"
     )
     add = additional(ext)
     scalars = {
@@ -1634,11 +1663,9 @@ def test_event_transitions_and_escalation_follow_the_psc_behaviour_tree(
     ] == [("ip_too_high", "ip_termination"), ("z_excursion", "ip_termination")]
 
 
-def test_test11_every_mode_has_an_ip_window() -> None:
-    """Test 11: 21/22/STOP keep the nominal MCM1/MCM2 Ip windows, 41/42 get 0-20 MA."""
-    from ip_waveform_export.cut import cut_design
-
-    y = TOOL.parents[2] / "cases/input/psc/test11_story/ip_105073_psc_test11.yaml"
+def test_story_every_mode_has_an_ip_window() -> None:
+    """ip_story_mockup: every mode has an Ip window, 5-16 MA (prem_term_fast 0-16 MA)."""
+    y = TOOL.parents[2] / "cases/input/psc/ip_story_mockup/ip_story_mockup.yaml"
     c = cut_design(load_design(y), 115.817598)
     ext = build_dto(design_from_pulse_design(c, {str(y): "converter YAML"}))[1]
     win = {
@@ -1648,12 +1675,8 @@ def test_test11_every_mode_has_an_ip_window() -> None:
         ]
         for n, s in by_name(ext).items()
     }
-    nom, full = [(13_500_000, 20_000_000), (0, 13_500_000)], [(0, 20_000_000)]
-    assert {n: win[n] for n in ("eof_rampdown", "z_hold", "STOP")} == dict.fromkeys(
-        ("eof_rampdown", "z_hold", "STOP"), nom
-    )
-    assert win["ip_termination"] == win["eof_termination"] == full
-    assert all((0, 0) not in w for w in win.values())
+    assert win.pop("prem_term_fast") == [(0, 16_000_000)]
+    assert set(map(tuple, win.values())) == {((5_000_000, 16_000_000),)}
 
 
 def test_from_entry_hard_segment_ramps_from_the_coil_run_entry_value() -> None:

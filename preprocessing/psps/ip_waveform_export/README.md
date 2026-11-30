@@ -165,6 +165,13 @@ former `mcls_field_map` keys `t0s / t0f` etc. became `t0s_or_t0f`, `..._any`,
 `python3 -m ip_waveform_export.export_psps_dto --waveforms W --segments S --out-dir D`). Tests:
 `tests/test_psps_dto.py` (conformity with the mock, skipped without it; `$PSPS_DTO_ORACLE` overrides its
 path; extended = strict + extensions, typed nodes, no IMAS wording).
+Gap slots (2026-11-30, user decision: the pulse_schedule IDS is not a source of the exporter): `shape_control.4.gaps`
+gap01..gap06 = per segment the PSC reference `Gaps_ref` that `--psc-config` writes into PS.xml
+(`export_psc_config.segment_references`: the `--coil-run` trajectory, else the constant `psc.references.Gaps_ref`), i.e. the
+PDS gaps 3, 8, 15, 21, 25, 48 (1-based `boundary.gap` index); design `position_control/gap(k)` waveforms go to
+`pds_additional` only, and the `gap_slots=` override is gone.
+`shape_control.1` rcentroid / zcentroid likewise = the PS.xml `Rpl_ref` / `Zpl_ref` of the segment (m, machine R/Z as
+in the IMAS equilibrium, no sign change); design current-centroid waveforms go to `pds_additional` only.
 
 **pulse_schedule IDS** (`<out-dir>/ids`, HDF5) (D12). The DD version is selectable with
 `--dd-version` (else `globals.dd_version`, else 4.0.0, the version PDS uses). The Ip node is

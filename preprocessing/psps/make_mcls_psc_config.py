@@ -40,7 +40,7 @@ present in the table (by Name) must have ``vs_kz_scaling`` equal to the row's ``
 and, when either side gives it, ``next`` equal to the row's ``NextEnabledModes`` (both in MCM numbers).
 
 usage: make_mcls_psc_config.py <src_dir> <dst_dir> --design <yaml> [--mcls-table <mcls_table.yaml>]
-example: cases/input/psc/test12_story (README.md of that folder).
+example: cases/input/psc/ip_story_mockup (README.md of that folder, section "Regenerate").
 """
 
 import argparse

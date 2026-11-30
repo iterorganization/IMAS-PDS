@@ -95,15 +95,19 @@ Decisions (derived from the mock, to be confirmed by the PSPS team):
   setup_pulse_data_from_db.m:26,31; limits 45 kA CS / 48-55 kA PF,
   pcs@aa217bc modules/CLA_CCS/CLA_CCS_ext/CLA_CCS_loadtp.m:16); the PSPS side does
   not use IMAS conventions;
-* gap slots: the six ``shape_control.4.gaps`` slots (ids gap01..gap06) take the PDS
-  gaps ``PSPS_GAP_SLOTS`` = 3, 8, 15, 21, 25, 48 in that order, where "PDS gap k" is
-  the 1-based index k of the design waveform ``position_control/gap(k)`` (template
-  ``GAP``). User decision of 2026-11-10, an assumption of the pulse-design side that
-  may change; ``build_dto``/``write_psps_dto`` take ``gap_slots=`` to override it.
-  A slot whose PDS gap has no design waveform stays empty and is listed in
-  ``properties.unfilled``; design gaps outside the slots go to the extended file's
+* gap slots: the six ``shape_control.4.gaps`` slots (ids gap01..gap06) take, per
+  segment, the six components of the PSC reference ``Gaps_ref`` that the converter
+  writes into PS.xml (``export_psc_config.segment_references``: the ``--coil-run``
+  trajectory of the segment, else the constant ``psc.references.Gaps_ref``), i.e.
+  the gaps ``PSPS_GAP_SLOTS`` = 3, 8, 15, 21, 25, 48 (1-based ``boundary.gap``
+  index of the run equilibrium). User decision of 2026-11-30: the pulse_schedule
+  IDS is not a gap source; a segment without ``Gaps_ref`` gets placeholders listed
+  in ``properties.unfilled``, and design gap waveforms go to the extended file's
   ``properties.pds_additional.waveforms_without_slot`` (per segment, overlays
   applied; one struct member ``<segment>__<quantity>`` each);
+* ``shape_control.1`` rcentroid / zcentroid: likewise the PS.xml ``Rpl_ref`` /
+  ``Zpl_ref`` of the segment (m, current centre, machine R/Z as in the IMAS
+  equilibrium: no sign change on either side), placeholders without them;
 * one strict PSPS segment per PDS nominal segment; the mock has no order field;
   the extended file adds the order, the exits and the exception / STOP segments;
 * exception and STOP segments (extended file) each carry one Magnetics setpoint
@@ -133,13 +137,18 @@ import math
 import re
 import uuid
 import warnings
-from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
 import yaml
 
-from .export_psc_config import event_moves, parse_psc
+from .export_psc_config import (
+    RUN_REFS,
+    coil_trajectories,
+    event_moves,
+    parse_psc,
+    segment_references,
+)
 from .predict_psc_waveform import DT_PSC
 
 ENCODING = "psps-dto/v1.0/JSON"
@@ -215,9 +224,8 @@ COILS = [
     "PF5",
     "PF6",
 ]
-#: PDS gap k (1-based index of position_control/gap(k), see GAP) of the DTO gap slots
-#: gap01..gap06, in that order; user decision 2026-11-10, may change (override with
-#: build_dto/write_psps_dto(gap_slots=...))
+#: PDS gap k (1-based boundary.gap index) of the Gaps_ref components = DTO gap slots
+#: gap01..gap06, in that order; user decision 2026-11-10, may change
 PSPS_GAP_SLOTS = (3, 8, 15, 21, 25, 48)
 
 IP_PATH = "pulse_schedule/flux_control/ip/reference"
@@ -225,7 +233,6 @@ CC_R = "pulse_schedule/position_control/current_centroid/r/reference"
 CC_Z = "pulse_schedule/position_control/current_centroid/z/reference"
 OUTLINE = "pulse_schedule/position_control/boundary_outline({k})/{c}/reference"
 XPOINT = "pulse_schedule/position_control/x_point(1)/{c}/reference"
-GAP = "pulse_schedule/position_control/gap({k})/value/reference"
 COIL = "pulse_schedule/pf_active/coil({k})/current/reference"
 #: IMAS -> PCS native frame, applied to every current written (DTO and extras):
 #: I_coil,PCS = -I_coil,IMAS (conductor current in A, not ampere-turns) and
@@ -614,13 +621,15 @@ def design_from_two_file_paths(
     )
 
 
-def design_from_pulse_design(design, sources=None) -> dict:
+def design_from_pulse_design(design, sources=None, runs=None, read=None) -> dict:
     """Intermediate design from an ``ip_waveform_export`` PulseDesign (converter YAML).
 
     Carries the Ip waveform, the segments (watchdog transitions), the PROPOSED
     ``events``/``exception_handling`` blocks and the constant ``psc.references``
-    (CSPF_curr_ref, Rpl_ref, Zpl_ref) held over the timed segments, and the ``modes:``
-    library and per-segment MCLS windows re-read from the converter YAML (``sources``).
+    CSPF_curr_ref held over the timed segments, the per-segment ``Rpl_ref``,
+    ``Zpl_ref`` and ``Gaps_ref`` of PS.xml (``segment_references``; ``runs``/``read`` as the
+    converter's ``--coil-run``, ``coil_trajectories``) and the ``modes:`` library and
+    per-segment MCLS windows re-read from the converter YAML (``sources``).
     """
     wf = design.waveform
     waves = {wf.ids_path: (np.asarray(wf.time, float), np.asarray(wf.value, float))}
@@ -634,12 +643,20 @@ def design_from_pulse_design(design, sources=None) -> dict:
     if "CSPF_curr_ref" in refs:
         for k, c in enumerate(refs["CSPF_curr_ref"]["value"], 1):
             waves[COIL.format(k=k)] = const(c)
-    if "Rpl_ref" in refs:
-        waves[CC_R] = const(refs["Rpl_ref"]["value"])
-    if "Zpl_ref" in refs:
-        waves[CC_Z] = const(refs["Zpl_ref"]["value"])
     lib, seg_modes = _raw_modes(sources)
     spec = parse_psc(design) if design.events and design.exception_handling else None
+    coil = coil_trajectories(design, spec, runs, read) if spec and runs else {}
+    seg_refs = {  # as written in PS.xml (value strings parsed back)
+        n: {
+            r: (
+                [float(x) for x, _ in p],
+                [json.loads(v) if isinstance(v, str) else float(v) for _, v in p],
+            )
+            for r, p in refs.items()
+            if r in RUN_REFS
+        }
+        for n, refs in (segment_references(design, spec, coil) if spec else {}).items()
+    }
     segs = [
         {
             "name": s.name,
@@ -663,6 +680,7 @@ def design_from_pulse_design(design, sources=None) -> dict:
         "scalars": {},
         "groups": {},
         "segments": segs,
+        "segment_refs": seg_refs,
         "stop": stop,
         "mode_library": lib,
         "events": design.events,
@@ -1100,7 +1118,6 @@ def _setpoint_value(
     k: int,
     unf: _Unfilled,
     used: set,
-    gap_slots: Sequence[int] = PSPS_GAP_SLOTS,
 ) -> dict:
     a, b = seg["start"], seg["end"]
     dur = b - a
@@ -1131,6 +1148,20 @@ def _setpoint_value(
                 seg["name"],
             )
         return _placeholder(dur, units)
+
+    srefs = design.get("segment_refs", {}).get(seg["name"], {})
+
+    def ref(name: str, field: str, i: int | None = None) -> dict:
+        if name in srefs:
+            x, y = srefs[name]
+            return _waveform(x, y if i is None else [row[i] for row in y], "m")
+        unf.add(
+            field,
+            PLACEHOLDER,
+            f"{PLACEHOLDER}, no {name} (psc.references or --coil-run)",
+            seg["name"],
+        )
+        return _placeholder(dur, "m")
 
     def point(path_r: str, path_z: str, field: str) -> dict:
         return _struct(
@@ -1187,8 +1218,8 @@ def _setpoint_value(
             "name": _str(SHAPE_CATALOGUE["1"]),
             "parameters": _struct(
                 {
-                    "rcentroid": wf(CC_R, "m", "shape_control.1.rcentroid"),
-                    "zcentroid": wf(CC_Z, "m", "shape_control.1.zcentroid"),
+                    "rcentroid": ref("Rpl_ref", "shape_control.1.rcentroid"),
+                    "zcentroid": ref("Zpl_ref", "shape_control.1.zcentroid"),
                 }
             ),
         }
@@ -1220,16 +1251,15 @@ def _setpoint_value(
             ),
         }
     )
-    gaps = []
-    for i, g in enumerate(gap_slots):  # slot gap{i+1:02d} <- PDS gap g
-        gaps.append(
-            _struct(
-                {
-                    "id": _str(f"gap{i + 1:02d}"),
-                    "waveform": wf(GAP.format(k=g), "m", f"shape_control.4.gaps[{i}]"),
-                }
-            )
+    gaps = [  # slot gap{i+1:02d} <- Gaps_ref[i]
+        _struct(
+            {
+                "id": _str(f"gap{i + 1:02d}"),
+                "waveform": ref("Gaps_ref", f"shape_control.4.gaps[{i}]", i),
+            }
         )
+        for i in range(len(PSPS_GAP_SLOTS))
+    ]
     sc4 = _struct(
         {
             "id": _str("4"),
@@ -1293,21 +1323,7 @@ def _setpoint_value(
     )
 
 
-def _gap_slots(gap_slots: Sequence[int]) -> tuple[int, ...]:
-    """Check an override of PSPS_GAP_SLOTS: six distinct PDS gap indices >= 1."""
-    slots = tuple(int(g) for g in gap_slots)
-    if len(slots) != len(PSPS_GAP_SLOTS) or len(set(slots)) != len(slots):
-        raise ValueError(
-            f"gap_slots needs {len(PSPS_GAP_SLOTS)} distinct PDS gap indices: {slots}"
-        )
-    if min(slots) < 1:
-        raise ValueError(f"PDS gap indices are 1-based: {slots}")
-    return slots
-
-
-def _strict(
-    design: dict, unf: _Unfilled, used: set, gap_slots: tuple[int, ...]
-) -> list:
+def _strict(design: dict, unf: _Unfilled, used: set) -> list:
     """The strict document: exactly the mock's structure (plus the mode-window units)."""
     name = design["name"]
     ps_id = uid(name, "pulse_schedule")
@@ -1315,7 +1331,7 @@ def _strict(
     for k, seg in enumerate(design["segments"]):
         sid = uid(name, "segment", seg["name"])
         pid = uid(name, "segment", seg["name"], "setpoint", "magnetics")
-        value = _setpoint_value(design, seg, k, unf, used, gap_slots)
+        value = _setpoint_value(design, seg, k, unf, used)
         seg_nodes[sid] = _struct(
             {
                 "properties": _struct(
@@ -1755,8 +1771,8 @@ def _event_nodes(evs: list[dict], targets: dict, seg_uuid, unf: _Unfilled) -> li
     return out
 
 
-def _conventions(design: dict, gap_slots: tuple[int, ...]) -> dict:
-    slots = ", ".join(str(g) for g in gap_slots)
+def _conventions(design: dict) -> dict:
+    slots = ", ".join(map(str, PSPS_GAP_SLOTS))
     origin = str(design.get("time_origin") or "")
     if design.get("psc_clock_offset_s") is not None:
         origin += f"; PSC clock 0 = {design['psc_clock_offset_s']} s"
@@ -1769,12 +1785,8 @@ def _conventions(design: dict, gap_slots: tuple[int, ...]) -> dict:
         "their segment; t0s/t0f clipped to the segment (a listed mode whose t window "
         "misses the segment is skipped, properties.unfilled)",
         "design_time_origin": "design times (pds_additional.design_start_s): " + origin,
-        "gap_slots": f"gap01..gap06 = PDS gaps {slots}"
-        + (
-            " (assumption, may change)"
-            if gap_slots == PSPS_GAP_SLOTS
-            else " (override)"
-        ),
+        "gap_slots": f"gap01..gap06 = PSC Gaps_ref of the segment (PS.xml) = PDS "
+        f"gaps {slots} (assumption, may change)",
         "catalogue_id_0": 'id "0": the PDS mode value has no catalogue entry (no shape '
         "control, feed-forward Ip); name = the PDS value",
         "catalogue_mapping": "ip_control 1 = KCURR, 2 = Ip by the shape controller; "
@@ -1904,7 +1916,6 @@ def _extended(
     design: dict,
     unf: _Unfilled,
     used: set,
-    gap_slots: tuple[int, ...],
     additional: dict | None,
 ) -> list:
     """The strict document plus the PDS additions (typed nodes); see the module docstring."""
@@ -2034,7 +2045,7 @@ def _extended(
             design, waveforms={}, segments=[pseudo], ip_upper_A=_ip_upper_A(design)
         )
         local = _Unfilled()
-        value = _setpoint_value(pdesign, pseudo, 0, local, set(), gap_slots)
+        value = _setpoint_value(pdesign, pseudo, 0, local, set())
         ip = _waveform(*ip_xy, "A") if ip_xy else _placeholder(dur, "A")
         ph = ([] if ip_xy else ["ip_control.*.parameters.ip"]) + [
             f for f, v, _ in local.items if v == json.dumps(PLACEHOLDER)
@@ -2168,7 +2179,7 @@ def _extended(
     events = _event_nodes(_events(design), targets, seg_uuid, unf)
     if events:
         pp["events"] = _list(events)
-    pp["conventions"] = _conventions(design, gap_slots)
+    pp["conventions"] = _conventions(design)
     unfilled = [
         _struct(
             {
@@ -2339,23 +2350,17 @@ def strip_extensions(doc: list) -> list:
     return out
 
 
-def build_dto(
-    design: dict,
-    additional: dict | None = None,
-    gap_slots: Sequence[int] = PSPS_GAP_SLOTS,
-) -> tuple[list, list]:
+def build_dto(design: dict, additional: dict | None = None) -> tuple[list, list]:
     """Return (strict document, extended document).
 
     ``additional``: optional run blocks for the extended file; key ``kcurr`` = the
     KCURR PARAM block of make_psc_psps_dataset.py (written to
-    ``properties.pds_additional.kcurr`` without provenance). ``gap_slots``: PDS gap
-    index k for the DTO gap slots gap01..gap06 (default ``PSPS_GAP_SLOTS``).
+    ``properties.pds_additional.kcurr`` without provenance).
     """
-    gap_slots = _gap_slots(gap_slots)
     unf = _Unfilled()
     used: set[str] = set()
-    dto = _strict(design, unf, used, gap_slots)
-    return dto, _extended(dto, design, unf, used, gap_slots, additional)
+    dto = _strict(design, unf, used)
+    return dto, _extended(dto, design, unf, used, additional)
 
 
 # --------------------------------------------------------------------------- output
@@ -2372,15 +2377,11 @@ def write_psps_dto(
     design: dict,
     out_dir,
     additional: dict | None = None,
-    gap_slots: Sequence[int] = PSPS_GAP_SLOTS,
 ) -> tuple[Path, Path]:
-    """Write <name>_psps_dto.json and <name>_psps_dto_extended.json (indent 2 as the mock).
-
-    ``gap_slots``: PDS gap index k for the gap slots gap01..gap06 (see ``build_dto``).
-    """
+    """Write <name>_psps_dto.json and <name>_psps_dto_extended.json (indent 2 as the mock)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    dto, extended = build_dto(design, additional, gap_slots)
+    dto, extended = build_dto(design, additional)
     p1 = out / f"{design['name']}_psps_dto.json"
     p2 = out / f"{design['name']}_psps_dto_extended.json"
     p1.write_text(json.dumps(dto, indent=2) + "\n", encoding="utf-8")

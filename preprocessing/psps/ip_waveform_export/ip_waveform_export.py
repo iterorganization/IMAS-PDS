@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         metavar="SEGMENT=RUN_DIR[@T0]",
         help="--psps-dto and --psc-config: coil currents of SEGMENT from the inverse "
         "run RUN_DIR (out_nice pf_active, needs imas-python; --psc-config also the "
-        "current centre and gap references of its equilibrium); T0 = run time of the "
+        "current centre and gap references of its equilibrium, --psps-dto the gaps); T0 = run time of the "
         "segment start (default: its design start)",
     )
     ap.add_argument(
@@ -201,7 +201,9 @@ def main(argv: list[str] | None = None) -> int:
             write_psps_dto,
         )
 
-        dto_design = design_from_pulse_design(design, {args.yaml: "converter YAML"})
+        dto_design = design_from_pulse_design(
+            design, {args.yaml: "converter YAML"}, runs or None
+        )
         if runs:
             from ip_waveform_export.export_psps_dto import coil_currents_from_runs
 

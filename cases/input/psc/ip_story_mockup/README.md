@@ -299,8 +299,8 @@ dir `cases/runs/evolutive_controller_105073_ip_story_mockup_smoke_20261127_23254
 the warm-start slice's psi. That psi has to come with `grids_ggd` on the evolutive mesh: the inverse run's `out_nice` has none
 (NICE writes `grids_ggd` only in the first output of a process, `save_grids_ggd_is_done`), and its mesh is coarser (7340 vs 10776
 nodes), which `Solver::UpdatePsiWithMeshInterpolation` does not interpolate ("Psi does not have the correct size", psi = 0, smoke
-job 1348941). So [run_psc_cases.sh](../../../../workflows/evolutive_controller/run_psc_cases.sh) (variants `ip_story_mockup`,
-`flattop_mcm5/4`) first solves the slice `source.t_min` (115.817598 s) once more with a single-slice NICE inverse,
+job 1348941). So [run_psc_cases.sh](../../../../workflows/evolutive_controller/run_psc_cases.sh) (variant `ip_story_mockup`)
+first solves the slice `source.t_min` (115.817598 s) once more with a single-slice NICE inverse,
 [warm_start_inverse.ymmsl](../../../../workflows/evolutive_controller/warm_start_inverse.ymmsl) (~30 s in the job): the design run's
 forward pass (its TORAX equilibrium and core_profiles, boundary outline of its source, its waveforms, psi_anchor, NICE, diagnostics),
 with the design run's NICE XML in which
@@ -386,8 +386,7 @@ no limit or threshold remains in a Simulink block.
 | [ids/](ids/) | `pulse_schedule` IDS of the design (HDF5, DD 4.0.0: nominal Ip reference 115.817598 -> 218.054424 s, segment events 0, 1 and 99) | generated (converter `--ids`, 2026-11-27, after the split) |
 | [mcls_table.yaml](mcls_table.yaml) | MCLS mode table (completed at run time by `controllers/CCS/mcls/mcls_load_table.m`): the seven PDS MCMs 0-6, row = MCM + 1, StartingMode / NextEnabledModes in MCM numbers (loader adds 1) | source (edited by hand): executed MCLS table; step A (2026-11-27) seven modes, start MCM5 (the run of job 1347093 read the three-mode table flattop_gaps / rampdown_position / premature_termination) |
 | [config_nice.xml](config_nice.xml) | NICE XML of nice_evo_rd for this case: the base case's config_nice.xml with algoStartFromScratch 0 and algoStartPsiFromInData 1 (init from the warm-start slice's stored psi, 2026-11-29), selected by the overlay's nice_evo_rd.xml_path; its mesh keys are copied into the warm-start inverse's XML at run time | source (copy of cases/evolutive_controller_105073/config/config_nice.xml, keep in sync) |
-| [ip_story_mockup_psps_dto.json](ip_story_mockup_psps_dto.json), [ip_story_mockup_psps_dto_extended.json](ip_story_mockup_psps_dto_extended.json) | psps-dto export without coil currents (strict: only what the psps-dto/v1.0 format holds; extended: the strict content plus the PDS extensions); not read by the run | generated 2026-11-27 after the split (converter `--psps-dto`); `parse-psps-file -v -f` Succes for both |
-| [ip_story_mockup_psps_dto_coilff.json](ip_story_mockup_psps_dto_coilff.json), [ip_story_mockup_psps_dto_extended_coilff.json](ip_story_mockup_psps_dto_extended_coilff.json) | psps-dto export with coil-current feedforward; not read by the run | generated 2026-11-27 after the splits (converter `--psps-dto` plus six `--coil-run` arguments, see below; coil currents from the `--coil-run` inverse runs); `parse-psps-file -v -f` Succes for both |
+| [ip_story_mockup_psps_dto_coilff.json](ip_story_mockup_psps_dto_coilff.json), [ip_story_mockup_psps_dto_extended_coilff.json](ip_story_mockup_psps_dto_extended_coilff.json) | psps-dto export with coil-current feedforward; not read by the run | generated 2026-11-27 after the splits (converter `--psps-dto` plus six `--coil-run` arguments, see below; coil currents from the `--coil-run` inverse runs); `parse-psps-file -v -f` Succes for both; regenerated 2026-11-30 (Rpl/Zpl and gaps from PS.xml); the psps-dto exports without coil currents were removed on 2026-11-30 (user decision) |
 | [ip_story_mockup_nominal_ip.csv](ip_story_mockup_nominal_ip.csv) | nominal Ip | copy |
 | [cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl](../../../overrides/evolutive_controller_105073_ip_story_mockup.ymmsl) | case settings (warm start from the design run, window 115.817598 -> 203.0 s, PSC, MCLS, shape control, stop-on-loss guard, nice_evo_rd.xml_path) | source (edited by hand): run settings |
 | `--cut-at 115.817598` (converter argument) | PSC clock 0 = designer time 115.817598 s | source (command line, below) |
@@ -412,9 +411,9 @@ yaml's mode library `forced_in` (value = the mode's `mcm`, checked against its p
 the same field the psps-dto exporter writes into the JSON (changed 2026-11-24; regenerated PSC files byte-identical). Checked on
 2026-11-27: psc_config/ and the RefGen file come out identical to the files here.
 
-psps-dto without coil currents: the same converter call with `--psps-dto` (files `ip_story_mockup_psps_dto.json` and
-`ip_story_mockup_psps_dto_extended.json` in `<dir>`). psps-dto with coil currents (strict + extended, copied here as
-`*_psps_dto_coilff.json` / `*_psps_dto_extended_coilff.json`): the same call plus four `--coil-run` arguments, as in the pds
+psps-dto (only with coil currents since 2026-11-30): the same call plus `--psps-dto` and the six `--coil-run` arguments; it
+writes `<dir>/ip_story_mockup_psps_dto.json` and `<dir>/ip_story_mockup_psps_dto_extended.json`, copied here as
+`ip_story_mockup_psps_dto_coilff.json` / `ip_story_mockup_psps_dto_extended_coilff.json` (formerly four `--coil-run` arguments, as in the pds
 repository script `docs/psps/work_notes/test11_story_results/json_make_test12_dto_coilff.sh [<out dir>]` (written for the
 `test12_story/` names and the single segments; since 2026-11-27 the six arguments are `--coil-run flattop=<design run>`,
 `--coil-run rampdown=<design run>` (`<design run>` = `cases/runs/inverse_convergence_105073_design_20261122_224152`, was
@@ -424,6 +423,16 @@ repository script `docs/psps/work_notes/test11_story_results/json_make_test12_dt
 (was `ip_termination=`)). Segment 41 in these files: Ip written
 from the T3 entry value 12.7367 MA (prescribed Ip knot of T3 at 130.654 s, from_entry; an earlier 12.6035 MA, interpolated from the NICE slices across the Ip kink, is SUPERSEDED) to 0 at 2 MA/s (6.37 s), held to 8.05 s, coil currents of T3 only up to 5.86 of 8.05 s; details in
 `README_json.md` of that folder.
+Gaps (2026-11-30): `shape_control.4.gaps` gap01..gap06 of the four JSONs = the PS.xml `Gaps_ref` of each segment (the
+`--coil-run` trajectories in the `_coilff` files, equal to PS.xml at float32 precision in all six run segments; the constant
+`psc.references.Gaps_ref` in the files without `--coil-run`; z_hold and STOP placeholders, PS.xml holds there), no longer the
+pulse_schedule gaps; the six `shape_control.4.gaps[i]` unfilled entries are gone (`parse-psps-file -v -f`: Succes for all four).
+Rpl/Zpl and coilff only (2026-11-30): `shape_control.1` rcentroid / zcentroid = the PS.xml `Rpl_ref` / `Zpl_ref` of each segment
+(m, current centre of the inverse run's equilibrium, machine R/Z as IMAS writes it, no sign change; equal to PS.xml at float32 in
+the six run segments; z_hold placeholders), no longer the constant `psc.references`; their unfilled entries are gone. The two
+psps-dto files without coil currents were deleted; the `_coilff` pair was regenerated (`parse-psps-file -v -f` Succes for both,
+psc_config/ and the RefGen file identical). Known difference: `waveforms_by_circuit` holds the run currents reduced by
+`reduce_pwl` (up to 0.23 kA from the PS.xml `CSPF_curr_ref` POINTs, which keep every run slice).
 
 Renamed 2026-11-24: the PDS "priority levels" (`exception_handling.levels`) are now `exception_handling.escalation`
 (PDS design rank 0 nominal ... 4 STOP; an event only moves to a higher escalation), to keep them apart from the PSC

@@ -939,6 +939,29 @@ def coil_trajectories(
     return out
 
 
+def segment_references(design: PulseDesign, spec: PscSpec, coil) -> dict[str, dict]:
+    """Per segment the PS.xml POINTs of every reference: nominal segments the coil-run
+    trajectory (``coil_trajectories``) when there is one, else the constant; hard
+    segments the coil-run trajectories only (otherwise they hold)."""
+    from .export_psps_dto import IMAS_TO_PCS_CURRENT_SIGN
+
+    out = {}
+    for seg in design.timed_segments:
+        out[seg.name] = {}
+        for r in spec.refs:
+            if seg.name in coil and r.name in coil[seg.name][0]:
+                out[seg.name][r.name] = coil[seg.name][0][r.name]
+                continue
+            val = (
+                IMAS_TO_PCS_CURRENT_SIGN * np.asarray(r.value)
+                if r.name == COIL_REF
+                else r.value
+            )
+            v = fmt_float(val[0]) if r.dimension == 1 else _vec(val)
+            out[seg.name][r.name] = [(0.0, v), (seg.duration, v)]
+    return out | {n: dict(trajs) for n, (trajs, _) in coil.items() if n not in out}
+
+
 def build_schedule(
     design: PulseDesign, spec: PscSpec, coil=None
 ) -> ET.ElementTree[ET.Element]:
@@ -980,6 +1003,7 @@ def build_schedule(
     segs = root.find("SEGMENTS")
     assert segs is not None  # written by build_tree
     by_name = {s.name: s for s in design.segments}
+    refs = segment_references(design, spec, coil)
     sig = design.waveform.signal_name
     for seg_el in segs.findall("SEGMENT"):
         seg = by_name[seg_el.get("name", "")]
@@ -1000,17 +1024,8 @@ def build_schedule(
             continue
         trajs = seg_el.find("SIGNAL_TRAJECTORIES")
         assert trajs is not None  # every timed segment has one (build_tree)
-        for r in spec.refs:
-            if seg.name in coil and r.name in coil[seg.name][0]:
-                _trajectory(trajs, r.name, coil[seg.name][0][r.name], NOMINAL_RULES)
-                continue
-            val = (
-                IMAS_TO_PCS_CURRENT_SIGN * np.asarray(r.value)
-                if r.name == COIL_REF
-                else r.value
-            )
-            v = fmt_float(val[0]) if r.dimension == 1 else _vec(val)
-            _trajectory(trajs, r.name, [(0.0, v), (seg.duration, v)], NOMINAL_RULES)
+        for r, points in refs[seg.name].items():
+            _trajectory(trajs, r, points, NOMINAL_RULES)
 
     def coil_note(h: HardSegment) -> str:
         if h.name not in coil:
@@ -1404,5 +1419,6 @@ __all__ = [
     "fill_unset",
     "parse_psc",
     "run_signals",
+    "segment_references",
     "write_psc_config",
 ]
