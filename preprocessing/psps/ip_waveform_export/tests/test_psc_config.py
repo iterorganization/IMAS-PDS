@@ -205,7 +205,8 @@ def test_interface_declares_every_referenced_name(files):
         "ip_ip__meas",
         "plasma_exist",
         "z_meas",
-        "cs_margin",
+        "cs_current_min",
+        "cs_current_max",
     ]
     assert [k for k, v in keys.items() if v[0] == "Output"] == [
         "Ipl_ref",

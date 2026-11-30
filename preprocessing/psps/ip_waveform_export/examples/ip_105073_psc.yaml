@@ -37,7 +37,8 @@ psc:
     - {name: ip_ip__meas, description: "measured plasma current, PCS frame = -Ip_IMAS (NICE global_quantities.ip)"}
     - {name: plasma_exist, signal: plasma_state__exist_diag, description: "There is plasma"}
     - {name: z_meas, description: "plasma vertical position, m (current centre z, the controller's zpl)"}
-    - {name: cs_margin, description: "CS current headroom min over CS coils of (45 kA - |I_CS|), A per turn (glue)"}
+    - {name: cs_current_min, description: "signed CS current, A per turn, PCS frame (= -I_IMAS), min over the 5 CS circuits"}
+    - {name: cs_current_max, description: "signed CS current, A per turn, PCS frame (= -I_IMAS), max over the 5 CS circuits"}
   run_plasma_ip_min: 1.0e5            # SCENARIO glb_ps__run_plasma, as TC01
   references:                         # constant schedule signals in every nominal segment (item 5)
     CSPF_curr_ref:
@@ -65,10 +66,10 @@ events:
     threshold: 15.25e6
     debounce: 0.0
   end_of_flux:
-    description: "CS current headroom below the margin (D17 (2)); PLACEHOLDER 8.0 kA, CS3L starts at 8.12 kA"
-    signal: cs_margin
+    description: "a CS circuit beyond 42 kA in the flux-swing direction (D17 (2)): CS1 toward -45 kA in the PCS frame"
+    signal: cs_current_min
     op: "<"
-    threshold: 8.0e3
+    threshold: -42.0e3
     latch: true                       # end of flux does not come back
     debounce: 0.0
   z_excursion:

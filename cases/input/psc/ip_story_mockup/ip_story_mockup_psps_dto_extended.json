@@ -190,7 +190,7 @@
                   },
                   "signal": {
                     "type": "string",
-                    "value": "cs_margin"
+                    "value": "cs_current_min"
                   },
                   "test": {
                     "type": "string",
@@ -198,14 +198,14 @@
                   },
                   "threshold": {
                     "type": "float32",
-                    "value": 900.0,
+                    "value": -42000.0,
                     "display": {
                       "units": "A"
                     }
                   },
                   "release_threshold": {
                     "type": "float32",
-                    "value": 1100.0,
+                    "value": -41800.0,
                     "display": {
                       "units": "A"
                     }

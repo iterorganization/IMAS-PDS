@@ -322,16 +322,10 @@ loop", rc 0. First output against the design slice: Ip -15.0640 vs -15.0639 MA, 
 
 ## 2026-11-29 realistic end of flux
 
-`events.end_of_flux` now fires when a CS module reaches 98 % of its 45 kA limit (44.1 kA): threshold 900 A, release 1100 A,
-latch kept (was 4.5 / 4.7 kA, early on purpose). The PSC signal is `cs_margin = min(45e3 - abs(Icspf(1:5)))` over CS3U, CS2U,
-CS1, CS2L, CS3L (MATLAB Function `psc_input`, `controllers/CCS/pcssp_controller_and_ps_mcls.slx`
-`simulink/stateflow/chart_62.xml`); 98 % of Imax is where the DINA KMC CSPF saturation protection drives the coil voltage to
-zero (magnetic-control refs `dina_kmc_controller.md`, CSPF_Saturation; ITER value not verified). Regenerated as in "Regenerate"
-(six `--coil-run`; scratch script `/scratch/users/schneim/claude_tmp/flattop_tests/regen_story.sh`): PSCGlobalMonConfig.xml
-changes in the end_of_flux script (`< 900.0`, `< 1100.0`) and its comment, PSCIntConfig.xml in the `glb_ps__end_of_flux`
-description only; PS.xml, BTree.xml, the RefGen file, the strict JSONs (with and without coil currents) identical; the two
-extended JSONs differ only in the event's threshold / release values; the IDS identical in content (h5dump, file not replaced);
-`parse-psps-file -v -f` Succes for the four JSONs.
+SUPERSEDED on 2026-11-30 (next section). `events.end_of_flux` fired on `cs_margin = min(45e3 - abs(Icspf(1:5)))` < 900 A,
+release 1100 A, latch (was 4.5 / 4.7 kA, early on purpose); the 45 kA limit was a literal inside the MATLAB Function `psc_input`.
+Regenerated then: PSCGlobalMonConfig.xml (script and comment) and the `glb_ps__end_of_flux` description changed, PS.xml, BTree.xml,
+the RefGen file, the strict JSONs and the IDS content identical, the extended JSONs only in threshold / release.
 
 `cs_margin` of the design run (`inverse_convergence_105073_design_20261122_224152` out_nice pf_active, per turn, 0 rejected
 slices; CS1U = CS1L): 4.06 kA at 115.8 s, 3.92 at 121.2, 3.18 at 126.3, 3.04 at 131.7, 2.84 at 136.8, 2.54 kA at 142.2 s
@@ -340,6 +334,47 @@ end_of_flux does not fire before the ramp-down start at 147.7 s (Python replay w
 147.702 s, STOP at 218.058 s, no end-of-flux chain). Extrapolated at the 115.8-142.2 s mean rate (58 A/s, derived) a flat top
 held at 15 MA would reach 0.9 kA near 170 s. In the closed loop the margin follows the plant, not the design run (run E started
 from 5.27 kA). Scratch script `/scratch/users/schneim/claude_tmp/flattop_tests/csmargin_replay.py`.
+
+## 2026-11-30 signed CS current, one global 42 kA end-of-flux threshold
+
+Decision: the end-of-flux test reads the signed CS current in the direction of the flux swing against one global threshold
+of 42 kA, a Session-Leader parameter of the pulse schedule (global only: monitoring is global in the PSC design, IDM 9C442J);
+no limit or threshold remains in a Simulink block.
+
+- Frame: the PSC input is in the PCS frame, I_PCS = -I_IMAS (`controllers/CCS/controller_input_preprocess.m:19-20`,
+  `Icspf = ip_sign * [...]`, `ip_sign = sign(Ip_IMAS)` = -1 for 105073, `muscle_controller_NICE_IMAS_iter_init.m:144`; CS1 = mean
+  of CS1U and CS1L). The CS premagnetisation (-20/-30/-40 kA IMAS depending on the initiation scenario; DINA 105073 CS1
+  -39.97 kA at t = 0) is +20/+30/+40 kA in the PCS frame; the flux swing drives CS1 toward +45 kA IMAS = -45 kA PCS. An |I| test
+  would mix the two sides, hence a signed test. Checked in the flat-top run
+  `cases/runs/evolutive_controller_105073_flattop_mcm5_20261129_184544`: at 130 s NICE pf_active CS1U = CS1L = +43.738 kA (IMAS)
+  and the KCURR measurement in `simulink_log.csv` (`KCURR_actual_ref_3 - KCURR_CSPF_ctrl_e_3`) = -43.738 kA.
+- Model (Simulink edit, unavoidable: the PSC input bus is assembled in this block): MATLAB Function `psc_input` (chart 62 of
+  `controllers/CCS/pcssp_controller_and_ps_mcls.slx`, chart 44 of `controllers/CCS/pcssp_controller_and_ps.slx`, input `Icspf` =
+  From `CSPF_current` = output 1 of the preprocessing block) now writes two physical signals, `cs_current_min = min(Icspf(1:5))`
+  and `cs_current_max = max(Icspf(1:5))` (A per turn, PCS frame, quality kGood, activity kRunning) instead of `cs_margin`; the
+  rest of both .slx files is byte-identical. The bus `PSC_In_Bus` is built at init from `PSCIntConfig.xml`
+  (`controllers/CCS/psc_setup_block.m`), so every PSC configuration used with these models must declare both inputs.
+- Story: `end_of_flux` = `cs_current_min < -42000` A (PCS frame), release -41800 A (0.2 kA hysteresis), latch, no debounce.
+  The extreme is CS1 in the story (design run and flat-top run). Generated script (PSCGlobalMonConfig.xml):
+  `{cs_current_min.value} < -42000.0 or ({glb_ps__end_of_flux} == 1 and {cs_current_min.value} < -41800.0) or {glb_ps__end_of_flux} == 1`;
+  extended psps-dto JSONs: event `end_of_flux`, signal `cs_current_min`, test `<`, threshold -42000.0 A, release_threshold
+  -41800.0 A. PS.xml has no threshold. `cs_current_max` is declared for symmetry (a coil swinging the other way, e.g. CS3L,
+  positive in the PCS frame) and used by no event.
+- 42 kA: the design inverse run's CS1 peaks at 42.46 kA (142.2 s) and decreases in the ramp-down; on the flat top the closed loop
+  runs 2-2.8 kA above the CS references, so 42 kA keeps the measured current below the 45 kA limit. Consequences (offline, NICE
+  pf_active, signed test): the design-run trace crosses -42 kA PCS between the slices 131.7 s (41.96 kA) and 136.8 s (42.16 kA),
+  about 132.8 s (linear), and comes back above -41.8 kA at 150.0 s; in the closed-loop flat-top run above, the new test fires at
+  120.94 s (CS1), the old `cs_margin < 900` at 132.565 s.
+- Regenerated as in "Regenerate" (scratch copy of `regen_story.sh` with the six `--coil-run`): PSCIntConfig.xml (inputs and the
+  `glb_ps__end_of_flux` description), PSCGlobalMonConfig.xml (script and comment) and the two extended JSONs (signal, threshold,
+  release, description) changed; PS.xml, BTree.xml, the RefGen file, the two strict JSONs identical; the IDS identical in content
+  (h5diff 0 differences, files not replaced); `parse-psps-file -v -f` Succes for the four JSONs.
+- Not updated and incompatible with the new block (they declare `cs_margin`): the untracked `../test11_story`, `../test12_story`,
+  `../test13_story`, `../mytest12`. `../flattop_tests` was regenerated with the same signal and threshold (monitored only).
+- Smoke (Slurm all_debug job 1350497, 2026-11-30, scratch copy of the SHORT_WINDOW=1 warm-start case, run dir
+  `/scratch/users/schneim/claude_tmp/cs_eof/run_20261130_095314`): the modified model initialised with this psc_config ("PSC
+  configured", no "Invalid structure field"), "Start closed loop", 202 controller ticks 115.818-116.019 s, segment 0, no event
+  (CS1 -41.02 kA PCS at the end), muscle_manager rc 0.
 
 ## Files
 

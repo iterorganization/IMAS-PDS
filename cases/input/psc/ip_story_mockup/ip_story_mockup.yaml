@@ -1,5 +1,6 @@
 # Ip mockup story (the single PDS story case of ITER 105073; status = step A of 2026-11-27, see README.md)
-# 2026-11-29: end_of_flux at the realistic end of flux, cs_margin < 0.9 kA (a CS module at 98 % of 45 kA), release 1.1 kA, latch.
+# 2026-11-30: end_of_flux = signed CS current in the direction of the flux swing, cs_current_min < -42 kA (PCS frame),
+# release -41.8 kA, latch; 42 kA is one global Session-Leader parameter (README.md "2026-11-30").
 # 2026-11-27 step A (README.md "2026-11-27 step A"): (1) the constants of psc.references and the z reference come from
 # the design run cases/runs/inverse_convergence_105073_design_20261122_224152 (slice 20 = 115.817598 s), the run the
 # plant now warm-starts from and the one that gives the segment-0 coil trajectory (overlay
@@ -45,8 +46,10 @@
 #   python preprocessing/psps/make_mcls_psc_config.py <dir>/psc_config_ip_story_mockup <dir>/psc_config
 #       --design <this file> --mcls-table mcls_table.yaml        (result: psc_config/ of this folder)
 # Frames: Ip values in the positive PCS frame (= -Ip_IMAS), SI units; event thresholds in the frame of the
-# PSC signal (cs_margin in A per turn = min over the 5 CS circuits of 45 kA - |I|, end_of_flux at 0.9 kA = 98 % of
-# 45 kA; z_meas in m = NICE global_quantities.current_centre.z; its reference is the
+# PSC signal (cs_current_min / cs_current_max in A per turn, PCS frame = -I_IMAS, min / max over the 5 CS circuits of
+# the signed current; the flux swing drives CS1 toward -45 kA in the PCS frame (+45 kA IMAS), so end_of_flux tests
+# cs_current_min < -42 kA; the premagnetisation, -20/-30/-40 kA IMAS depending on the initiation scenario, lies on the
+# other side, hence no |I| test; z_meas in m = NICE global_quantities.current_centre.z; its reference is the
 # PSC output Zpl_ref of the previous tick, 0.6144 m at the start = current centre of the design run, slice 115.817598 s).
 globals:
   dd_version: 4.0.0
@@ -184,9 +187,12 @@ psc:
   - name: z_meas
     description: plasma vertical position, m (NICE global_quantities.current_centre.z on the student's
       branch, controllers/CCS/muscle_nice2control.m:79-89 zpl = cc.z; E used the boundary geometric axis)
-  - name: cs_margin
-    description: CS current headroom min over CS coils of (45 kA - |I_CS|), A per
-      turn (glue)
+  - name: cs_current_min
+    description: signed CS current, A per turn, PCS frame (= -I_IMAS), min over the 5 CS circuits [CS3U, CS2U, CS1,
+      CS2L, CS3L]; the flux swing drives CS1 toward -45 kA in the PCS frame (+45 kA IMAS)
+  - name: cs_current_max
+    description: signed CS current, A per turn, PCS frame (= -I_IMAS), max over the 5 CS circuits; the CS1
+      premagnetisation (-20/-30/-40 kA IMAS, initiation scenario) is on this side
   run_plasma_ip_min: 1.0e5
   references:
     CSPF_curr_ref:
@@ -251,16 +257,16 @@ events:
     threshold: 15.5e6
     debounce: 0.0
   end_of_flux:
-    description: 'end of flux (2026-11-29): a CS module at 98 % of its 45 kA limit (44.1 kA), i.e. CS current
-      headroom min over the 5 CS circuits of (45 kA - |I|) below 0.9 kA, the margin at which the DINA KMC CSPF
-      saturation protection drives the coil voltage to zero (98 % of Imax; magnetic-control refs dina_kmc_controller.md,
-      CSPF_Saturation); the flat top lasts until then. Release 1.1 kA (hysteresis, moot under the latch); no debounce
-      (not representable in the PSC global monitoring anyway). Until 2026-11-28: 4.5 kA / 4.7 kA, early on purpose
-      (fired at about 122 s in run E)'
-    signal: cs_margin
+    description: 'end of flux (2026-11-30): a CS circuit reaches 42 kA in the direction of the flux swing, i.e.
+      cs_current_min (PCS frame) below -42 kA (CS1 above +42 kA IMAS). One global threshold, a Session-Leader parameter
+      of the pulse schedule (global monitoring, PSC design IDM 9C442J). 42 kA: the design inverse run''s CS1 peaks at
+      42.46 kA (142.2 s) and decreases in the ramp-down, and the closed loop runs 2-2.8 kA above the CS references on the
+      flat top, so 42 kA keeps the measured current below the 45 kA limit. Signed, not |I|: the premagnetisation (-20/-30/-40
+      kA IMAS) is on the other side. Release -41.8 kA (0.2 kA hysteresis, moot under the latch); no debounce.'
+    signal: cs_current_min
     op: <
-    threshold: 900.0
-    release_threshold: 1100.0
+    threshold: -42000.0
+    release_threshold: -41800.0
     latch: true
     debounce: 0.0
   z_excursion:

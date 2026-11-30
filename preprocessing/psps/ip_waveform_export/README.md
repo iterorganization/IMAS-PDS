@@ -252,7 +252,8 @@ Plan: the PSC-in-the-loop plan §4 (the study notes, kept outside this repositor
 
 - `psc:` interface inputs (all `Pcssignal`, read as `{name.value}`): `ip_ip__meas` (PCS frame,
   = -Ip_IMAS), `plasma_exist` (bus element `plasma_state__exist_diag`, as TC01), `z_meas`,
-  `cs_margin`; `run_plasma_ip_min` (SCENARIO, as TC01); `references:` constant schedule signals
+  `cs_current_min` / `cs_current_max` (signed CS currents, PCS frame, min / max over the 5 CS circuits);
+  `run_plasma_ip_min` (SCENARIO, as TC01); `references:` constant schedule signals
   with a mandatory `source` (example: `CSPF_curr_ref[11]`, `Rpl_ref`, `Zpl_ref` from the
   inverse_convergence 105073 slice at 84.317598 s);
 - `events:` (segment data model of `magnetic_control_supervision_and_segments.md` §8): `name:

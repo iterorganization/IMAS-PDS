@@ -1423,7 +1423,12 @@ ARRAY_ELEMENT_TYPES = {"float32", "int32"}
 EXTRA_CIRCUITS = ["pf5", "pf6"]
 ROLE_NOMINAL, ROLE_EXCEPTION, ROLE_STOP = "nominal", "exception", "stop"
 #: units of the PSC monitoring signals of the converter format (psc.inputs descriptions)
-SIGNAL_UNITS = {"ip_ip__meas": "A", "cs_margin": "A", "z_meas": "m"}
+SIGNAL_UNITS = {
+    "ip_ip__meas": "A",
+    "cs_current_min": "A",
+    "cs_current_max": "A",
+    "z_meas": "m",
+}
 #: unit written in the design test strings -> (SI unit, factor)
 UNIT_SCALE = {
     "MA": ("A", 1e6),
@@ -1476,7 +1481,7 @@ def _wave_node(xy, units: str, scale: float = 1.0, duration: float = 0.0) -> dic
 
 
 def _parse_test(text: str):
-    """'cs_margin < 8.30 kA' -> ('cs_margin', '<', 8300.0, 'A'); None if not a comparison."""
+    """'cs_current_min < -42 kA' -> ('cs_current_min', '<', -42000.0, 'A'); None if not a comparison."""
     m = TEST_RE.match(str(text))
     if not m or m.group("unit") not in UNIT_SCALE:
         return None

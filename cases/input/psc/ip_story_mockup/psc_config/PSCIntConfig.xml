@@ -10,8 +10,11 @@
 	<USAGE name="i:z_meas" class="Input">
 		<SIGNAL name="z_meas" type="Pcssignal" dimension="1" value="0" description="plasma vertical position, m (NICE global_quantities.current_centre.z on the student's branch, controllers/CCS/muscle_nice2control.m:79-89 zpl = cc.z; E used the boundary geometric axis)" />
 	</USAGE>
-	<USAGE name="i:cs_margin" class="Input">
-		<SIGNAL name="cs_margin" type="Pcssignal" dimension="1" value="0" description="CS current headroom min over CS coils of (45 kA - |I_CS|), A per turn (glue)" />
+	<USAGE name="i:cs_current_min" class="Input">
+		<SIGNAL name="cs_current_min" type="Pcssignal" dimension="1" value="0" description="signed CS current, A per turn, PCS frame (= -I_IMAS), min over the 5 CS circuits [CS3U, CS2U, CS1, CS2L, CS3L]; the flux swing drives CS1 toward -45 kA in the PCS frame (+45 kA IMAS)" />
+	</USAGE>
+	<USAGE name="i:cs_current_max" class="Input">
+		<SIGNAL name="cs_current_max" type="Pcssignal" dimension="1" value="0" description="signed CS current, A per turn, PCS frame (= -I_IMAS), max over the 5 CS circuits; the CS1 premagnetisation (-20/-30/-40 kA IMAS, initiation scenario) is on this side" />
 	</USAGE>
 	<USAGE name="o:Ipl_ref" class="Output">
 		<SIGNAL name="psc_ref__Ipl_ref" type="double" dimension="1" value="0" description="Reference for plasma current (PCS frame)" />
@@ -63,7 +66,7 @@
 		<SIGNAL name="glb_ps__ip_too_high" type="boolean" dimension="1" value="0" description="plasma current above 15.5 MA (ours; nominal maximum 15.12 MA at 121.2 s in DINA, run-A KCURR overshoot &lt;= 0.03 MA: armed, expected silent)" />
 	</USAGE>
 	<USAGE name="glb_ps__end_of_flux" class="Internal">
-		<SIGNAL name="glb_ps__end_of_flux" type="boolean" dimension="1" value="0" description="end of flux (2026-11-29): a CS module at 98 % of its 45 kA limit (44.1 kA), i.e. CS current headroom min over the 5 CS circuits of (45 kA - |I|) below 0.9 kA, the margin at which the DINA KMC CSPF saturation protection drives the coil voltage to zero (98 % of Imax; magnetic-control refs dina_kmc_controller.md, CSPF_Saturation); the flat top lasts until then. Release 1.1 kA (hysteresis, moot under the latch); no debounce (not representable in the PSC global monitoring anyway). Until 2026-11-28: 4.5 kA / 4.7 kA, early on purpose (fired at about 122 s in run E)" />
+		<SIGNAL name="glb_ps__end_of_flux" type="boolean" dimension="1" value="0" description="end of flux (2026-11-30): a CS circuit reaches 42 kA in the direction of the flux swing, i.e. cs_current_min (PCS frame) below -42 kA (CS1 above +42 kA IMAS). One global threshold, a Session-Leader parameter of the pulse schedule (global monitoring, PSC design IDM 9C442J). 42 kA: the design inverse run's CS1 peaks at 42.46 kA (142.2 s) and decreases in the ramp-down, and the closed loop runs 2-2.8 kA above the CS references on the flat top, so 42 kA keeps the measured current below the 45 kA limit. Signed, not |I|: the premagnetisation (-20/-30/-40 kA IMAS) is on the other side. Release -41.8 kA (0.2 kA hysteresis, moot under the latch); no debounce." />
 	</USAGE>
 	<USAGE name="glb_ps__z_excursion" class="Internal">
 		<SIGNAL name="glb_ps__z_excursion" type="boolean" dimension="1" value="0" description="current-centre Z more than 8 cm away from the PSC's own Zpl_ref (step A, 2026-11-27: the reference is the schedule output Zpl_ref, read on the blackboard = the RefGen value of the previous tick, monitoring script abs({z_meas.value} - {Zpl_ref}) &gt; 0.08; until step A a constant 0.5812 m, the current centre of inverse_convergence_105073 at 115.8 s, which the per-segment Zpl_ref trajectories of the inverse runs leave during the ramp-down: 0.614 m at 115.8 s, 0.51 m at 155.4 s, 0.31 m at 176.4 s in the design run). Ours: run E showed a 4 cm geometric-axis excursion at the hard-segment entry and a 12 cm drift during the 0.61 MA/s termination; 8 cm is meant to stay silent during the overlay ramp-down and to catch a termination drift; release 4 cm (hysteresis), no latch so that z_hold can recover. Action: in 0 and 1 the soft z_hold 22; in the hard segments 21, 23 and 42 (vertical control lost after leaving the nominal segment, cancelled run of 2026-11-23 at ~131.2 s in 21) a sudden hard move to the fast premature termination 41 (prem_term_fast)" />
