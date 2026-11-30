@@ -293,6 +293,33 @@ dir `cases/runs/evolutive_controller_105073_ip_story_mockup_smoke_20261127_23254
 (lambda 1.00001, cost 1.5e-3, strike points found, relresidpsib 3.6e-3, no second inverse) and the evolution started. Run 3: job
 1347832 (submitted 2026-11-27 after the smoke test).
 
+**Warm start from the stored psi (2026-11-29, replaces the run 2 fix).** [config_nice.xml](config_nice.xml) now has
+`algoStartFromScratch 0`, `algoStartPsiFromInData 1` and `iterMaxDirInitInv 2`: the init inverse of `nice_evo_rd`
+(`niceConstructAndDirP1afterP1InvForRD` calls `InitDirectAndInverseFrom2DPsi`, `local_installs/nice/src/nice_imas.cc`) starts from
+the warm-start slice's psi. That psi has to come with `grids_ggd` on the evolutive mesh: the inverse run's `out_nice` has none
+(NICE writes `grids_ggd` only in the first output of a process, `save_grids_ggd_is_done`), and its mesh is coarser (7340 vs 10776
+nodes), which `Solver::UpdatePsiWithMeshInterpolation` does not interpolate ("Psi does not have the correct size", psi = 0, smoke
+job 1348941). So [run_psc_cases.sh](../../../../workflows/evolutive_controller/run_psc_cases.sh) (variants `ip_story_mockup`,
+`flattop_mcm5/4`) first solves the slice `source.t_min` (115.817598 s) once more with a single-slice NICE inverse,
+[warm_start_inverse.ymmsl](../../../../workflows/evolutive_controller/warm_start_inverse.ymmsl) (~30 s in the job): the design run's
+forward pass (its TORAX equilibrium and core_profiles, boundary outline of its source, its waveforms, psi_anchor, NICE, diagnostics),
+with the design run's NICE XML in which
+[warm_start_entry.py](../../../../preprocessing/evolutive_controller/warm_start_entry.py) `prepare` copies the mesh keys
+(`*Zone*`, `*TriangleArea`) of this case's XML and sets `always_save_grids_ggd 1`, so the meshes cannot drift apart.
+`warm_start_entry.py entry` then writes `<case>/preprocess/warm_start/entry`: the single slice with its `grids_ggd` (no Delaunay
+meshes, no `add_grids_ggd.py`) and the design run's pf_active with the coil currents at that time replaced by the inverse's (at most
+59 A per turn apart, PF5). Only `nice_evo_rd.equilibrium_f_init` reads that entry, through a second source component
+`warm_start` ([make_psc_workflow.py](../../../../workflows/evolutive_controller/make_psc_workflow.py) `--warm-start`); the
+waveform_editor, TORAX and the controller still get the design run's trace from `source.source_uri`, because they use its later
+slices: the waveform_editor exports every IDS on the received equilibrium's time base, TORAX sizes its window from it, and the
+controller init builds its reference time series (Ip, R/Z, gaps, X-point, coil currents) and StopTime from all slices. The
+waveform_editor's import `nice` (coil currents) points at the entry. Check: the repository step reproduces the scratch single-slice inverse of the
+same day bit for bit (equilibrium and pf_active). Smoke test job 1349288 (all_debug, 0.2 s window, scratch run dir
+`/scratch/users/schneim/claude_tmp/warm1/run_20261129_220230`): psi loaded by `InitDirectAndInverseFrom2DPsi`, no size error,
+initial lambda 0.99993, first SQP valid, relresidpsib 5.8e-4, 202 NICE outputs (init + 201 steps), controller "Start closed
+loop", rc 0. First output against the design slice: Ip -15.0640 vs -15.0639 MA, psi_b -7.928 vs -7.916 Wb, coils within 65 A
+(PF5), gaps GAP03/08/15/21/25/48 within 1.8 mm.
+
 ## 2026-11-29 realistic end of flux
 
 `events.end_of_flux` now fires when a CS module reaches 98 % of its 45 kA limit (44.1 kA): threshold 900 A, release 1100 A,
@@ -323,11 +350,11 @@ from 5.27 kA). Scratch script `/scratch/users/schneim/claude_tmp/flattop_tests/c
 | [ip_story_mockup_refgen.xml](ip_story_mockup_refgen.xml) | RefGen schedule export of the same design | generated (converter `--refgen`) |
 | [ids/](ids/) | `pulse_schedule` IDS of the design (HDF5, DD 4.0.0: nominal Ip reference 115.817598 -> 218.054424 s, segment events 0, 1 and 99) | generated (converter `--ids`, 2026-11-27, after the split) |
 | [mcls_table.yaml](mcls_table.yaml) | MCLS mode table (completed at run time by `controllers/CCS/mcls/mcls_load_table.m`): the seven PDS MCMs 0-6, row = MCM + 1, StartingMode / NextEnabledModes in MCM numbers (loader adds 1) | source (edited by hand): executed MCLS table; step A (2026-11-27) seven modes, start MCM5 (the run of job 1347093 read the three-mode table flattop_gaps / rampdown_position / premature_termination) |
-| [config_nice.xml](config_nice.xml) | NICE XML of nice_evo_rd for this case: the base case's config_nice.xml with iterMaxDirInitInv 20 (was 2), selected by the overlay's nice_evo_rd.xml_path (step A run 2 fix) | source (copy of cases/evolutive_controller_105073/config/config_nice.xml, keep in sync) |
+| [config_nice.xml](config_nice.xml) | NICE XML of nice_evo_rd for this case: the base case's config_nice.xml with algoStartFromScratch 0 and algoStartPsiFromInData 1 (init from the warm-start slice's stored psi, 2026-11-29), selected by the overlay's nice_evo_rd.xml_path; its mesh keys are copied into the warm-start inverse's XML at run time | source (copy of cases/evolutive_controller_105073/config/config_nice.xml, keep in sync) |
 | [ip_story_mockup_psps_dto.json](ip_story_mockup_psps_dto.json), [ip_story_mockup_psps_dto_extended.json](ip_story_mockup_psps_dto_extended.json) | psps-dto export without coil currents (strict: only what the psps-dto/v1.0 format holds; extended: the strict content plus the PDS extensions); not read by the run | generated 2026-11-27 after the split (converter `--psps-dto`); `parse-psps-file -v -f` Succes for both |
 | [ip_story_mockup_psps_dto_coilff.json](ip_story_mockup_psps_dto_coilff.json), [ip_story_mockup_psps_dto_extended_coilff.json](ip_story_mockup_psps_dto_extended_coilff.json) | psps-dto export with coil-current feedforward; not read by the run | generated 2026-11-27 after the splits (converter `--psps-dto` plus six `--coil-run` arguments, see below; coil currents from the `--coil-run` inverse runs); `parse-psps-file -v -f` Succes for both |
 | [ip_story_mockup_nominal_ip.csv](ip_story_mockup_nominal_ip.csv) | nominal Ip | copy |
-| [cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl](../../../overrides/evolutive_controller_105073_ip_story_mockup.ymmsl) | case settings (warm start from the design run, window 115.817598 -> 203.0 s, PSC, MCLS, shape control, stop-on-loss guard, nice_evo_rd.xml_path (step A run 2 fix)) | source (edited by hand): run settings |
+| [cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl](../../../overrides/evolutive_controller_105073_ip_story_mockup.ymmsl) | case settings (warm start from the design run, window 115.817598 -> 203.0 s, PSC, MCLS, shape control, stop-on-loss guard, nice_evo_rd.xml_path) | source (edited by hand): run settings |
 | `--cut-at 115.817598` (converter argument) | PSC clock 0 = designer time 115.817598 s | source (command line, below) |
 
 ## Regenerate (from the repository root)

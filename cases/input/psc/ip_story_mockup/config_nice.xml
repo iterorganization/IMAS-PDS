@@ -1,9 +1,11 @@
 <?xml version="1.0"?>
-<!-- NICE XML of the ip_story_mockup case (cases/input/psc/ip_story_mockup/README.md, step A run 2 fix, 2026-11-27):
-     copy of cases/evolutive_controller_105073/config/config_nice.xml with iterMaxDirInitInv 2 -> 20. nice_evo_rd starts
-     with a from-scratch static inverse on the warm-start slice (algoStartFromScratch 1: niceConstructAndDirP1afterP1InvForRD,
-     local_installs/nice/src/nice_imas.cc); with the design run's slice 20 the 2-iteration direct warm-up left the SQP in the
-     divertor basin (axis at (5.56, -4.53), lambda 1.2e5, run of job 1347762). Selected by nice_evo_rd.xml_path in
+<!-- NICE XML of the ip_story_mockup case (cases/input/psc/ip_story_mockup/README.md, 2026-11-29): copy of
+     cases/evolutive_controller_105073/config/config_nice.xml with algoStartFromScratch 1 -> 0 and algoStartPsiFromInData
+     0 -> 1: nice_evo_rd's init inverse (niceConstructAndDirP1afterP1InvForRD, local_installs/nice/src/nice_imas.cc) starts
+     from the warm-start slice's stored psi (InitDirectAndInverseFrom2DPsi) instead of a cold start. That psi must be on
+     this XML's mesh, with its grids_ggd: workflows/evolutive_controller/run_psc_cases.sh solves the slice once with a
+     single-slice inverse on this mesh (warm_start_inverse.ymmsl, mesh keys copied from this file) and hands the one-slice
+     entry to nice_evo_rd. Selected by nice_evo_rd.xml_path in
      cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl. Keep in sync with the base file otherwise. -->
 <parameters>
 	<verbose>2</verbose>
@@ -21,14 +23,14 @@
 	<algoReconPolar>0</algoReconPolar>
 	<algoReconPressure>0</algoReconPressure>
 	<algoReconMSE>0</algoReconMSE>
-	<algoStartFromScratch>1</algoStartFromScratch>
+	<algoStartFromScratch>0</algoStartFromScratch>
 	<algoStartFromScratchReconAB>1</algoStartFromScratchReconAB>
-	<algoStartPsiFromInData>0</algoStartPsiFromInData>
+	<algoStartPsiFromInData>1</algoStartPsiFromInData>
 	<algoWithIp>1</algoWithIp>
 	<iterMaxDir>40</iterMaxDir>
 	<epsStopDir>1.0e-10</epsStopDir>
 	<iterMaxDirInitRecon>2</iterMaxDirInitRecon>
-	<iterMaxDirInitInv>20</iterMaxDirInitInv>
+	<iterMaxDirInitInv>2</iterMaxDirInitInv>
 	<iterMaxRecon>20</iterMaxRecon>
 	<epsStopRecon>1.0e-10</epsStopRecon>
 	<iterMaxInv>40</iterMaxInv>

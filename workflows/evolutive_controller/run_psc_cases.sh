@@ -8,6 +8,7 @@
 #   ip_story_mockup  the single Ip story case (cases/input/psc/ip_story_mockup/README.md): window 115.817598 -> 203.0 s,
 #                    seven MCLS modes (MCM0-6, start MCM5), gap control dispatched by the MCLS; warm start, coil-current
 #                    import and TORAX core_profiles from the design run named by the overlay's source.source_uri;
+#                    nice_evo_rd starts from a one-slice warm-start entry built before the run (see "warm start" below);
 #                    overlay cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl (RUN_TIMEOUT default 41000 s);
 #                    case folder cases/evolutive_controller_105073_ip_story_mockup
 #   test12_story     Test 12 of the story (cases/input/psc/test12_story/README.md): window 115.817598 -> 167.0 s;
@@ -59,10 +60,11 @@ V=${VARIANT:?VARIANT must be one of: $VARIANTS}
 DRY_RUN=${DRY_RUN:-0}
 SHORT_WINDOW=${SHORT_WINDOW:-0}
 OVD=$PDS_REPO/cases/overrides
+WARM=0
 # per variant: case input folder, overlays, MCLS or not, default timeout of the run (s), case folder
 case $V in
   ip_story_mockup)
-    IN=cases/input/psc/ip_story_mockup;  OVS=(evolutive_controller_105073_ip_story_mockup.ymmsl);  RT=41000; MCLS=1
+    IN=cases/input/psc/ip_story_mockup;  OVS=(evolutive_controller_105073_ip_story_mockup.ymmsl);  RT=41000; MCLS=1; WARM=1
     C=cases/evolutive_controller_105073_ip_story_mockup ;;
   test12_story)
     IN=cases/input/psc/test12_story;  OVS=(evolutive_controller_105073_test12_story.ymmsl);  RT=30000; MCLS=1
@@ -103,17 +105,41 @@ if [[ -n $SRC_URI ]]; then
     "$C/config/evolutive_controller_105073_waveforms.yaml" > "$WF"
   echo "  waveform_editor.waveforms: $WF" >> "${OV[0]}"
 fi
+if [[ $WARM == 1 ]]; then
+  # warm start of nice_evo_rd (cases/input/psc/ip_story_mockup/README.md): a single-slice NICE inverse of the slice
+  # source.t_min on the mesh of the case NICE XML stores the slice with its grids_ggd, which the XML's
+  # algoStartPsiFromInData 1 needs; its one-slice entry reaches nice_evo_rd.equilibrium_f_init through the warm_start
+  # source (make_psc_workflow.py --warm-start) and gives the coil currents of the import nice; torax and the
+  # controller keep the trace of source.source_uri. DRY_RUN prepares the inverse but does not run it.
+  WS=$CASE_DIR/preprocess/warm_start
+  T0=$(sed -n 's/^ *source\.t_min: *//p' "${OV[0]}")
+  EVO_XML=$(sed -n 's/^ *nice_evo_rd\.xml_path: *"*\([^"]*\)"*/\1/p' "${OV[0]}")
+  python preprocessing/evolutive_controller/warm_start_entry.py prepare "$SRC_RUN" "$EVO_XML" "$T0" "$WS" || exit 1
+  if [[ $DRY_RUN == 0 ]]; then
+    mkdir -p "$WS/run"
+    YMMSL_PATH=$PDS_REPO/workflows muscle_manager --start-all --run-dir "$WS/run" \
+      workflows/evolutive_controller/warm_start_inverse.ymmsl "$WS/settings.ymmsl" > "$WS/run.log" 2>&1 || {
+      echo "warm-start inverse failed: $WS/run.log"; exit 1; }
+    python preprocessing/evolutive_controller/warm_start_entry.py entry "$SRC_RUN" "imas:hdf5?path=$WS/run/out_nice" \
+      "imas:hdf5?path=$WS/entry" || exit 1
+  fi
+  sed -i "s#^\( *nice: \).*#\1\"imas:hdf5?path=$WS/entry\"#" "$WF"
+  printf 'ymmsl_version: v0.2\n# warm-start entry written by run_psc_cases.sh\nsettings:\n  warm_start.source_uri: "imas:hdf5?path=%s/entry"\n  warm_start.iterative: false\n' \
+    "$WS" > "$C/warm_start.ymmsl"
+  OV+=("$C/warm_start.ymmsl")
+fi
 if [[ $SHORT_WINDOW != 0 ]]; then
   # 0.2 s smoke window on top of the case settings (later overlays win)
   printf 'ymmsl_version: v0.2\n# 0.2 s smoke window written by run_psc_cases.sh (115.817598 -> 116.02 s)\nsettings:\n  torax.t_final: 116.02\n  nice_evo_rd.t_end: 116.02\n' > "$C/smoke_window.ymmsl"
   OV+=("$C/smoke_window.ymmsl")
 fi
-python workflows/evolutive_controller/make_psc_workflow.py workflows/evolutive_controller/workflow.ymmsl "$C/workflow.ymmsl" || exit 1
-echo "VARIANT=$V MCLS=$MCLS SHORT_WINDOW=$SHORT_WINDOW RUN_TIMEOUT=$RUN_TIMEOUT overlays=${OV[*]} case input=$IN trace=$SRC_RUN"
+python workflows/evolutive_controller/make_psc_workflow.py workflows/evolutive_controller/workflow.ymmsl "$C/workflow.ymmsl" \
+  $([[ $WARM == 1 ]] && echo --warm-start) || exit 1
+echo "VARIANT=$V MCLS=$MCLS WARM=$WARM SHORT_WINDOW=$SHORT_WINDOW RUN_TIMEOUT=$RUN_TIMEOUT overlays=${OV[*]} case input=$IN trace=$SRC_RUN"
 if [[ "$DRY_RUN" != 0 ]]; then
   for o in "${OV[@]}"; do echo "=== DRY RUN: expanded overlay $o (settings only)"; command grep -v '^ *#' "$o"; done
-  echo "=== DRY RUN: paths named in the expanded overlay"
-  command grep -o '"[^"]*"' "$C/${OVS[0]}" | tr -d '"' | sed 's/^imas:hdf5?path=//' | while read -r p; do
+  echo "=== DRY RUN: paths named in the expanded overlays"
+  command grep -oh '"[^"]*"' "${OV[@]}" | tr -d '"' | sed 's/^imas:hdf5?path=//' | while read -r p; do
     if [[ -d $p ]]; then echo "DIR  $p ($(ls "$p" | wc -l) entries)"; elif [[ -f $p ]]; then echo "FILE $p ($(stat -c %s "$p") bytes)"; else echo "MISSING $p"; fi
   done
   echo "=== DRY RUN: controller implementation in $C/workflow.ymmsl"
