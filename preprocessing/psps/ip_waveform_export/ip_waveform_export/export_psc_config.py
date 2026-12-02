@@ -941,14 +941,16 @@ def coil_trajectories(
 
 def segment_references(design: PulseDesign, spec: PscSpec, coil) -> dict[str, dict]:
     """Per segment the PS.xml POINTs of every reference: nominal segments the coil-run
-    trajectory (``coil_trajectories``) when there is one, else the constant; hard
+    trajectory (``coil_trajectories``) when there is one, else the constant, none in a
+    segment of ``psc.references_absent`` (segment -> reason; the PSC holds); hard
     segments the coil-run trajectories only (otherwise they hold)."""
     from .export_psps_dto import IMAS_TO_PCS_CURRENT_SIGN
 
+    absent = (design.psc or {}).get("references_absent") or {}
     out = {}
     for seg in design.timed_segments:
         out[seg.name] = {}
-        for r in spec.refs:
+        for r in spec.refs if seg.name not in absent else ():
             if seg.name in coil and r.name in coil[seg.name][0]:
                 out[seg.name][r.name] = coil[seg.name][0][r.name]
                 continue

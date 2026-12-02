@@ -97,6 +97,9 @@ generated file regenerated (commands below) and copied here:
    (= no mode) and the padding is recorded in `properties.unfilled`. Result here: `rampdown` carries `flattop_gaps` (t0s/t0f 0 / 7.7 s,
    overlapping_modes [2], priority [1, 2]) and `rampdown_position` (7.6 / 70.354424 s, [1], [2, 0]); the exception segments inherit
    them whole-segment; 23 carries only MCM2, 41/42 only MCM3.
+   Since 2026-12-01 every mode also carries an int32 `mcm` after `name` (pulse-wide MCM number = row index in `mcls_table.yaml`,
+   the mode library's `mcm`, checked against that table by the exporter); padding is -1, not 0 (changed earlier, see the exporter
+   README). Both `_coilff` JSONs regenerated (only `mcm` and the conventions text changed; `parse-psps-file -v -f` Succes for both).
 
 Regenerated 2026-11-27 (converter + `make_mcls_psc_config.py`, `--ids` in the module `IMAS-MUSCLE3/1.0.0-intel-2025b-pds`; coilff pair
 with six `--coil-run` arguments, below): `psc_config/` (BTree.xml: `SubTreeSegFlattop` wd 31.882402 -> 1, `SubTreeSegRampdown` wd
@@ -447,6 +450,9 @@ priority = branch order of the reactive Fallback in BTree.xml. The converter sti
 Regenerated: PS.xml, PSCIntConfig.xml, PSCGlobalMonConfig.xml, the RefGen file and the strict JSON identical; BTree.xml
 and the IDS comment differ only in text; the extended JSON only in the key `pds_additional.escalation` (members
 `{segment, escalation}`) and the conventions text (parse-psps-file -v: Succes for both JSONs).
+Escalation rule (`export_psc_config.event_moves`): a soft overlay (z_hold, rank 1) is entered only from a segment of strictly
+lower rank, so a nominal segment given rank 1 (= z_hold's rank) blocks z_hold there; for a segment with no armed event the rank
+has no other effect (full_ip_story_mockup uses this for its nominal segments without z_excursion).
 
 Every threshold, rate, window and watchdog time is ours (PDS study values), not an ITER operational value.
 

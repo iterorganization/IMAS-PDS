@@ -12,7 +12,8 @@ Two outputs per design:
 
 ``<name>_psps_dto.json`` (STRICT)
     strictly the mock's paths, field names, node types, element types, display
-    units and constraints, nothing else; fields PDS cannot fill get neutral values
+    units and constraints, nothing else (except the mode-window units and the mode
+    ``mcm`` node below); fields PDS cannot fill get neutral values
     (``False``, ``0``, ``"off"``) and are listed in the extended file's
     ``properties.unfilled``. Waveforms the design does not provide are NEVER
     written as empty arrays: the PSPS GUI (qualification server, bisection of
@@ -68,18 +69,22 @@ Decisions (derived from the mock, to be confirmed by the PSPS team):
   lies inside the 5 s segment); a listed mode whose t window misses the segment
   is skipped (``properties.unfilled``);
 * ``overlapping_modes`` = the segment's other modes whose clipped t window AND Ip
-  window both intersect the mode's (mode indices = ``mcm`` of the mode library, else
-  the 1-based position there), ``overlapping_modes_priority`` = the mode's library
+  window both intersect the mode's, as MCM numbers: every mode carries ``mcm`` (int32,
+  after ``name``) = the pulse-wide MCM number, the mode library's ``mcm`` = the mode's
+  row index in the story's mcls_table.yaml (checked when that file sits next to the
+  design yaml; a library mode without integer ``mcm`` >= 0 raises; the placeholder mode
+  has -1), ``overlapping_modes_priority`` = the mode's library
   ``next`` (NextEnabledModes, the mode itself first); both empty without such a
   double overlap (the PSPS GUI offers the priority edit only then); within one
-  segment's modes list both arrays are padded with 0 (= no mode) to a common length
+  segment's modes list both arrays are padded with -1 (= no mode; 0 is MCM0) to a common length
   (parser: one array type, length included, per list);
 * ``ip0s``/``ip0f`` (int32) are written in A, positive |Ip| (PCS frame). Source of the
   unit: pcs@04e9b7f (branch XPT02) assessment/TestCases/IntegratedAssessments/
   XPTL02_105033_mod1/setup_MCLS_01.m:20 ``MCMode(1).Ip0intervals = 1.8*1e6; % ...
   Ipstart [A]`` (setup file; the MCLS block itself was not opened, UNVERIFIED for
   the block). The mock gives these fields no unit; to be confirmed by the PSPS team;
-* mode-window units: the ONLY addition to the mock's node structure is a
+* additions to the mock's node structure: the int32 ``mcm`` node of every mode
+  (above, requested by the PSPS GUI 2026-12-01) and a
   ``display: {"units": ...}`` node, same shape as on the mock's waveform arrays, on
   ``t0s``/``t0f`` ("s") and ``ip0s``/``ip0f`` ("A") of every mode
   (``MODE_WINDOW_UNITS``);
@@ -303,8 +308,8 @@ ALARMS = [
     ("max_cs_pf_ctrl_error", "a"),
 ]
 TRANSITION_BOXES = ["diverted", "control_in_box", "xp_in_box"]
-#: display units added to the mode windows (the only addition to the mock's node
-#: structure). "A" for ip0s/ip0f: pcs@04e9b7f (branch XPT02) assessment/TestCases/
+#: display units added to the mode windows (with the mode ``mcm`` node, the only
+#: additions to the mock's node structure). "A" for ip0s/ip0f: pcs@04e9b7f (branch XPT02) assessment/TestCases/
 #: IntegratedAssessments/XPTL02_105033_mod1/setup_MCLS_01.m:20
 #: ``MCMode(1).Ip0intervals = 1.8*1e6; % ... Ipstart [A]`` (setup file; MCLS block
 #: not opened). "s" for t0s/t0f: segment-relative seconds (decision above).
@@ -315,6 +320,7 @@ MODE_WINDOW_UNITS = {"t0s": "s", "t0f": "s", "ip0s": "A", "ip0f": "A"}
 #: with any other character (verified 2026-11-13, series 3 V02 / series 4), so
 #: "a / b" pairs are written as "a_or_b" and wildcards as "_any".
 MCLS_MAP = {
+    "mcm": "mode number (row index of the MCLS mode table, as in StartingMode / NextEnabledModes)",
     "t0s_or_t0f": "time0intervals / time0intervalf (s, segment-relative here)",
     "ip0s_or_ip0f": "Ip0intervals / Ip0intervalf (A here)",
     "shape_control_ref": "ShapeIpControlMode",
@@ -330,9 +336,9 @@ MCLS_MAP = {
     "control_conditions_any": "BoxForXPUP, dsepmin, VS3Kicks, VS3FailureManagControl",
     "alarms_any": "timemax, Ipmin, Ipmax, Max*ContrError, AlarmsEnabled",
     "overlapping_modes": "modes of the segment whose t and Ip windows both intersect "
-    "(mode indices = mcm)",
+    "(MCM numbers = mode mcm; -1 = no mode (padding))",
     "overlapping_modes_priority": "NextEnabledModes (mode library next, the mode "
-    "itself first)",
+    "itself first; -1 = no mode (padding))",
 }
 
 #: Allowed struct keys. The PSPS GUI rejects a document whose struct keys contain
@@ -710,6 +716,7 @@ def design_from_pulse_design(
         "groups": {},
         "segments": segs,
         "segment_refs": seg_refs,
+        "references_absent": (design.psc or {}).get("references_absent") or {},
         "coil_runs": coil_runs,
         "entry_ip": entry_ip,
         "stop": stop,
@@ -746,7 +753,20 @@ def _raw_modes(sources) -> tuple[dict, dict]:
             for s in doc.get("segments") or []
             if isinstance(s, dict)
         }
-        return dict(doc.get("modes") or {}), segs
+        lib = dict(doc.get("modes") or {})
+        tab = Path(p).with_name("mcls_table.yaml")
+        rows = (
+            [m["Name"] for m in yaml.safe_load(tab.read_text())["modes"]]
+            if lib and tab.is_file()
+            else []
+        )
+        for m, e in lib.items() if rows else ():
+            mcm = (e or {}).get("mcm")
+            if type(mcm) is not int or not 0 <= mcm < len(rows) or rows[mcm] != m:
+                raise ValueError(
+                    f"mode {m!r}: mcm {mcm!r} is not its row index in {tab}"
+                )
+        return lib, segs
     return {}, {}
 
 
@@ -829,7 +849,9 @@ class _Unfilled:
         self.items: dict[tuple[str, str, str], list[str]] = {}
 
     def add(self, field: str, value, reason: str, where: str) -> None:
-        self.items.setdefault((field, json.dumps(value), reason), []).append(where)
+        w = self.items.setdefault((field, json.dumps(value), reason), [])
+        if where not in w:
+            w.append(where)
 
     def as_list(self) -> list[dict]:
         return [
@@ -907,11 +929,16 @@ def _clipped(design: dict, seg: dict, window: dict) -> tuple | None:
 
 
 def _mode_index(design: dict, mname: str) -> int:
+    """Pulse-wide MCM number (mode library ``mcm`` = row index of mcls_table.yaml); -1 = placeholder."""
     lib = design["mode_library"]
+    if mname == DEFAULT_MODE and mname not in lib:
+        return -1
     mcm = (lib.get(mname) or {}).get("mcm")
-    if mcm is not None:
-        return int(mcm)  # MCM number (0 = initiation, PDS numbering)
-    return list(lib).index(mname) + 1 if mname in lib else 0
+    if type(mcm) is not int or mcm < 0:
+        raise ValueError(
+            f"mode {mname!r}: the mode library needs an integer mcm >= 0, got {mcm!r}"
+        )
+    return mcm
 
 
 def _mode(
@@ -1034,6 +1061,7 @@ def _mode(
         {
             "id": _str("mode-" + mname.replace("_", "-")),
             "name": _str(mname),
+            "mcm": _node("int32", _mode_index(design, mname)),
             "t0s": _f32_units(t0s, MODE_WINDOW_UNITS["t0s"]),
             "t0f": _f32_units(t0f, MODE_WINDOW_UNITS["t0f"]),
             "ip0s": _int32_units(
@@ -1102,11 +1130,18 @@ def _setpoint_value(
         return _placeholder(dur, units)
 
     srefs = design.get("segment_refs", {}).get(seg["name"], {})
+    why = design.get("references_absent", {}).get(seg["name"])
+
+    def absent(field: str, units: str) -> dict:
+        unf.add(field, PLACEHOLDER, f"{PLACEHOLDER}, {why}", seg["name"])
+        return _placeholder(dur, units)
 
     def ref(name: str, field: str, i: int | None = None) -> dict:
         if name in srefs:
             x, y = srefs[name]
             return _waveform(x, y if i is None else [row[i] for row in y], "m")
+        if why:
+            return absent(field, "m")
         unf.add(
             field,
             PLACEHOLDER,
@@ -1225,7 +1260,11 @@ def _setpoint_value(
         xy = _coil_xy(design, seg, c)
         used.add(path)
         circuits[c] = (
-            _wave_node(xy, "A") if xy else wf(path, "A", f"waveforms_by_circuit.{c}")
+            _wave_node(xy, "A")
+            if xy
+            else absent(f"waveforms_by_circuit.{c}", "A")
+            if why
+            else wf(path, "A", f"waveforms_by_circuit.{c}")
         )
 
     def catalogue(cat: dict) -> dict:
@@ -1238,17 +1277,17 @@ def _setpoint_value(
         for m, w in seg["modes"].items()
         if (n := _mode(design, seg, k, m, w or {}, unf))
     ]
-    # one sup-dto array type (length included) per list: pad with 0 (= no mode)
+    # one sup-dto array type (length included) per list: pad with -1 (= no mode; 0 is MCM0)
     for f in ("overlapping_modes", "overlapping_modes_priority"):
         arrays = [m["value"][f]["value"] for m in modes]
         n = max(map(len, arrays), default=0)
         for a in arrays:
             if len(a) < n:
-                a += [0] * (n - len(a))
+                a += [-1] * (n - len(a))
                 unf.add(
                     f"modes[].{f}",
-                    0,
-                    "padded with 0 to the common array length of the segment's modes (parser: one array type per list)",
+                    -1,
+                    "padded with -1 (= no mode) to the common array length of the segment's modes (parser: one array type per list)",
                     seg["name"],
                 )
     if not modes:  # the GUI rejects an empty modes list: one placeholder mode
@@ -1276,7 +1315,7 @@ def _setpoint_value(
 
 
 def _strict(design: dict, unf: _Unfilled, used: set) -> list:
-    """The strict document: exactly the mock's structure (plus the mode-window units)."""
+    """The strict document: exactly the mock's structure (plus the mode-window units and mcm)."""
     name = design["name"]
     ps_id = uid(name, "pulse_schedule")
     seg_nodes = {}
@@ -1785,13 +1824,14 @@ def _conventions(design: dict) -> dict:
         "keys": "struct keys contain only letters, digits, '_' and '-' (the GUI "
         "rejects other characters; verified 2026-11-13)",
         "mode_windows": "ip0s/ip0f in A (|Ip|), t0s/t0f in s; transition_conditions = "
-        "entry conditions of the mode (assumption); overlapping_modes = indices (mcm) "
-        "of the segment's other modes whose t and Ip windows both intersect this "
+        "entry conditions of the mode (assumption); mcm = the mode's pulse-wide MCM number "
+        "(row index of the story's MCLS mode table, 0 = initiation; -1 = placeholder mode); "
+        "overlapping_modes = the MCM numbers of the segment's other modes whose t and Ip windows both intersect this "
         "mode's, overlapping_modes_priority = the mode's NextEnabledModes (mode "
         "library next, the mode itself first), both empty without such a double overlap; "
-        "within one segment's modes list both arrays are padded with 0 (= no mode) to a "
-        "common length (the PSPS parser rejects a list whose elements differ in array "
-        "length)",
+        "within one segment's modes list both arrays are padded with -1 (= no mode; 0 is "
+        "MCM0) to a common length (the PSPS parser rejects a list whose elements differ "
+        "in array length)",
         "segment_ids": "uuid5 of '<name>/segment/<segment name>', identical on every "
         "rerun; the PSPS may replace them",
         "overlay_of": '"" = the nominal segment active when the event fires',
@@ -1818,7 +1858,9 @@ def _conventions(design: dict) -> dict:
             "on the active segment; properties.events.target = the default target; "
             "exit.on_events mirrors them per source segment; watchdog moves are in "
             "exit; pds_additional.escalation = the PDS escalation rank per segment "
-            "(an event moves only to a higher escalation; not the BT priority)"
+            "(an event moves only to a higher escalation; not the BT priority; a soft "
+            "overlay is entered only from a strictly lower rank, so a segment at the "
+            "overlay's rank blocks it; without an armed event the rank has no other effect)"
         )
     return _struct({k: _str(v) for k, v in c.items()})
 
@@ -1920,11 +1962,14 @@ def _extended(
         for c in EXTRA_CIRCUITS:
             path = COIL.format(k=COILS.index(c.upper()) + 1)
             xy = _coil_xy(design, seg, c)
+            why = design.get("references_absent", {}).get(seg["name"])
             if xy is None:
                 unf.add(
                     f"waveforms_by_circuit.{c}",
                     PLACEHOLDER,
-                    f"{PLACEHOLDER}, no design waveform '{quantity_name(path)}' "
+                    f"{PLACEHOLDER}, {why}"
+                    if why
+                    else f"{PLACEHOLDER}, no design waveform '{quantity_name(path)}' "
                     "in this segment",
                     seg["name"],
                 )
@@ -2007,6 +2052,10 @@ def _extended(
         )
         local = _Unfilled()
         value = _setpoint_value(pdesign, pseudo, 0, local, set())
+        for (f, v, r), ws in local.items.items():
+            if v == json.dumps({"id": "0"}):
+                for w in ws:
+                    unf.add(f, json.loads(v), r, w)
         ip = _waveform(*ip_xy, "A") if ip_xy else _placeholder(dur, "A")
         ph = ([] if ip_xy else ["ip_control.*.parameters.ip"]) + [
             f for f, v, _ in local.items if v == json.dumps(PLACEHOLDER)

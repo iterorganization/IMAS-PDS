@@ -326,7 +326,7 @@
               },
               "mode_windows": {
                 "type": "string",
-                "value": "ip0s/ip0f in A (|Ip|), t0s/t0f in s; transition_conditions = entry conditions of the mode (assumption); overlapping_modes = indices (mcm) of the segment's other modes whose t and Ip windows both intersect this mode's, overlapping_modes_priority = the mode's NextEnabledModes (mode library next, the mode itself first), both empty without such a double overlap; within one segment's modes list both arrays are padded with 0 (= no mode) to a common length (the PSPS parser rejects a list whose elements differ in array length)"
+                "value": "ip0s/ip0f in A (|Ip|), t0s/t0f in s; transition_conditions = entry conditions of the mode (assumption); mcm = the mode's pulse-wide MCM number (row index of the story's MCLS mode table, 0 = initiation; -1 = placeholder mode); overlapping_modes = the MCM numbers of the segment's other modes whose t and Ip windows both intersect this mode's, overlapping_modes_priority = the mode's NextEnabledModes (mode library next, the mode itself first), both empty without such a double overlap; within one segment's modes list both arrays are padded with -1 (= no mode; 0 is MCM0) to a common length (the PSPS parser rejects a list whose elements differ in array length)"
               },
               "segment_ids": {
                 "type": "string",
@@ -346,7 +346,7 @@
               },
               "event_transitions": {
                 "type": "string",
-                "value": "pds_additional.event_transitions: one member per event Precondition of the PSC behaviour tree (same code as the PSC converter), priority = BT order (1 first); from = the segments (current_segment) in which the event moves to target; kind sudden = hard move, soft_overlay = overlay on the active segment; properties.events.target = the default target; exit.on_events mirrors them per source segment; watchdog moves are in exit; pds_additional.escalation = the PDS escalation rank per segment (an event moves only to a higher escalation; not the BT priority)"
+                "value": "pds_additional.event_transitions: one member per event Precondition of the PSC behaviour tree (same code as the PSC converter), priority = BT order (1 first); from = the segments (current_segment) in which the event moves to target; kind sudden = hard move, soft_overlay = overlay on the active segment; properties.events.target = the default target; exit.on_events mirrors them per source segment; watchdog moves are in exit; pds_additional.escalation = the PDS escalation rank per segment (an event moves only to a higher escalation; not the BT priority; a soft overlay is entered only from a strictly lower rank, so a segment at the overlay's rank blocks it; without an armed event the rank has no other effect)"
               }
             }
           },
@@ -656,6 +656,23 @@
                   "where": {
                     "type": "string",
                     "value": "eof_rampdown_a; eof_rampdown_b; prem_term_slow"
+                  }
+                }
+              },
+              {
+                "type": "struct",
+                "value": {
+                  "field": {
+                    "type": "string",
+                    "value": "modes[].shape_control_ref"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "value": "PDS value 'none' has no entry in the mock catalogue (id '0' written)"
+                  },
+                  "where": {
+                    "type": "string",
+                    "value": "prem_term_fast/no_shape"
                   }
                 }
               },
@@ -1182,6 +1199,10 @@
               "mcls_field_map": {
                 "type": "struct",
                 "value": {
+                  "mcm": {
+                    "type": "string",
+                    "value": "mode number (row index of the MCLS mode table, as in StartingMode / NextEnabledModes)"
+                  },
                   "t0s_or_t0f": {
                     "type": "string",
                     "value": "time0intervals / time0intervalf (s, segment-relative here)"
@@ -1236,11 +1257,11 @@
                   },
                   "overlapping_modes": {
                     "type": "string",
-                    "value": "modes of the segment whose t and Ip windows both intersect (mode indices = mcm)"
+                    "value": "modes of the segment whose t and Ip windows both intersect (MCM numbers = mode mcm; -1 = no mode (padding))"
                   },
                   "overlapping_modes_priority": {
                     "type": "string",
-                    "value": "NextEnabledModes (mode library next, the mode itself first)"
+                    "value": "NextEnabledModes (mode library next, the mode itself first; -1 = no mode (padding))"
                   }
                 }
               }
@@ -2508,6 +2529,10 @@
                                       "name": {
                                         "type": "string",
                                         "value": "flattop_gaps"
+                                      },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
                                       },
                                       "t0s": {
                                         "type": "float32",
@@ -4032,6 +4057,10 @@
                                         "type": "string",
                                         "value": "flattop_gaps"
                                       },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
+                                      },
                                       "t0s": {
                                         "type": "float32",
                                         "value": 0.0,
@@ -5522,6 +5551,10 @@
                                       "name": {
                                         "type": "string",
                                         "value": "flattop_gaps"
+                                      },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
                                       },
                                       "t0s": {
                                         "type": "float32",
@@ -7041,6 +7074,10 @@
                                         "type": "string",
                                         "value": "flattop_gaps"
                                       },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
+                                      },
                                       "t0s": {
                                         "type": "float32",
                                         "value": 0.0,
@@ -8558,6 +8595,10 @@
                                       "name": {
                                         "type": "string",
                                         "value": "flattop_gaps"
+                                      },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
                                       },
                                       "t0s": {
                                         "type": "float32",
@@ -10077,6 +10118,10 @@
                                         "type": "string",
                                         "value": "flattop_gaps"
                                       },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
+                                      },
                                       "t0s": {
                                         "type": "float32",
                                         "value": 0.0,
@@ -11564,6 +11609,10 @@
                                         "type": "string",
                                         "value": "no_shape"
                                       },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 6
+                                      },
                                       "t0s": {
                                         "type": "float32",
                                         "value": 0.0,
@@ -13018,6 +13067,10 @@
                                       "name": {
                                         "type": "string",
                                         "value": "flattop_gaps"
+                                      },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
                                       },
                                       "t0s": {
                                         "type": "float32",

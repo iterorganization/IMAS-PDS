@@ -128,7 +128,12 @@ as in the reference.
 Schema oracle: `docs/psps/From_PSPS_GUI_JSON/PCS Mock Pulse Schedule.json` of the PDS docs (saved from
 `pulseconfig-qual.iter.org/pcs`, LMS 2.8.0). The STRICT file has exactly the mock's paths, node types,
 `element_type`, `display.units` and constraints (state choice/transitions, duration range, scaling
-choices), plus display units on the mode windows `t0s`/`t0f` ("s") and `ip0s`/`ip0f` ("A"); one segment
+choices), plus display units on the mode windows `t0s`/`t0f` ("s") and `ip0s`/`ip0f` ("A") and, after
+`name`, the int32 `mcm` of every mode (2026-12-01, for the PSPS GUI): the pulse-wide MCM number = the mode
+library's `mcm` = the mode's row index in the story's `mcls_table.yaml` (0 = initiation ... 6 = no_shape;
+checked when that file sits next to the design yaml; a library mode without integer `mcm` >= 0 is an
+error; the placeholder mode has -1); `overlapping_modes`/`overlapping_modes_priority` hold MCM numbers,
+padded with -1; one segment
 per PDS nominal segment, each with one "Magnetics Controller Setpoint" (shape catalogue RZIp / Isoflux /
 Isoflux XP / Gaps, Ip and VS catalogues, nine `waveforms_by_circuit` cs3u ... pf4, MCLS modes). Ids are
 `uuid5` of fixed names (reruns identical); state `New`. Decisions: `xValues` and `t0s`/`t0f` relative to

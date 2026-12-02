@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 from ip_waveform_export import load_design
 from ip_waveform_export.cut import cut_design
 from ip_waveform_export.export_psc_config import COIL_REF, write_psc_config
@@ -31,6 +32,7 @@ from ip_waveform_export.export_psps_dto import (
     PSPS_GAP_SLOTS,
     _f32,
     _list,
+    _raw_modes,
     _str,
     _struct,
     build_dto,
@@ -79,7 +81,8 @@ def signatures(doc: list) -> dict[str, set[tuple[str, str]]]:
 def without_mode_window_units(
     sig: dict[str, set[tuple[str, str]]],
 ) -> dict[str, set[tuple[str, str]]]:
-    """Remove the one allowed addition to the mock: display units on the mode windows.
+    """Remove the allowed additions to the mock: the int32 mode mcm node and display units
+    on the mode windows.
 
     Asserts that on ``.../modes[]/{t0s,t0f,ip0s,ip0f}`` the only extra attribute is
     exactly ``display: {"units": MODE_WINDOW_UNITS[field]}``, then drops it so the rest
@@ -88,7 +91,9 @@ def without_mode_window_units(
     out: dict[str, set[tuple[str, str]]] = {}
     for path, ss in sig.items():
         field = path.rsplit("/", 1)[-1]
-        if path.endswith("modes[]/" + field) and field in MODE_WINDOW_UNITS:
+        if path.endswith("modes[]/mcm"):
+            assert {t for t, _ in ss} == {"int32"}, (path, ss)
+        elif path.endswith("modes[]/" + field) and field in MODE_WINDOW_UNITS:
             want = json.dumps({"display": {"units": MODE_WINDOW_UNITS[field]}})
             assert {e for _, e in ss} == {want}, (path, ss)
             out[path] = {(t, "{}") for t, _ in ss}
@@ -151,6 +156,7 @@ def two_file_design() -> dict:
         },
         "modes": {
             "lim": {
+                "mcm": 1,
                 "shape_ip": "rzip",
                 "ip": "rzip",
                 "vs": "vs1",
@@ -158,6 +164,7 @@ def two_file_design() -> dict:
                 "cla": False,
             },
             "div": {
+                "mcm": 2,
                 "shape_ip": "gaps",
                 "ip": "kcurr",
                 "vs": "vs1_vs3",
@@ -411,8 +418,8 @@ def test_modes_windows_and_catalogue_refs() -> None:
 
 def test_mode_windows_clipped_overlapping_and_priority() -> None:
     """Windows are clipped to the segment; a mode whose t window misses it is skipped;
-    overlapping_modes = the other modes with intersecting t AND Ip windows (indices =
-    mcm, else library position), overlapping_modes_priority = the library 'next'."""
+    overlapping_modes = the MCM numbers (mcm) of the other modes with intersecting t AND
+    Ip windows, overlapping_modes_priority = the library 'next'."""
     design = two_file_design()
     design["mode_library"]["lim"]["next"] = [1, 2]
     design["mode_library"]["div"]["mcm"] = 7
@@ -446,17 +453,45 @@ def test_mode_windows_clipped_overlapping_and_priority() -> None:
     assert (m2["lim"]["t0s"]["value"], m2["lim"]["t0f"]["value"]) == pytest.approx(
         (45.0, 50.0)
     )
-    assert m2["div"]["overlapping_modes"]["value"] == [
-        1
-    ]  # lim: no mcm, library position 1
+    assert m2["div"]["overlapping_modes"]["value"] == [1]  # lim: mcm 1
     assert m2["lim"]["overlapping_modes"]["value"] == [7]  # div: mcm 7
+    assert [list(m)[:3] for m in m2.values()] == [["id", "name", "mcm"]] * 2
+    assert {n: (m["mcm"]["type"], m["mcm"]["value"]) for n, m in m2.items()} == {
+        "lim": ("int32", 1),
+        "div": ("int32", 7),
+    }
     assert m2["lim"]["overlapping_modes_priority"]["value"] == [1, 2]
-    # div has no 'next': empty, then padded with 0 to lim's length (one array type per list)
-    assert m2["div"]["overlapping_modes_priority"]["value"] == [0, 0]
+    # div has no 'next': empty, then padded with -1 (0 = MCM0) to lim's length
+    assert m2["div"]["overlapping_modes_priority"]["value"] == [-1, -1]
     assert {u["field"] for u in unfilled(ext)} >= {
         "modes[].overlapping_modes_priority",
         "modes[]",
     }
+
+
+def test_mcm_required_and_checked_against_mcls_table(tmp_path) -> None:
+    """A library mode without integer mcm raises; the mcm must be the mode's row index in
+    the mcls_table.yaml next to the design yaml; the placeholder mode has mcm -1."""
+    design = two_file_design()
+    del design["mode_library"]["div"]["mcm"]
+    with pytest.raises(
+        ValueError, match="'div': the mode library needs an integer mcm"
+    ):
+        build_dto(design)
+    design = two_file_design()
+    for s in design["segments"]:
+        s["modes"] = {}
+    for _, v in segment_values(build_dto(design)[0]):
+        assert [m["value"]["mcm"]["value"] for m in v["modes"]["value"]] == [-1]
+    y = tmp_path / "d.yaml"
+    y.write_text(yaml.safe_dump({"modes": {"a": {"mcm": 0}, "b": {"mcm": 2}}}))
+    (tmp_path / "mcls_table.yaml").write_text(
+        yaml.safe_dump({"modes": [{"Name": "a"}, {"Name": "x"}, {"Name": "b"}]})
+    )
+    assert _raw_modes({str(y): ""})[0] == {"a": {"mcm": 0}, "b": {"mcm": 2}}
+    y.write_text(yaml.safe_dump({"modes": {"a": {"mcm": 0}, "b": {"mcm": 1}}}))
+    with pytest.raises(ValueError, match="'b': mcm 1 is not its row index"):
+        _raw_modes({str(y): ""})
 
 
 def test_mode_window_display_units() -> None:
@@ -1041,6 +1076,7 @@ def test_extended_segments_order_roles_exits() -> None:
 def test_forced_in_mode_replaces_the_inherited_modes() -> None:
     design = two_file_design()
     design["mode_library"]["term"] = {
+        "mcm": 3,
         "shape_ip": "none",
         "ip": "kcurr",
         "vs": "vs1_vs3",
@@ -1661,6 +1697,36 @@ def test_story_every_mode_has_an_ip_window() -> None:
     }
     assert win.pop("prem_term_fast") == [(0, 16_000_000)]
     assert set(map(tuple, win.values())) == {((5_000_000, 16_000_000),)}
+
+
+def test_full_story_references_absent() -> None:
+    """full_ip_story_mockup: no PS.xml reference in the segments of psc.references_absent; their
+    coil currents, gaps and centroid are placeholders listed in unfilled with the given reason."""
+    from ip_waveform_export.export_psc_config import parse_psc, segment_references
+
+    y = (
+        TOOL.parents[2]
+        / "cases/input/psc/full_ip_story_mockup/full_ip_story_mockup.yaml"
+    )
+    d = load_design(y)
+    absent = (d.psc or {})["references_absent"]
+    refs = segment_references(d, parse_psc(d), {})
+    assert {n for n, r in refs.items() if not r} == set(absent)
+    ext = build_dto(design_from_pulse_design(d, {str(y): "converter YAML"}))[1]
+    why = {
+        u["field"]: u
+        for u in unfilled(ext)
+        if u["reason"].endswith(absent["plasma_initiation"])
+    }
+    assert {
+        "waveforms_by_circuit.cs1",
+        "waveforms_by_circuit.pf6",
+        "shape_control.1.zcentroid",
+    } | {f"shape_control.4.gaps[{i}]" for i in range(6)} <= set(why)
+    assert all(set(u["where"].split("; ")) == set(absent) for u in why.values())
+    where = {u["field"]: u["where"].split("; ") for u in unfilled(ext)}
+    assert "prem_term_fast/no_shape" in where["modes[].shape_control_ref"]
+    assert where["modes[].overlapping_modes"] == ["rampup_elongated"]  # deduplicated
 
 
 def test_from_entry_hard_segment_ramps_from_the_coil_run_entry_value(tmp_path) -> None:

@@ -1393,6 +1393,10 @@
                                         "type": "string",
                                         "value": "flattop_gaps"
                                       },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
+                                      },
                                       "t0s": {
                                         "type": "float32",
                                         "value": 0.0,
@@ -3295,6 +3299,10 @@
                                       "name": {
                                         "type": "string",
                                         "value": "flattop_gaps"
+                                      },
+                                      "mcm": {
+                                        "type": "int32",
+                                        "value": 5
                                       },
                                       "t0s": {
                                         "type": "float32",
