@@ -58,6 +58,31 @@ source data as 105084, a literal rather than loop-designed pulse).
 workflow's own directory, and any per-shot variant or calibrated solver config lives under
 `cases/overrides/`, so both are versioned and editable here.
 
+## Solve grid
+
+By default the loop solves every input equilibrium time within `loop.t_min`/`loop.t_max`. To
+solve a coarser or piecewise grid instead, put a `solve_grid.yaml` in the case dir (or
+`cases/overrides/inverse_convergence_<shot>_solve_grid.yaml`, which `pds-create-case` copies
+there):
+
+```yaml
+solve_grid:
+  t_start: 1.5176     # default: first input time
+  t_end: 208.0        # default: last input time
+  base_dt: 0.1        # tick spacing, default: the smallest dt
+  period:             # each piece applies while t < until; the last has no until
+    - {until: 20.0, dt: 0.2}
+    - {until: 190.0, dt: 5.0}
+    - {dt: 0.5}
+  # or, instead of period, explicit times:  times: [1.5176, 2.0, ...]
+```
+
+Each due tick maps to the nearest input time (duplicates dropped); `loop.t_min`/`t_max` and
+`loop.max_slices` still apply, and the grid spacing must not be finer than
+`transport.torax.fixed_dt`. `pds-run-case.sbatch` validates the file and fails before starting
+`muscle_manager` if it is wrong. `python workflows/lib/actors/solve_grid.py <case-dir>` prints
+the times a case will solve.
+
 ## Assumptions
 
 - The pulse design (Ip(t)/B0 boundary target) and the static machine description

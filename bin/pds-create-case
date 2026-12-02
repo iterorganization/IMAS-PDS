@@ -22,6 +22,9 @@
 #                             *.config, or *.waveforms setting), with its own placeholders
 #                             resolved too -- the case is a frozen snapshot, not a live
 #                             reference to workflows/lib
+#   solve_grid.yaml           a copy of cases/overrides/<workflow>_<shot>_solve_grid.yaml, if it
+#                             exists -- the loop's solve-time grid (workflows/lib/actors/solve_grid.py),
+#                             converted to settings by bin/pds-run-case.sbatch
 #   case.env                  WF_NAME (provenance) / SHOT -- bin/pds-run-case.sbatch sources
 #                             this for SHOT, which postprocess.sh needs at run time, without
 #                             re-deriving it from the case-dir name (which may be custom, via $3)
@@ -151,6 +154,9 @@ WS_KEYS=""; OVERRIDE_KEYS=""
 [[ -f "$WF/workflow.ymmsl" ]] && add "$WF/workflow.ymmsl" "workflow.ymmsl" "$WS_KEYS $OVERRIDE_KEYS"
 [[ -f "$WF/settings.ymmsl" ]] && add "$WF/settings.ymmsl" "workflow_settings.ymmsl" "$OVERRIDE_KEYS"
 [[ -f "$OVERRIDE" ]] && add "$OVERRIDE" "scenario_settings.ymmsl" ""
+
+GRID="$PDS_REPO/cases/overrides/${WF_NAME}_${SHOT}_solve_grid.yaml"
+[[ -f "$GRID" ]] && cp "$GRID" "$CASE_DIR/solve_grid.yaml"
 
 printf 'WF_NAME=%s\nSHOT=%s\n' "$WF_NAME" "$SHOT" > "$CASE_DIR/case.env"
 

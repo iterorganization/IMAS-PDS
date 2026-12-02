@@ -32,6 +32,8 @@ settings:
   loop.max_slices: 0
   loop.tolerance: 1000.0
   loop.rel_tolerance: 0.03
+  # Optional solve-time grid: a solve_grid.yaml in the case dir (README.md, "Solve grid"),
+  # with source.t_min/t_max around it.
 
   # Solvers.
   # equilibrium.nice: https://blfauger.gitlabpages.inria.fr/nice/imasm3pds.html

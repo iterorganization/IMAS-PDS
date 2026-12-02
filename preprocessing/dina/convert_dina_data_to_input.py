@@ -54,7 +54,10 @@ def handle_args():
         "(defaults to --sink_uri, i.e. the same file as the DINA-derived data)",
     )
     parser.add_argument(
-        "--n_timeslices", type=int, default=51, help="Number of timeslices"
+        "--n_timeslices",
+        type=int,
+        default=51,
+        help="Number of timeslices; 0 writes every DINA equilibrium time with plasma",
     )
     args = parser.parse_args()
     if args.md_sink_uri is None:

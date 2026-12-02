@@ -25,6 +25,7 @@ from imas import DBEntry, IDSFactory
 from imas.ids_defs import CLOSEST_INTERP
 from imas_muscle3.utils import get_setting_optional
 from libmuscle import Instance, Message
+from solve_grid import loop_times
 from ymmsl import Operator
 
 logger = logging.getLogger()
@@ -168,23 +169,24 @@ def main() -> None:
         max_iter = get_setting_optional(inst, "max_iterations", 4)
         tol = get_setting_optional(inst, "tolerance", 1e3)
         rel_tol = get_setting_optional(inst, "rel_tolerance", 0.03)
-        max_slices = get_setting_optional(inst, "max_slices", 0)
-        assert isinstance(max_iter, int) and isinstance(max_slices, int)
+        assert isinstance(max_iter, int)
         assert isinstance(tol, (int, float)) and isinstance(rel_tol, (int, float))
         cold_start = bool(get_setting_optional(inst, "cold_start", False))
-        t_min = get_setting_optional(inst, "t_min")
-        t_max = get_setting_optional(inst, "t_max")
 
         init = {lane: inst.receive(f"{lane}_in_f").data for lane in IDS_LIST}
         eq_ids = IDSFactory().new("equilibrium")
         eq_ids.deserialize(init["equilibrium"])
-        times = [float(t) for t in eq_ids.time]
-        if t_min is not None:
-            times = [t for t in times if t >= float(t_min)]
-        if t_max is not None:
-            times = [t for t in times if t <= float(t_max)]
-        if max_slices:
-            times = times[:max_slices]
+        times = loop_times(
+            eq_ids.time,
+            lambda k: get_setting_optional(inst, k),
+            get_setting_optional(inst, "transport.torax.fixed_dt"),
+        )
+        logger.info(
+            "solving %d of the %d received slices: %s",
+            len(times),
+            len(eq_ids.time),
+            times,
+        )
         boundary = _split(init["equilibrium"], "equilibrium", times)
         cp_slices = _split(init["core_profiles"], "core_profiles", times)
         if cold_start:

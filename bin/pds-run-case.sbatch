@@ -92,6 +92,13 @@ for f in workflow.ymmsl workflow_settings.ymmsl scenario_settings.ymmsl preproce
   [[ -f "$CASE_DIR/$f" ]] && stack+=("$CASE_DIR/$f")
 done
 
+# A case's solve_grid.yaml (see workflows/lib/actors/solve_grid.py) is validated and
+# converted to the loop.solve_grid_* settings the loop reads, stacked after the case.
+if [[ -f "$CASE_DIR/solve_grid.yaml" ]]; then
+  "$PYTHON" "$PDS_REPO/workflows/lib/actors/solve_grid.py" "$CASE_DIR" --ymmsl > "$RUN_DIR/solve_grid.ymmsl"
+  stack+=("$RUN_DIR/solve_grid.ymmsl")
+fi
+
 # sbatch forwards the submitter's environment. A NoMachine desktop session preloads
 # VirtualGL (LD_PRELOAD=libdlfaker.so:libvglfaker.so) into every process; on the compute
 # node that leaves MATLAB's Simulink engine start hung until the 10 min peer timeout.

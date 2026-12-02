@@ -27,20 +27,28 @@ def write_dina_data(db_out, db_in, db_sum, db_md_pf_active, n_timeslices):
     actual coil currents onto machine-description geometry (kept for later validation
     plots comparing DINA's currents against NICE's inverse solution).
 
-    Returns the list of selected timeslices.
+    The timeslices are n_timeslices picked by find_interesting_time_slices or, with
+    n_timeslices 0, every DINA equilibrium time with plasma; each equilibrium slice is
+    written once. Returns the list of selected timeslices.
     """
     summary = db_sum.get("summary", autoconvert=False)
     time_array = summary.time
-    interesting_time_slices = find_interesting_time_slices(summary, n_timeslices)
+    if n_timeslices:
+        candidates = [
+            time_array[idx : idx + 10]
+            for idx in find_interesting_time_slices(summary, n_timeslices)
+        ]
+    else:
+        t_eq = np.asarray(db_in.get("equilibrium", lazy=True, autoconvert=False).time)
+        near = np.rint(np.interp(t_eq, time_array, np.arange(len(time_array))))
+        candidates = [[t] for t in t_eq[_with_plasma(summary)[near.astype(int)]]]
     skipped = []
     t_list = []
+    seen = set()
 
-    for idx in interesting_time_slices:
-        # equilibrium ids
-        for i in range(10):
-            if idx + i >= len(time_array):
-                break
-            t = time_array[idx + i]
+    for ts in candidates:
+        # equilibrium ids: the first candidate time whose slice has a boundary
+        for t in ts:
             eq_orig = db_in.get_slice(
                 "equilibrium",
                 time_requested=t,
@@ -56,6 +64,9 @@ def write_dina_data(db_out, db_in, db_sum, db_md_pf_active, n_timeslices):
         if bndr_len == 0:
             skipped.append(t)
             continue
+        if float(eq_orig.time[0]) in seen:
+            continue
+        seen.add(float(eq_orig.time[0]))
         if Version(eq_orig._dd_version) < Version(DD_VERSION):
             eq_orig_ts = eq_orig.time_slice[0]
 
@@ -185,6 +196,12 @@ def preprocess_pf_active(db_out, db_in, db_md_pf_active, t_list):
         )
 
 
+def _with_plasma(sm):
+    return (np.asarray(sm.boundary.magnetic_axis_r.value) > 1) & (
+        np.abs(np.asarray(sm.global_quantities.ip.value)) > 50e3
+    )
+
+
 def find_interesting_time_slices(sm, n_timeslices):
     t = sm.time
     # energy signal
@@ -197,7 +214,7 @@ def find_interesting_time_slices(sm, n_timeslices):
     R = sm.boundary.magnetic_axis_r.value
     a = sm.boundary.minor_radius.value
     K = sm.boundary.elongation.value
-    indice_valid = [i for i in range(len(R)) if R[i] > 1 and abs(ip[i]) > 50e3]
+    indice_valid = np.flatnonzero(_with_plasma(sm))
     R = max(np.array(R) + np.array([1]))
     # constante
     mu0 = 4 * np.pi * 1e-7
@@ -225,7 +242,7 @@ def find_interesting_time_slices(sm, n_timeslices):
         list(range(len(f[indice_valid]))),
         kind="linear",
     )
-    indice_selected = sorted(
-        {int(idx) for idx in f_nearest(np.linspace(0, 1, n_timeslices))}
+    # f_nearest gives positions within indice_valid; map them back to summary indices
+    return sorted(
+        {int(indice_valid[int(i)]) for i in f_nearest(np.linspace(0, 1, n_timeslices))}
     )
-    return indice_selected

@@ -5,9 +5,9 @@
 #   scenario_input.sh <out-dir> [md-out-dir] [n_timeslices]
 #
 # <out-dir> gets equilibrium, core_profiles, core_sources and the DINA coil currents at
-# n_timeslices (default 41) timeslices. The machine description goes into <md-out-dir>, or
-# into <out-dir> itself if that is omitted or the shot sets MD_LAYOUT=combined. Needs PDS_REPO
-# and SHOT, as set for preprocess.sh.
+# n_timeslices (default 41; 0 = every DINA equilibrium time with plasma) timeslices. The
+# machine description goes into <md-out-dir>, or into <out-dir> itself if that is omitted or
+# the shot sets MD_LAYOUT=combined. Needs PDS_REPO and SHOT, as set for preprocess.sh.
 set -euo pipefail
 
 OUT="$1"
