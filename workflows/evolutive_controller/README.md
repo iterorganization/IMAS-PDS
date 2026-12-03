@@ -29,6 +29,19 @@ the static machine description, EC power and coil voltages from this scenario's 
 the TORAX core_profiles into the case, dropping TORAX's repeated axis grid point: its psiN
 starting 0, 0 makes NICE evo_rd's F decomposition divide by zero and NaN on the first solve.
 
+**Start of nice_evo_rd (2026-12-03)**: `nice_evo_rd` does not take the waveform_editor's equilibrium and coil
+currents directly. `init_slice` (imas_muscle3 `iterator_component`, `n_timeslices: 1`) cuts out the first slice of
+the trace (t0 = the source's first slice), and `nice_init` (`nice_inv`) solves it once as a single-slice NICE inverse
+on exactly the mesh of `nice_evo_rd`: its XML `preprocess/config_nice_init.xml` is the case's `nice_evo_rd` XML with
+`algoStartPsiFromInData 0` and `always_save_grids_ggd 1`, written by `preprocess.sh` together with
+`preprocess_settings.ymmsl` (`nice_init.xml_path`). Its equilibrium (psi with `grids_ggd`) and pf_active (coil
+currents) go to `nice_evo_rd.equilibrium_f_init` / `pf_active_f_init`; `config_nice.xml` has `algoStartFromScratch 0`,
+`algoStartPsiFromInData 1`, so the init inverse of `nice_evo_rd` starts from that psi
+(`InitDirectAndInverseFrom2DPsi`, which needs the same mesh: it does not interpolate) instead of a cold start. TORAX
+and the controller keep the waveform_editor trace (the controller's coil-current references stay the source's).
+Cases built before this change lack `preprocess_settings.ymmsl`: rebuild them with `pds-create-case`, and rebuild
+the case after editing its `config/config_nice.xml`.
+
 A PCSSP `magnetic_controller` (MATLAB/Simulink, see `controllers/KCURR_RZIp/`) reads NICE's `equilibrium`
 + `pf_active` every step and returns a corrected `pf_active`.
 

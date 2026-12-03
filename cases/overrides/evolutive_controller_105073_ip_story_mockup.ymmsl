@@ -27,14 +27,9 @@ ymmsl_version: v0.2
 #   next_timestamp) stops the controller (controllers/CCS/muscle_nice2control.m stop_signal), not the StopTime.
 # - torax.t_final / nice_evo_rd.t_end = 203.0 s (step A: the end of the available inverse data, 202.5 s = the last
 #   design-run slice before its extension to 207.76 s; the nominal PSC STOP of the replay is at 218.06 s, beyond the window).
-# - nice_evo_rd.xml_path (2026-11-29, replaces the run 2 fix iterMaxDirInitInv 20): the case's own NICE XML
-#   cases/input/psc/ip_story_mockup/config_nice.xml = the base case's config_nice.xml with algoStartFromScratch 0 and
-#   algoStartPsiFromInData 1: the actor's init inverse (nice_imas.cc niceConstructAndDirP1afterP1InvForRD) starts from the
-#   warm-start slice's stored psi (InitDirectAndInverseFrom2DPsi) instead of a cold start, which from the design run's
-#   slice 20 had sent the SQP into the divertor basin (job 1347762). The stored psi must be on the evolutive mesh with its
-#   grids_ggd, which out_nice lacks: run_psc_cases.sh solves source.t_min once more with a single-slice inverse on that mesh
-#   and feeds the one-slice entry to nice_evo_rd.equilibrium_f_init through a warm_start source (warm_start.source_uri,
-#   written by the script); source.source_uri still feeds torax and the controller.
+# - no nice_evo_rd.xml_path since 2026-12-03: nice_evo_rd starts from the workflow's own single-slice inverse of
+#   source.t_min on its mesh (nice_init, workflows/evolutive_controller/workflow.ymmsl), which replaces the case XML and
+#   the warm-start entry of 2026-11-29.
 # - the stop-on-loss guard (controllers/CCS/muscle_nice2control.m) is set explicitly with the values the run of job 1341473
 #   took from the code defaults.
 # No ps_source actor (Ipl_ref comes from the PSC). ${PDS_REPO} expanded by workflows/evolutive_controller/run_psc_cases.sh
@@ -45,7 +40,6 @@ settings:
   source.t_max: 208.0
   torax.t_final: 203.0
   nice_evo_rd.t_end: 203.0
-  nice_evo_rd.xml_path: "${PDS_REPO}/cases/input/psc/ip_story_mockup/config_nice.xml"
   magnetic_controller.psc_enabled: 1
   magnetic_controller.psc_config_dir: "${PDS_REPO}/cases/input/psc/ip_story_mockup/psc_config"
   magnetic_controller.mcls_enabled: 1
