@@ -15,9 +15,9 @@
 	<algoReconPolar>0</algoReconPolar>
 	<algoReconPressure>0</algoReconPressure>
 	<algoReconMSE>0</algoReconMSE>
-	<algoStartFromScratch>0</algoStartFromScratch>
+	<algoStartFromScratch>1</algoStartFromScratch>
 	<algoStartFromScratchReconAB>1</algoStartFromScratchReconAB>
-	<algoStartPsiFromInData>1</algoStartPsiFromInData>
+	<algoStartPsiFromInData>0</algoStartPsiFromInData>
 	<algoWithIp>1</algoWithIp>
 	<iterMaxDir>40</iterMaxDir>
 	<epsStopDir>1.0e-10</epsStopDir>
@@ -263,7 +263,7 @@
 	<!-- Inverse old with turns  -->
 	<!--abserrIg>3e7</abserrIg-->
 	<!-- Inverse new  -->
-	<abserrIg>3e5</abserrIg>
+	<abserrIg>3e4</abserrIg>
 	<relerrIg>0</relerrIg>
     	<n_coil_group_index>14</n_coil_group_index>
     	<coil_group_index>0 1 2 2 3 4 5 6 7 8 9 10 11 12</coil_group_index>

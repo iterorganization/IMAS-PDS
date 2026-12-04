@@ -14,11 +14,9 @@ imports:
 - from imas_muscle3 import implementation sink_component
 - from imas_muscle3 import implementation recorder_component
 - from imas_muscle3 import implementation passthrough_component
-- from imas_muscle3 import implementation iterator_component
 - from lib.easybuild_programs import implementation waveform_editor
 #- from lib.local_programs import implementation torax
 - from lib.local_programs import implementation nice_evo_rd
-- from lib.local_programs import implementation nice_inv
 - from lib.easybuild_programs import implementation torax
 #- from lib.easybuild_programs import implementation nice_evo_rd
 - from lib.local_programs import implementation magnetic_controller
@@ -31,8 +29,6 @@ models:
       source:  {description: NICE-reconstructed equilibrium from a completed inverse_convergence run, implementation: source_component, ports: {o_i: [equilibrium_out]}}
       waveform_editor: {description: waveform editor (passes through received equilibrium + assembles core_sources/core_profiles + static MD + coil-current seed from DINA), implementation: waveform_editor, ports: {f_init: [equilibrium_in], o_f: [equilibrium_out, core_sources_out, core_profiles_out, wall_out, pf_passive_out, iron_core_out, pf_active_out]}}
       torax:   {description: transport (self-consistent ohmic + radiation; ECRH actuator imported via core_sources_in_f), implementation: torax, ports: {f_init: [equilibrium_in_f, core_profiles_in_f, core_sources_in_f], s: [equilibrium_in_s], o_i: [equilibrium_out_i, core_profiles_out_i]}}
-      init_slice: {description: first slice (t0) of the waveform_editor trace, implementation: iterator_component, ports: {f_init: [equilibrium_in, pf_active_in], o_i: [equilibrium_out, pf_active_out]}}
-      nice_init: {description: single-slice NICE inverse of t0 on nice_evo_rd's mesh (preprocess.sh XML); its psi with grids_ggd and coil currents start nice_evo_rd, implementation: nice_inv, ports: {f_init: [equilibrium_in, wall_in, pf_active_in, pf_passive_in, iron_core_in], o_f: [equilibrium_out, pf_active_out]}}
       nice_evo_rd: {description: nice evolutive free-boundary + resistive-diffusion solve, implementation: nice_evo_rd, ports: {f_init: [equilibrium_f_init, wall_f_init, pf_active_f_init, pf_passive_f_init, iron_core_f_init, core_profiles_f_init], s: [equilibrium_s, pf_active_s, core_profiles_s], o_i: [equilibrium_o_i, pf_active_o_i]}}
       magnetic_controller: {description: PCSSP magnetic (SCDDS) controller, implementation: magnetic_controller, ports: {f_init: [equilibrium_in_f, pf_active_in_f], s: [equilibrium_in_s, pf_active_in_s], o_i: [pf_active_out_i]}}
       diagnostics: {description: plasma-wall gaps and zdot added to the NICE equilibrium ids, implementation: diagnostics, ports: {f_init: [equilibrium_in, pf_active_in], o_f: [equilibrium_out, pf_active_out]}}
@@ -45,18 +41,13 @@ models:
     conduits:
       source.equilibrium_out: waveform_editor.equilibrium_in
 
-      waveform_editor.equilibrium_out: [torax.equilibrium_in_f, magnetic_controller.equilibrium_in_f, init_slice.equilibrium_in]
-      waveform_editor.pf_active_out: [magnetic_controller.pf_active_in_f, init_slice.pf_active_in]
-      waveform_editor.wall_out: [nice_evo_rd.wall_f_init, nice_init.wall_in]
-      waveform_editor.pf_passive_out: [nice_evo_rd.pf_passive_f_init, nice_init.pf_passive_in]
-      waveform_editor.iron_core_out: [nice_evo_rd.iron_core_f_init, nice_init.iron_core_in]
+      waveform_editor.equilibrium_out: [torax.equilibrium_in_f, magnetic_controller.equilibrium_in_f, nice_evo_rd.equilibrium_f_init]
+      waveform_editor.pf_active_out: [magnetic_controller.pf_active_in_f, nice_evo_rd.pf_active_f_init]
+      waveform_editor.wall_out: nice_evo_rd.wall_f_init
+      waveform_editor.pf_passive_out: nice_evo_rd.pf_passive_f_init
+      waveform_editor.iron_core_out: nice_evo_rd.iron_core_f_init
       waveform_editor.core_profiles_out: [torax.core_profiles_in_f, nice_evo_rd.core_profiles_f_init]
       waveform_editor.core_sources_out: torax.core_sources_in_f
-
-      init_slice.equilibrium_out: nice_init.equilibrium_in
-      init_slice.pf_active_out: nice_init.pf_active_in
-      nice_init.equilibrium_out: nice_evo_rd.equilibrium_f_init
-      nice_init.pf_active_out: nice_evo_rd.pf_active_f_init
 
       torax.equilibrium_out_i: [temporal_coupler.a_in_equilibrium, sink_transport.equilibrium_in, recorder_transport.equilibrium_in]
       torax.core_profiles_out_i: [temporal_coupler.a_in_core_profiles, sink_transport.core_profiles_in, recorder_transport.core_profiles_in]
@@ -72,4 +63,4 @@ models:
       diagnostics.pf_active_out: [magnetic_controller.pf_active_in_s, sink_equilibrium.pf_active_in, recorder_equilibrium.pf_active_in]
 
       magnetic_controller.pf_active_out_i: [nice_evo_rd.pf_active_s, sink_control.pf_active_in]
-resources: {evolutive_controller.torax: {threads: 8}, evolutive_controller.nice_evo_rd: {threads: 4}, evolutive_controller.nice_init: {threads: 2}, evolutive_controller.magnetic_controller: {threads: 1}, evolutive_controller.recorder_equilibrium: {threads: 1}, evolutive_controller.diagnostics: {threads: 1}, evolutive_controller.recorder_transport: {threads: 1}, evolutive_controller.temporal_coupler: {threads: 1}}
+resources: {evolutive_controller.torax: {threads: 8}, evolutive_controller.nice_evo_rd: {threads: 4}, evolutive_controller.magnetic_controller: {threads: 1}, evolutive_controller.recorder_equilibrium: {threads: 1}, evolutive_controller.diagnostics: {threads: 1}, evolutive_controller.recorder_transport: {threads: 1}, evolutive_controller.temporal_coupler: {threads: 1}}

@@ -29,15 +29,6 @@ settings:
   nice_evo_rd.t_interval: 0.01
   nice_evo_rd.dt: 0.01
   nice_evo_rd.xml_path: ${PDS_REPO}/workflows/evolutive_controller/config_nice.xml
-  # nice_evo_rd starts (config_nice.xml: algoStartFromScratch 0, algoStartPsiFromInData 1) from nice_init, a
-  # single-slice NICE inverse of the first slice (init_slice) on the same mesh; its XML
-  # (nice_init.xml_path) is derived from the case's nice_evo_rd XML by preprocess.sh.
-  init_slice.n_timeslices: 1
-  init_slice.time_source_ids: equilibrium
-  # nice_init cold-starts (niceInv); with the XML's 2 direct warm-up iterations the design-run slice 115.818 s of
-  # ip_story_mockup converged into the divertor basin (lambda 1.2e5, psib 47.7 vs 1.26 desired), with 20 into the
-  # plasma basin (cases/input/psc/ip_story_mockup/README.md, run 2 and the 2026-12-03 smoke test).
-  nice_init.iterMaxDirInitInv: 20
   # diagnostics (workflows/lib/actors/diagnostics.py): True recomputes global_quantities.current_centre
   # area-weighted on NICE's mesh (NICE's node mean depends on the mesh: 16 cm between the inverse and the
   # evolutive meshes in the limiter phase of 105073); the reference trace must use the same value.

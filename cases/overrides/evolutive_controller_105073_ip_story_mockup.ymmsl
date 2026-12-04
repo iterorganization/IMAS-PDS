@@ -27,9 +27,7 @@ ymmsl_version: v0.2
 #   next_timestamp) stops the controller (controllers/CCS/muscle_nice2control.m stop_signal), not the StopTime.
 # - torax.t_final / nice_evo_rd.t_end = 203.0 s (step A: the end of the available inverse data, 202.5 s = the last
 #   design-run slice before its extension to 207.76 s; the nominal PSC STOP of the replay is at 218.06 s, beyond the window).
-# - no nice_evo_rd.xml_path since 2026-12-03: nice_evo_rd starts from the workflow's own single-slice inverse of
-#   source.t_min on its mesh (nice_init, workflows/evolutive_controller/workflow.ymmsl), which replaces the case XML and
-#   the warm-start entry of 2026-11-29.
+# - no nice_evo_rd.xml_path: the base config_nice.xml (cold initial inverse, abserrIg 3e4) starts nice_evo_rd.
 # - the stop-on-loss guard (controllers/CCS/muscle_nice2control.m) is set explicitly with the values the run of job 1341473
 #   took from the code defaults.
 # No ps_source actor (Ipl_ref comes from the PSC). ${PDS_REPO} expanded by workflows/evolutive_controller/run_psc_cases.sh

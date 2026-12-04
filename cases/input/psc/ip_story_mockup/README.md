@@ -325,7 +325,7 @@ initial lambda 0.99993, first SQP valid, relresidpsib 5.8e-4, 202 NICE outputs (
 loop", rc 0. First output against the design slice: Ip -15.0640 vs -15.0639 MA, psi_b -7.928 vs -7.916 Wb, coils within 65 A
 (PF5), gaps GAP03/08/15/21/25/48 within 1.8 mm.
 
-**Init inverse inside the run (2026-12-03, replaces the warm start).** Every evolutive_controller run now starts
+**Init inverse inside the run (2026-12-03, replaces the warm start).** SUPERSEDED 2026-12-04 (next paragraph). Every evolutive_controller run now starts
 `nice_evo_rd` from a single-slice NICE inverse of its first slice, solved inside the same simulation on the mesh of
 `nice_evo_rd` (`init_slice` -> `nice_init` -> `nice_evo_rd` f_init, `workflows/evolutive_controller/README.md`, "Start
 of nice_evo_rd"); `run_psc_cases.sh` no longer prepares anything for it and this case uses the base `config_nice.xml`
@@ -340,6 +340,14 @@ plasma basin (lambda 1.00001, psib 1.2605 vs 1.2598 desired), psi loaded by `Ini
 error), first SQP valid (relresidpsib 1.6e-8), 202 NICE outputs, "Start closed loop", every instance exit 0. First output
 against the design slice: Ip -15.0640 vs -15.0639 MA, psi_b -7.935 vs -7.916 Wb, axis 1.1 / 1.5 cm, CS/PF coils within
 208 A (CS3L), VS3 257 A, controlled gaps GAP03/08/15/21/25/48 within 2.7 mm.
+
+**Cold initial inverse of nice_evo_rd with abserrIg 3e4 (2026-12-04, replaces the init inverse).** `nice_init`,
+`init_slice` and the 2026-12-03 XML switches were removed: `nice_evo_rd` starts with its own cold initial inverse on the
+first slice (base `config_nice.xml`: `algoStartFromScratch 1`, `algoStartPsiFromInData 0`, `iterMaxDirInitInv 2`) with
+`abserrIg 3e4` (was 3e5), the coil-current error bar of that static inverse; 3e5 let the cold init fall into the divertor
+basin. Smoke tests without `nice_init` (jobs 1358221 for this case, 1358222 for `evolutive_controller_105073`) agree with
+the runs with it to 2-4 A on the coils and 0.1 mm on the gaps; the rebuilt cases (jobs 1358430, 1358431) reproduce them
+exactly (evo_rd axis after the init inverse (6.291, 0.627) m, plasma basin).
 
 ## 2026-11-29 realistic end of flux
 

@@ -8,7 +8,7 @@
 #   ip_story_mockup  the single Ip story case (cases/input/psc/ip_story_mockup/README.md): window 115.817598 -> 203.0 s,
 #                    seven MCLS modes (MCM0-6, start MCM5), gap control dispatched by the MCLS; trace, coil-current
 #                    import and TORAX core_profiles from the design run named by the overlay's source.source_uri;
-#                    nice_evo_rd starts from the workflow's own single-slice inverse of the first slice (nice_init);
+#                    nice_evo_rd starts with its own cold initial inverse of the first slice;
 #                    overlay cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl (RUN_TIMEOUT default 41000 s);
 #                    case folder cases/evolutive_controller_105073_ip_story_mockup
 # Options (environment variables):
