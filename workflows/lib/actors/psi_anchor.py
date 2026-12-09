@@ -18,7 +18,9 @@ With the setting `psib_free_after` (a time t_f), slices after t_f keep the shift
 the last slice at or before t_f instead, and their psi_boundary is overwritten
 with the shifted psi[-1]: after t_f the boundary flux follows the incoming psi
 profile's own edge-flux evolution (TORAX's current diffusion from the 2nd Picard
-iteration on, the input entry's on the 1st), continuous at t_f.
+iteration on, the input entry's on the 1st), continuous at t_f. With
+`psib_hold_first_iteration` true, the 1st use (1st Picard iteration) instead holds
+psi_boundary after t_f at its value at t_f.
 
 `nice_load_balancer` applies the same shift per slice as it scatters; this actor
 is how the batch-mode inverse (whole trace straight into one NICE) keeps it.
@@ -35,24 +37,30 @@ from ymmsl.v0_2 import Operator
 logger = logging.getLogger()
 
 
-def anchor_psi(eq, t_free=None):
+def anchor_psi(eq, t_free=None, hold=False):
     """Shift every time slice's profiles_1d.psi so psi[-1] == psi_boundary (after
-    t_free: by the last shift at or before t_free, psi_boundary set to psi[-1]).
+    t_free: by the last shift at or before t_free, psi_boundary set to psi[-1]; with
+    `hold`, psi_boundary set to its value at t_free instead).
 
     Mutates `eq` (an equilibrium IDS) in place. Returns one shift per time slice,
     None where the slice carries no anchor or no psi profile.
     """
-    shifts, last = [], None
+    shifts, last, psib = [], None, 0.0
     for t, ts in zip(eq.time, eq.time_slice, strict=True):
         gq, p1 = ts.global_quantities, ts.profiles_1d
         if not gq.psi_boundary.has_value or not len(p1.psi):
             shifts.append(None)
             continue
         if t_free is not None and t > t_free and last is not None:
-            shift = last
-            gq.psi_boundary = float(p1.psi[-1]) + shift
+            if hold:
+                gq.psi_boundary = psib
+                shift = psib - float(p1.psi[-1])
+            else:
+                shift = last
+                gq.psi_boundary = float(p1.psi[-1]) + shift
         else:
-            shift = last = float(gq.psi_boundary) - float(p1.psi[-1])
+            psib = float(gq.psi_boundary)
+            shift = last = psib - float(p1.psi[-1])
         if shift != 0.0:
             p1.psi = np.asarray(p1.psi) + shift
         shifts.append(shift)
@@ -67,12 +75,17 @@ def main() -> None:
         }
     )
     prev = None
+    first = True
     while inst.reuse_instance():
         t_free = get_setting_optional(inst, "psib_free_after")
+        hold = first and bool(
+            get_setting_optional(inst, "psib_hold_first_iteration", False)
+        )
+        first = False
         msg = inst.receive("equilibrium_in")
         eq = IDSFactory().new("equilibrium")
         eq.deserialize(msg.data)
-        shifts = anchor_psi(eq, t_free)
+        shifts = anchor_psi(eq, t_free, hold)
         done = [s for s in shifts if s is not None]
         psib = np.array(
             [float(ts.global_quantities.psi_boundary) for ts in eq.time_slice]
