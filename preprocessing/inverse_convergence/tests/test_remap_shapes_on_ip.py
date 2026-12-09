@@ -61,3 +61,6 @@ def test_case_times():
     assert grid[0] == 11.0 and grid[-1] == pytest.approx(22.7)
     # 21.0 lies within one dt of the grid point 21.2 <= branch, so it is dropped
     assert np.allclose(times, [11.0, 16.0, 21.2, 21.5, 21.8, 22.1, 22.4, 22.7])
+    # an input time exactly one dt before g_b (input on the grid) is kept
+    times, _ = case_times([11.0, 11.3, 11.6], 10.0, 0.3, 11.6, 12.0)
+    assert np.allclose(times, [11.0, 11.3, 11.6, 11.9])

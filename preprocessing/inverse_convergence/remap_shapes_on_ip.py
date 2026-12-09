@@ -18,14 +18,14 @@ Ip; tau holds the end keyframe outside the keyframe Ip range:
 - tau_map.json (t, tau, |Ip|) for the case TORAX config (time-knotted settings at tau).
 - ip_knots.csv (time_s, ip_MA: the |Ip| knots in MA) for the psps-dto exporter.
 
-Slice times: the input times before the TORAX grid point g_b <= t_b (minus one dt), g_b,
+Slice times: the input times up to one dt before the TORAX grid point g_b <= t_b, g_b,
 then every grid point (t0 + k dt, t0 the first input time >= t-min) after t_b to the last
 with |Ip| >= ip-stop, so that iteration 0 and TORAX's closest slices coincide. The shapes
 entry carries these times and the whole grid [t0, t_end], as the design shapes entry did.
 
 usage:
   remap_shapes_on_ip.py <keyframe-uri> <input-uri> <out-dir> --branch T
-      --ramp dur=15:11.92 --ramp rate=0.4:0 [--ip-stop 1.0] [--psib ip|hold]
+      --ramp dur=15:11.92 --ramp rate=0.4:0 [--ip-stop 1.0] [--ip-branch MA] [--psib ip|hold]
       [--t-min 10] [--dt 0.3] [--t-rampdown 148] [--topology ...] [--switch-times ...]
 """
 
@@ -108,7 +108,9 @@ def case_times(input_times, t_min, dt, t_branch, t_end):
     t0 = min(t for t in input_times if t >= t_min)
     grid = t0 + dt * np.arange(int(np.floor((t_end - t0) / dt + 1e-9)) + 1)
     g_b = grid[grid <= t_branch][-1]
-    before = [t for t in input_times if t_min <= t < g_b - dt]
+    before = [
+        t for t in input_times if t_min <= t <= g_b - dt + 1e-9
+    ]  # strictly within dt: dropped
     return np.array([*before, g_b, *grid[grid > t_branch]]), grid
 
 
@@ -160,6 +162,9 @@ def main(argv=None):
     p.add_argument("--branch", type=float, required=True)
     p.add_argument("--ramp", action="append", required=True)
     p.add_argument("--ip-stop", type=float, default=1.0, help="MA")
+    p.add_argument(
+        "--ip-branch", type=float, help="|Ip| at the branch, MA (default: keyframes)"
+    )
     p.add_argument("--psib", choices=("ip", "hold"), default="ip")
     p.add_argument("--t-min", type=float, default=10.0)
     p.add_argument("--dt", type=float, default=0.3, help="TORAX fixed_dt [s]")
@@ -180,7 +185,12 @@ def main(argv=None):
         args.n_rays,
         [float(s) for s in args.switch_times.split(",") if s.strip()],
     )
-    knots = ip_knots(args.branch, interp.scalars(args.branch)["ip"], args.ramp)
+    ip0 = (
+        interp.scalars(args.branch)["ip"]
+        if args.ip_branch is None
+        else args.ip_branch * 1e6
+    )
+    knots = ip_knots(args.branch, ip0, args.ramp)
     remap = IpKeyed(interp, args.branch, knots, args.t_rampdown, args.psib)
     t_end = np.interp(-args.ip_stop * 1e6, -knots[1], knots[0])
     with imas.DBEntry(args.input_uri, "r") as db:
