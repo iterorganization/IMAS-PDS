@@ -20,7 +20,8 @@ the PSC must begin at the window start.
 * drops the waveform vertices before ``t_cut`` and inserts the interpolated
   vertex at ``t_cut``;
 * keeps every segment id (the first kept segment is not renumbered; the PSC
-  interface default of ``current_segment`` is set to its id).
+  interface default of ``current_segment`` is set to its id);
+* drops the ``exception_handling.escalation`` entries of the dropped segments.
 
 The offset is recorded in ``design.cut_at`` / ``design.cut_info`` and written by
 the exporters (XML comments, IDS ``ids_properties.comment``, JSON
@@ -91,8 +92,17 @@ def cut_design(design: PulseDesign, t_cut: float) -> PulseDesign:
         **(first_info or {}),
         "shift_s": t_cut - (first_info or {"original_start": t_cut})["original_start"],
     }
+    eh = design.exception_handling
+    if eh and eh.get("escalation"):
+        esc = {k: v for k, v in eh["escalation"].items() if k not in dropped}
+        eh = {**eh, "escalation": esc}
     out = dataclasses.replace(
-        design, waveform=new_wf, segments=kept, cut_at=t_cut, cut_info=info
+        design,
+        waveform=new_wf,
+        segments=kept,
+        exception_handling=eh,
+        cut_at=t_cut,
+        cut_info=info,
     )
     out.validate()
     return out

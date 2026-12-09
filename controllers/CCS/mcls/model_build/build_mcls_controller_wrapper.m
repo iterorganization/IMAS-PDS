@@ -11,7 +11,7 @@ function build_mcls_controller_wrapper(ccs, cfgdir, mcls_table, opts)
 %     ccs        controllers/CCS folder (source model, destination of the copy; holds mcls/)
 %     cfgdir     PSC configuration folder WITH the force_control_mode output (make_mcls_psc_config.py),
 %                used for the compile check (diagram update)
-%     mcls_table mode-table YAML (e.g. cases/input/psc/ip_story_mockup/mcls_table.yaml), loaded with
+%     mcls_table mode-table YAML (e.g. cases/input/psc/full_ip_story_mockup/flattop_start/mcls_table.yaml), loaded with
 %                controllers/CCS/mcls/mcls_load_table.m (MCMode, StartingMode, NAlarms, NEnablingConditions) into the
 %                base workspace for the compile check; needs pyyaml in the MATLAB pyenv
 %     opts       struct, all optional: force_from_psc (true: ForceControlMode = PSC bus field

@@ -1,0 +1,57 @@
+ymmsl_version: v0.2
+# full_ip_story_flattop: flat-top start of the full Ip story of ITER 105073 (cases/input/psc/full_ip_story_mockup/README.md,
+# section Flat-top start (direct mode); replaces the former ip_story_mockup case, 2026-12-09): one closed-loop evolutive_controller
+# pulse in which the PSC pulse schedule exercises events, segment changes and MCLS mode changes at physical times. PSC
+# configuration cases/input/psc/full_ip_story_mockup/flattop_start/psc_config = the full story cut at 114.917598 s
+# (converter --cut-at): flattop 4 (from the cut), rampdown_early 5, rampdown_late 6, hard end-of-flux chain 21 -> 23 -> 42,
+# 41 with MCM6 forced, soft z_hold 22; per-segment coil-current, current-centre and gap references from the fourth-pass
+# inverse runs (design, T1, T2 _lib_20261209). MCLS table (seven modes MCM0-6, start MCM5) and gap shape control (mode 4
+# dispatched by the MCLS, mcls_shape_enable 1); the MCLS is selected with mcls_enabled: 1 in the standard controller
+# program (magnetic_controller_psc, workflows/lib/local_programs.ymmsl). Every number is ours (study values).
+#
+# Window 114.917598 s (PSC clock 0) -> 198.0 s; the case's base scenario_settings.ymmsl sets t_min 84.3176 / t_max 130
+# / t_end 87, overridden here:
+# - source.source_uri: the warm start comes from the design inverse run
+#   cases/runs/inverse_convergence_105073_story_design_lib_20261209_124119 (162 NICE slices 1.5176 -> 207.4143 s), the run
+#   that gives the flattop, rampdown_early and rampdown_late references of psc_config/PS.xml.
+#   workflows/evolutive_controller/run_psc_cases.sh derives the coil-current import and the TORAX core_profiles of
+#   waveform_editor.waveforms from this URI (as run_isoflux_cases.sh).
+# - source.t_min selects the warm-start slice: the IMAS-MUSCLE3/1.0.0-intel-2025b-pds source sends
+#   db_entry.get_sample(t_min, t_max) (data_sink_source.py:406-409; the case has no source.dt), i.e. the stored
+#   slices in [t_min, t_max]; 114.91759781205286 s is slice 111 of the design run, so the first received slice, hence the
+#   controller glue's t_start = Simulink/PSC clock 0 (muscle_controller_NICE_IMAS_iter_init.m, t_start =
+#   equilibrium.time(1)), is the converter cut time. The former 115.817598 s is not a slice of this run (5 s spacing).
+# - source.t_max 208.0 includes the slices up to 207.4143 s (the last of the design run), so the Simulink StopTime (last
+#   received slice - t_start = 92.50 s) stays beyond t_end - t_start (83.08 s): NICE's last message at t_end (no
+#   next_timestamp) stops the controller (controllers/CCS/muscle_nice2control.m stop_signal), not the StopTime.
+# - torax.t_final / nice_evo_rd.t_end = 198.0 s: the end of the T1 inverse run (|Ip| = 1 MA at 198.32 s) that gives the
+#   references of 21, 23 and 42; the expected STOP after an end-of-flux trip near 128.8 s is at about 203.9 s (Python
+#   PSC replay), beyond the window.
+# - nice_evo_rd.xml_path: the case's own NICE XML flattop_start/config_nice.xml = the base case's config_nice.xml with
+#   algoStartFromScratch 0 and algoStartPsiFromInData 1: the actor's init inverse starts from the warm-start slice's stored
+#   psi (InitDirectAndInverseFrom2DPsi) instead of a cold start. The stored psi must be on the evolutive mesh with its
+#   grids_ggd, which out_nice lacks: run_psc_cases.sh solves source.t_min once more with a single-slice inverse on that
+#   mesh and feeds the one-slice entry to nice_evo_rd.equilibrium_f_init through a warm_start source
+#   (warm_start.source_uri, written by the script); source.source_uri still feeds torax and the controller.
+# - the stop-on-loss guard (controllers/CCS/muscle_nice2control.m) is set explicitly with the values the run of job 1341473
+#   took from the code defaults.
+# No ps_source actor (Ipl_ref comes from the PSC). ${PDS_REPO} expanded by workflows/evolutive_controller/run_psc_cases.sh
+# (envsubst, as bin/pds-create-case does); for a direct bin/pds-run-case call expand it first.
+settings:
+  source.source_uri: "imas:hdf5?path=${PDS_REPO}/cases/runs/inverse_convergence_105073_story_design_lib_20261209_124119/out_nice"
+  source.t_min: 114.91759781205286
+  source.t_max: 208.0
+  torax.t_final: 198.0
+  nice_evo_rd.t_end: 198.0
+  nice_evo_rd.xml_path: "${PDS_REPO}/cases/input/psc/full_ip_story_mockup/flattop_start/config_nice.xml"
+  magnetic_controller.psc_enabled: 1
+  magnetic_controller.psc_config_dir: "${PDS_REPO}/cases/input/psc/full_ip_story_mockup/flattop_start/psc_config"
+  magnetic_controller.mcls_enabled: 1
+  magnetic_controller.mcls_config: "${PDS_REPO}/cases/input/psc/full_ip_story_mockup/flattop_start/mcls_table.yaml"
+  magnetic_controller.mcls_shape_enable: 1
+  magnetic_controller.shape_control: 4
+  magnetic_controller.stop_on_loss: 1
+  magnetic_controller.stop_rejected_steps: 3
+  magnetic_controller.stop_frozen_time: 0.1
+  magnetic_controller.stop_frozen_tol: 1.0e-6
+  magnetic_controller.stop_z_error: 0.5

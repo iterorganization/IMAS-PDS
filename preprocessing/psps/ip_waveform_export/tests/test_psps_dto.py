@@ -1721,9 +1721,12 @@ def test_segment_name_prefixes_in_the_extended_file_only() -> None:
 
 
 def test_story_every_mode_has_an_ip_window() -> None:
-    """ip_story_mockup: every mode has an Ip window, 5-16 MA (prem_term_fast 0-16 MA)."""
-    y = TOOL.parents[2] / "cases/input/psc/ip_story_mockup/ip_story_mockup.yaml"
-    c = cut_design(load_design(y), 115.817598)
+    """Full story flat-top start: every mode has an Ip window, 5-16 MA (prem_term_fast 0-16 MA)."""
+    y = (
+        TOOL.parents[2]
+        / "cases/input/psc/full_ip_story_mockup/full_ip_story_mockup.yaml"
+    )
+    c = cut_design(load_design(y), 114.917598)
     ext = build_dto(design_from_pulse_design(c, {str(y): "converter YAML"}))[1]
     win = {
         n: [

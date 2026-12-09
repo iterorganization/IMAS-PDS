@@ -4,9 +4,9 @@ function test_mcls_block_standalone(repo, ccs, do_update)
 % Part 1 (no Simulink): the block script controllers/CCS/mcls/third_party/MCLS.m (chart_150 of the pcssp-iter library,
 % modified in 4 lines for R2025b code generation, see PROVENANCE.md there) is called as a plain MATLAB function (its
 % persistent iactualmode reset with `clear MCLS`) over pulse time t = 150:0.1:160 s (the wrapper feeds the MCLS
-% Clock + t_offset = pulse time), for the committed mode table of the case ip_story_mockup, loaded with
+% Clock + t_offset = pulse time), for the committed mode table of the full story flat-top start, loaded with
 % controllers/CCS/mcls/mcls_load_table.m:
-%   story       cases/input/psc/ip_story_mockup/mcls_table.yaml: Ipl_est (PCS frame) along the nominal ramp-down knots
+%   story       cases/input/psc/full_ip_story_mockup/flattop_start/mcls_table.yaml: Ipl_est (PCS frame) along the nominal ramp-down knots
 %               (150.017598 s 14.581 MA, 155.417598 s 13.473 MA, extended linearly), ForceControlMode 0, then the last
 %               row for 157 <= t < 159 s, then 0 again. The expected mode sequence comes from the table itself
 %               (expected_modes: the transition rule of MCLS.m lines 19-23, 28, 56-62, 141-153, for a table without
@@ -19,7 +19,7 @@ function test_mcls_block_standalone(repo, ccs, do_update)
 % Part 2 (Simulink, needs PCS_PATH and the module chain of ../model_build/build_mcls_controller.sh): load_system of
 % controllers/CCS/pcssp_controller_and_ps_mcls.slx, print the port connections of the MCLS block (only if the optional
 % debug helper mcls_print_ports.m is on the path) and of the modules it drives and, when do_update, a diagram update
-% with the PSC configuration cases/input/psc/ip_story_mockup/psc_config and its mode table (as
+% with the PSC configuration cases/input/psc/full_ip_story_mockup/flattop_start/psc_config and its mode table (as
 % ../model_build/build_mcls_controller.sh calls ../model_build/build_mcls_controller_wrapper.m).
 %
 %   test_mcls_block_standalone(repo, ccs, do_update)
@@ -38,8 +38,8 @@ diary_dir = tempname; mkdir(diary_dir);
 nfail = 0;
 % ------------------------------------------------------------------ part 1: the script as a function
 tv = 150:0.1:160;
-% story (case ip_story_mockup)
-Sx = table_struct(fullfile(repo, 'cases', 'input', 'psc', 'ip_story_mockup', 'mcls_table.yaml'), fullfile(diary_dir, 'story_diary.txt'));
+% story (full story flat-top start)
+Sx = table_struct(fullfile(repo, 'cases', 'input', 'psc', 'full_ip_story_mockup', 'flattop_start', 'mcls_table.yaml'), fullfile(diary_dir, 'story_diary.txt'));
 % the IMAS-sign case, shown for the record (printed, not checked): with Ipl_est = -15 MA the Ip-window test of mode 1
 % fails, and alarm 2 (Ipl_est < Ipmin) would fire if it were enabled
 fprintf('  note: with Ipl_est = -15 MA, Ip0intervals test of the starting row %d (MCLS.m:61) is %d; Ipmin test (:66) would be alarm 2 = %d\n', ...
@@ -89,7 +89,7 @@ try
         end
     end
     if do_update
-        cfgdir = fullfile(repo, 'cases', 'input', 'psc', 'ip_story_mockup', 'psc_config');
+        cfgdir = fullfile(repo, 'cases', 'input', 'psc', 'full_ip_story_mockup', 'flattop_start', 'psc_config');
         ws_for_update();
         for c = {'pcssp_KCURR_PFPO1_obj', 'RZIp_CCS_wrapper_obj', 'pcssp_VS_obj', 'shapeIp_CCS_obj', 'VS1_allocator_obj', 'pcssp_PowerSupplies_obj'}
             o = feval(c{1}); o.init; o.setup;

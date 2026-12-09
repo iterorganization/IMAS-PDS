@@ -109,6 +109,23 @@ def test_cut_outside_raises(t_cut):
         cut_design(load_design(LIKE_EXAMPLE), t_cut)
 
 
+def test_cut_drops_escalation_of_dropped_segments():
+    d = load_design(
+        TOOL.parents[2]
+        / "cases/input/psc/full_ip_story_mockup/full_ip_story_mockup.yaml"
+    )
+    c = cut_design(d, 114.917598)
+    dropped = req(c.cut_info)["dropped_segments"]
+    assert dropped == [
+        "plasma_initiation",
+        "rampup_limiter",
+        "rampup_elongated",
+        "rampup_diverted",
+    ]
+    esc = req(parse_psc(c).escalation)
+    assert set(esc) == set(req(d.exception_handling)["escalation"]) - set(dropped)
+
+
 # ----------------------------------------------------------------------------- the four files
 @pytest.mark.parametrize("which", ["PS.xml", "refgen"])
 def test_schedule_comment_has_no_imas_statements(files, tmp_path, which):

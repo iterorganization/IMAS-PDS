@@ -24,17 +24,18 @@ init gives it the four files of `psc_config_dir` and runs the model from t = 0, 
   the designer yaml's mode library (`--design <yaml>`, optional check `--mcls-table <mcls_table.yaml>`).
 
 The run is launched with `workflows/evolutive_controller/run_psc_cases.sh`
-(`VARIANT=ip_story_mockup`, `SHORT_WINDOW=1` for the 0.2 s smoke check, `DRY_RUN=1` to only
-build the case folder); see the section "PSC and MCLS case (ip_story_mockup)" of
+(`VARIANT=full_ip_story_flattop`, `SHORT_WINDOW=1` for the 0.2 s smoke check, `DRY_RUN=1` to only
+build the case folder); see the section "PSC and MCLS case (full_ip_story_flattop)" of
 `workflows/evolutive_controller/README.md`.
 
 ## Inputs and outputs in the repository
 
-- `cases/input/psc/ip_story_mockup/`: the PSC + MCLS case (designer YAML, refgen XML,
-  `psc_config/` with the four PSC files, `ids/`, MCLS mode table, README). The z excursion is
-  measured on z_meas = NICE `global_quantities.current_centre.z` (README of the case).
-- `cases/overrides/evolutive_controller_105073_ip_story_mockup.ymmsl`: the case override
-  (window 115.817598 -> 138.0 s, PSC, MCLS). Paths are written with the
+- `cases/input/psc/full_ip_story_mockup/`: the full Ip story (designer YAML, README); its
+  `flattop_start/` holds the PSC + MCLS case of the closed-loop run (the story cut at 114.917598 s:
+  refgen XML, `psc_config/` with the four PSC files, `ids/`, MCLS mode table, NICE XML). The z
+  excursion is measured on z_meas = NICE `global_quantities.current_centre.z`.
+- `cases/overrides/evolutive_controller_105073_full_ip_story_flattop.ymmsl`: the case override
+  (window 114.917598 -> 198.0 s, PSC, MCLS). Paths are written with the
   `${PDS_REPO}` placeholder, expanded by `run_psc_cases.sh` (`envsubst`, as
   `bin/pds-create-case` does): muscle_manager does not expand it, so expand the file first when
   passing it to `bin/pds-run-case` by hand. The 0.2 s smoke window (`SHORT_WINDOW=1`) is

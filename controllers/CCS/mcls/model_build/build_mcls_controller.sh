@@ -17,9 +17,9 @@
 #          controllers/CCS/mcls/model_build/build_mcls_controller.sh
 # PCS_PATH defaults to local_installs/pcs-with-pcssp-nightly, dereferenced (scdds_core_paths.m asserts SCDDS_COREPATH == its
 # resolved folder); export PCS_PATH to use another checkout.
-# Steps: (1) MATLAB test_mcls_block_standalone part 1 (block script as a function, the mode table of ip_story_mockup);
+# Steps: (1) MATLAB test_mcls_block_standalone part 1 (block script as a function, the mode table of the full story flat-top start);
 # (2) MATLAB build_mcls_controller_wrapper.m (needs pcssp_controller_and_ps.slx; compile check with the PSC
-# configuration and mode table of cases/input/psc/ip_story_mockup); (3) MATLAB test_mcls_block_standalone part 2 (load +
+# configuration and mode table of cases/input/psc/full_ip_story_mockup/flattop_start); (3) MATLAB test_mcls_block_standalone part 2 (load +
 # update of the new model).
 # Per-step MATLAB logs: cases/runs/mcls_logs/mcls_<step>_<jobid>.log.
 source /usr/share/lmod/lmod/init/bash
@@ -40,7 +40,7 @@ LOGS=$N/cases/runs/mcls_logs; mkdir -p "$LOGS"
 J=${SLURM_JOB_ID:-$$}
 B="$N/controllers/CCS/mcls/model_build"
 TS="$N/controllers/CCS/mcls/tests"
-CASE_IN="$N/cases/input/psc/ip_story_mockup"
+CASE_IN="$N/cases/input/psc/full_ip_story_mockup/flattop_start"
 for f in "$CASE_IN/mcls_table.yaml" "$CASE_IN/psc_config/PS.xml" "$N/controllers/CCS/mcls/third_party/MCLS.m" "$N/controllers/CCS/mcls/mcls_library_defaults.yaml"; do
   [[ -f $f ]] || { echo "$f missing"; exit 1; }
 done
@@ -67,7 +67,7 @@ trap release_lock EXIT
 until mkdir "$LOCK" 2>/dev/null; do sleep 10; done
 ACQUIRED=1
 echo "init lock acquired $(date +%T) ($LOCK)"
-# (2) the model (+ compile check with the PSC configuration and mode table of ip_story_mockup)
+# (2) the model (+ compile check with the PSC configuration and mode table of the full story flat-top start)
 run_matlab build "build_mcls_controller_wrapper('$N/controllers/CCS', '$CASE_IN/psc_config', '$CASE_IN/mcls_table.yaml');" || exit 1
 grep -q "^RESULT update OK" "$LOGS/mcls_build_$J.log" || { echo "build: diagram update did not succeed (see $LOGS/mcls_build_$J.log)"; exit 1; }
 # (3) smoke test part 2

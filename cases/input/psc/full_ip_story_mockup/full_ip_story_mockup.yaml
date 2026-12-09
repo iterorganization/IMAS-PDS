@@ -1,0 +1,277 @@
+# Full Ip story of ITER 105073 (2026-11-30, README.md of this folder): the whole pulse 0 -> Ip = 0 of the plan of 2026-11-27
+# (iteration 3, pds repository docs/psps/work_notes/ip_story_plan/ip_story_plan.md, Tables 1-3) with the conventions of
+# ../ip_story_mockup (yaml, README dated sections, mcls_table.yaml) as of 2026-11-30. Exception segments, events, mode
+# library and constants are those of ip_story_mockup.yaml (see the comments there); differences: nominal segments 0-6 (plan ids
+# 10, 11, 12, 13, 0, 1, 2 renumbered: the converter requires ids 0, 1, 2, ... in chain order, decision D8, model.py:205-220); event arming per nominal segment as in plan Table 2 (explicit 'from' lists, escalation 1 for the nominal
+# segments where z_hold is not armed); no references in segment 0 (psc.references_absent); Ip = the designer waveform
+# (2026-12-03; was DINA before 11.117598 s and the run _20261122_224152 after, SUPERSEDED). EVERY threshold, rate, window and watchdog time is OURS, not an ITER operational value.
+# Frames: Ip positive (PCS frame, = -Ip_IMAS), SI units; event signals as in ip_story_mockup.yaml.
+# 2026-12-03 (user decision (i)): end of flux at 130.4 s = PDS inverse-mode estimate (run
+# inverse_convergence_105073_design_indep_ne_presc_bgb1p0_saw02_fix_ipp, 2026-12-01; the direct mode will decide), replacing the
+# ~119.5 s trip of the DINA-based plan and the 132.8 s of the run _20261122_224152; coil-run inputs from the converged
+# _saw02_fix_ipp runs (design; T1_eof and T2_eof branched at 130.4176 s; README.md "Regenerate"). Second pass of
+# 2026-12-03: designer Ip, design-based boundaries, references in segments 1-6, interface initial values at 1.5176 s.
+# 2026-12-09: inputs = the converged story runs of 2026-12-08 (inverse_convergence_105073_story_{design,T1,T2}_lp_20261208_210211,
+# current designer Ip, library coil prior, NICE fix/inverse_boundary_and_coarea_profiles); Ip, flattop end, Ip = 0, 21/23 ramps
+# and interface initial values follow them (README.md "Regenerate"); the 2026-12-03 values are kept below as SUPERSEDED.
+# 2026-12-09 (fourth pass): inputs = inverse_convergence_105073_story_{design,T1,T2}_lib runs (no DINA outline in the
+# keyframes: designed library shapes at 1.5176 / 2.7176 s), T1/T2 branched at 128.8176 s, the tick at/before the design
+# run's end-of-flux trip; the _lp_20261208_210211 inputs, the 129.2176 s branch and their values are SUPERSEDED.
+globals:
+  dd_version: 4.0.0
+  pulse: 105073
+  name: full_ip_story_mockup
+  comment: 'Full Ip story (2026-11-30): ramp-up 0-3 (MCM0 -> MCM5), flattop 4, rampdown_early 5, rampdown_late 6 in MCM5, exception chain of ip_story_mockup (21 -> 23 -> 42, z_hold 22, 41 with MCM6 forced); references per segment from the converged design inverse run (segments 1-6) and the termination inverse runs T1_eof / T2_eof branched at 130.4176 s; none in segment 0 (breakdown and burn-through, no PDS model yet); designer Ip (2026-12-03)'
+  convention: minus_ip
+  time_origin: plasma_initiation
+  time_offset_s: 0.0
+references:
+  # Designer Ip (2026-12-09): the current cases/input/pulse_design/105073/waveforms.yaml as used by the story runs (copy in
+  # cases/inverse_convergence_105073_story_design_lp/config/inverse_convergence_105073_waveforms.yaml, core_profiles/global_quantities/ip):
+  # flat top 15.021 MA at 65.238 s -> 15.139 MA at 121.988 s -> 15.095 MA at 147.884 s (no spike), designer end rule end_to_zero:
+  # Ip = 0 at 217.206 s (0.24 MA/s from 210.664 s).
+  # SUPERSEDED 2026-12-09, designer Ip (2026-12-03, user decision): the tendencies of cases/input/pulse_design/105073/waveforms.yaml as used by the
+  # converged runs (copy in cases/inverse_convergence_105073_design_indep_ne_presc_bgb1p0_saw02_fix_ipp/config/
+  # inverse_convergence_105073_waveforms.yaml, core_profiles/global_quantities/ip), knots 0 -> 210.664 s; the designer then
+  # steps from 1.57 MA to 0 (value 0 to 270.595 s); ours: Ip = 0 at the designer's last rate 0.214086 MA/s
+  # (200.274 -> 210.639 s), i.e. at 217.998 s. Includes the designer's 0.19 MA spike at 120.118-120.188 s (as the runs).
+  pulse_schedule/flux_control/ip/reference:
+  # time: [0, 1.1, 1.2, 1.304, 1.708, 2.188, 2.668, 3.098, 3.618, 4.178, 6.118, 8.038, 10.408, 12.618, 13.568, 18.178,
+  #        23.848, 43.508, 65.238, 117.378, 120.118, 120.148, 120.188, 147.849, 197.739, 198.869, 200.274, 210.639,
+  #        210.664, 217.998]
+  # value: [1000.0, 1000.0, 101000.0, 113000.0, 502000.0, 917000.0, 1391000.0, 1753000.0, 1989000.0, 2164000.0,
+  #         2527000.0, 2934000.0, 3131000.0, 3396000.0, 3410000.0, 4108000.0, 5637000.0, 9903000.0, 15021000.0,
+  #         15040000.0, 15063000.0, 15255000.0, 15069000.0, 15101000.0, 4409000.0, 4050000.0, 3795000.0, 1576000.0,
+  #         1570000.0, 0.0]
+  - time: [0, 1.102, 1.202, 1.308, 1.708, 2.188, 2.668, 3.098, 3.618, 4.178, 6.118, 8.038, 10.408, 12.618, 13.568, 18.178,
+           23.848, 43.508, 65.238, 121.988, 147.884, 197.739, 198.869, 200.274, 210.639, 210.664, &ip_zero 217.206]
+    value: [1000.0, 1000.0, 101000.0, 115000.0, 502000.0, 917000.0, 1391000.0, 1753000.0, 1989000.0, 2164000.0,
+            2527000.0, 2934000.0, 3131000.0, 3396000.0, 3410000.0, 4108000.0, 5637000.0, 9903000.0, 15021000.0,
+            15139000.0, 15095000.0, 4409000.0, 4050000.0, 3795000.0, 1576000.0, 1570000.0, 0.0]
+segments:
+# Nominal chain (plan Table 2) chained by watchdogs (segment duration). Boundaries (2026-12-03, from the design, no old-run
+# slice): 1.7 / 2.8 s as the plan (0.49 / 1.48 MA designer Ip); 2 -> 3 at 10.918 s = the limiter -> diverted switch of the
+# design keyframes (remap/interpolate_keyframe_shapes --switch-times 10.918; plan 10.9 s); 3 -> 4 at 65.238 s = designer
+# flat-top knot (15.021 MA; plan 68.7 s); 4 -> 5 at 147.849 s = designer ramp-down knot; 5 -> 6 at 197.739 s = designer knot
+# 4.409 MA (plan "4.5 MA" = 30 % of the flat top, DINA KMC segment 6). SUPERSEDED: 11.117598, 68.717598, 147.7 and
+# 197.417598 s (slices of the run _20261122_224152 and the DINA ramp-down start).
+# modes: MCLS start windows of the modes whose window meets the segment (t pulse s,
+# ip |Ip| A), same values as mcls_table.yaml of this folder; read only by the psps-dto exporter. MCM5's start window ends at
+# 5 MA: in rampdown_late no start window holds and the MCLS keeps MCM5 (third_party/MCLS.m:141-142, see README).
+- name: plasma_initiation
+  id: 0
+  start: 0.0
+  end: 1.7
+  modes:
+    initiation: {t: [0.0, 1.8], ip: [0.0, 600000.0]}
+- name: rampup_limiter
+  id: 1
+  end: 2.8
+  modes:
+    initiation: {t: [0.0, 1.8], ip: [0.0, 600000.0]}
+    limiter_plasma: {t: [1.7, 2.9], ip: [500000.0, 1600000.0]}
+- name: rampup_elongated
+  id: 2
+  end: 10.918
+  modes:
+    limiter_plasma: {t: [1.7, 2.9], ip: [500000.0, 1600000.0]}
+    elongated_no_vs3: {t: [2.8, 8.1], ip: [1500000.0, 2700000.0]}
+    elongated_vs1_vs3: {t: [8.0, 11.0], ip: [2600000.0, 3300000.0]}
+    isoflux_xp: {t: [10.9, 20.1], ip: [3200000.0, 5100000.0]}
+- name: rampup_diverted
+  id: 3
+  end: 65.238
+  modes:
+    isoflux_xp: {t: [10.9, 20.1], ip: [3200000.0, 5100000.0]}
+    flattop_gaps: {t: [20.0, 218.1], ip: [5000000.0, 16000000.0]}
+- name: flattop
+  id: 4
+  end: 147.884  # designer ramp-down knot (2026-12-09; was 147.849, SUPERSEDED)
+  modes:
+    flattop_gaps: {t: [20.0, 218.1], ip: [5000000.0, 16000000.0]}
+- name: rampdown_early
+  id: 5
+  end: 197.739
+  modes:
+    flattop_gaps: {t: [20.0, 218.1], ip: [5000000.0, 16000000.0]}
+- name: rampdown_late
+  id: 6
+  end: *ip_zero
+  modes:
+    flattop_gaps: {t: [20.0, 218.1], ip: [5000000.0, 16000000.0]}
+- name: STOP
+  id: 99
+signals:
+  pulse_schedule/flux_control/ip/reference: Ipl_ref
+# Mode library: identical to ip_story_mockup.yaml (comments there).
+modes:
+  initiation: {mcm: 0, shape_ip: none, ip: none, ip_control_mode: 0, vs: off, snu: on, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1,
+               next: [0, 1], references: [coil_currents]}
+  limiter_plasma: {mcm: 1, shape_ip: rzip, ip: rzip, ip_control_mode: 2, vs: vs1, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1,
+                   next: [1, 2], references: [plasma_current, current_centre]}
+  elongated_no_vs3: {mcm: 2, shape_ip: isoflux, ip: kcurr, vs: vs1, snu: off, cla: off, scip_scaling: 1, vsip_scaling: 1, vs_kz_scaling: 1,
+                     next: [2, 3], references: [plasma_current, isoflux_points]}
+  elongated_vs1_vs3: {mcm: 3, shape_ip: isoflux, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1,
+                      next: [3, 4], references: [plasma_current, isoflux_points]}
+  isoflux_xp: {mcm: 4, shape_ip: isoflux_xp, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1,
+               next: [4, 5], references: [plasma_current, isoflux_points, x_point]}
+  flattop_gaps: {mcm: 5, shape_ip: gaps, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1.5,
+                 next: [5], references: [plasma_current, gaps]}
+  no_shape: {mcm: 6, shape_ip: none, ip: kcurr, vs: vs1_vs3, snu: off, cla: off, scip_scaling: 2, vsip_scaling: 1, vs_kz_scaling: 1.5,
+             next: [6], references: [plasma_current], forced_in: [prem_term_fast]}
+psc:
+  supervisor_name: PSC
+  inputs:
+  - name: ip_ip__meas
+    description: measured plasma current, PCS frame = -Ip_IMAS (NICE global_quantities.ip)
+  - name: plasma_exist
+    signal: plasma_state__exist_diag
+    description: There is plasma
+  - name: z_meas
+    description: plasma vertical position, m (NICE global_quantities.current_centre.z, controllers/CCS/muscle_nice2control.m)
+  - name: cs_current_min
+    description: signed CS current, A per turn, PCS frame (= -I_IMAS), min over the 5 CS circuits [CS3U, CS2U, CS1,
+      CS2L, CS3L]; the flux swing drives CS1 toward -45 kA in the PCS frame (+45 kA IMAS)
+  - name: cs_current_max
+    description: signed CS current, A per turn, PCS frame (= -I_IMAS), max over the 5 CS circuits; the CS1
+      premagnetisation (-20/-30/-40 kA IMAS, initiation scenario) is on this side
+  run_plasma_ip_min: 1.0e5
+  # Segments without any reference trajectory in PS.xml (the PSC holds the last value, the interface initial value = the
+  # constants below in the first segment) and with placeholders listed in properties.unfilled of the psps-dto files.
+  # Coil currents from DINA pf_active are never used as references (magnetic-control rule).
+  references_absent:
+    plasma_initiation: before PDS can simulate (breakdown and burn-through, no model yet)
+  # Interface initial values (2026-12-09, fourth pass): the first slice 1.5176 s of the converged story design run
+  # cases/runs/inverse_convergence_105073_story_design_lib_20261209_124119 (same use as below). SUPERSEDED 2026-12-09 (third pass,
+  # run _story_design_lp_20261208_210211): CSPF [-38593.0, -38093.6, -36282.3, -38626.5, -35145.2, -26879.7, -7436.6, -1106.5,
+  # -2678.7, 177.1, -17070.1], Rpl 5.2614, Zpl -0.1219, Gaps [0.179637, 2.850015, 2.078523, 1.744425, 0.168812, 2.867865].
+  # SUPERSEDED 2026-12-09 (2026-12-03): CSPF
+  # [-38592.6, -38090.4, -36280.1, -38624.9, -35143.3, -26879.6, -7435.5, -1102.8, -2679.7, 177.3, -17067.1], Rpl 5.2612, Zpl -0.1221,
+  # Gaps [0.179529, 2.851727, 2.07844, 1.748036, 0.17774, 2.87462] from the first slice 1.5176 s of the converged design run cases/runs/inverse_convergence_105073_design_indep_ne_presc_bgb1p0_saw02_fix_ipp_20261201_083752
+  # (out_nice, NICE-accepted slices): the PSC outputs them in segment 0 (no trajectory there) and segment 1 continues
+  # from them (its run trajectory starts at 1.7 s, interpolated between the 1.5176 and 1.7176 s slices).
+  references:
+    CSPF_curr_ref:
+      description: References for CSPF coil currents [CS3U, CS2U, CS1, CS2L, CS3L, PF1..PF6]
+      source: interface initial value only (segments 1-6 have the --coil-run trajectory, segment 0 none); IMAS sign, written
+        x -1 (PCS frame); design run, slice 1.5176 s, out_nice/pf_active.h5, per turn, CS1 = CS1U (= CS1L)
+      value: [-38589.4, -38147.2, -36302.0, -38423.9, -35134.3, -26882.8, -7471.7, -1109.1, -2539.4, 61.7, -17214.0]
+    Rpl_ref:
+      description: Reference for R plasma position, m (current centre)
+      source: interface initial value only; design run, slice 1.5176 s, current_centre.r
+      value: 5.2641
+    Zpl_ref:
+      description: Reference for Z plasma position, m (current centre)
+      source: interface initial value only (z_excursion reads {Zpl_ref}); design run, slice 1.5176 s, current_centre.z
+      value: 0.0090
+    Gaps_ref:
+      description: References for the controlled gaps [GAP03, GAP08, GAP15, GAP21, GAP25, GAP48], m
+      source: interface initial value only; design run, slice 1.5176 s (limited plasma), boundary.gap[] at those indices;
+        GAP08, GAP25, GAP48 not found in that slice, filled from the nearest found slices (export_psc_config.fill_unset)
+      value: [0.102629, 2.890237, 2.017966, 1.649201, 0.16898, 2.924097]
+events:
+  ip_too_high:
+    description: 'plasma current above 15.5 MA (ours; designer maximum 15.139 MA at 121.988 s, 2026-12-09; was 15.255 MA spike): armed in flattop and in 21, 23, 42'
+    signal: ip_ip__meas
+    op: '>'
+    threshold: 15.5e6
+    debounce: 0.0
+  end_of_flux:
+    description: 'end of flux (2026-11-30, as ip_story_mockup): cs_current_min (PCS frame) below -42 kA, release -41.8 kA,
+      latch, one global Session-Leader threshold; armed only in flattop (plan Table 2: disarmed in the ramp-down, where 21
+      would step the Ip reference back up to 15.08 MA). End of flux at 130.4 s: PDS inverse-mode estimate (run
+      inverse_convergence_105073_design_indep_ne_presc_bgb1p0_saw02_fix_ipp, 2026-12-01; the direct mode will decide): CS1 reaches
+      -42 kA (PCS) at 130.44 s (linear between the slices 129.92 and 134.92 s; no CS crossing before 60 s); was 132.8 s in the
+      run _20261122_224152 and about 119.5 s in the DINA-based plan. 2026-12-09: story design run _20261208_210211, CS1 +42 kA
+      (IMAS) at 128.73 s (linear between the slices 124.92 and 129.92 s); 128.97 s on the finer grid of the T1/T2 runs; branch
+      of T1/T2 at 129.2176 s (README.md); 130.44 s SUPERSEDED. 2026-12-09 (fourth pass): story design run
+      _story_design_lib_20261209_124119, CS1 +42 kA (IMAS) at 128.82 s (linear between the slices 124.92 and 129.92 s);
+      branch of T1/T2 at 128.8176 s, the TORAX tick at/before it; 128.73 s and the 129.2176 s branch SUPERSEDED.'
+    signal: cs_current_min
+    op: <
+    threshold: -42000.0
+    release_threshold: -41800.0
+    latch: true
+    debounce: 0.0
+  z_excursion:
+    description: 'current-centre Z more than 8 cm from the PSC Zpl_ref of the previous tick, release 4 cm (as ip_story_mockup);
+      soft z_hold 22 in flattop and rampdown_early; sudden hard move to 41 in 21, 23 and 42; not armed in the ramp-up
+      (no Zpl_ref trajectory before 11.1 s) nor in rampdown_late (plan Table 2)'
+    signal: z_meas
+    op: '>'
+    reference: Zpl_ref
+    threshold: 0.08
+    release_threshold: 0.04
+    debounce: 0.0
+exception_handling:
+  # Escalation as ip_story_mockup; the nominal segments where z_hold is not armed (plan Table 2) have rank 1 (= z_hold), the
+  # soft overlay being allowed only from a lower rank; every sudden hard move names its sources ('from').
+  escalation: {plasma_initiation: 1, rampup_limiter: 1, rampup_elongated: 1, rampup_diverted: 1, flattop: 0, rampdown_early: 0,
+               rampdown_late: 1, z_hold: 1, eof_rampdown_a: 2, eof_rampdown_b: 2, prem_term_slow: 2, prem_term_fast: 3, STOP: 4}
+  hard_sudden:
+  - event: ip_too_high
+    target: prem_term_fast
+    from: [flattop, eof_rampdown_a, eof_rampdown_b, prem_term_slow]
+  - event: end_of_flux
+    target: eof_rampdown_a
+    from: [flattop]
+  - event: z_excursion
+    target: prem_term_fast
+    from: [eof_rampdown_a, eof_rampdown_b, prem_term_slow]
+  soft:
+  - name: z_hold
+    id: 22
+    event: z_excursion
+    signal: Ipl_ref
+    type_addition: silence,replace
+    entry_rule: Step
+    hold: true
+    recovery: true
+    wd_time: 2.0
+    wd_target: prem_term_fast
+  hard:
+  # Same four hard segments as ip_story_mockup.yaml (rates, watchdogs and the reasons are commented there), except 21:
+  # from 15.08 MA (designer Ip at the 130.44 s trip, 2026-12-03; was 15.07 MA of the run _20261122_224152) over 7.524 s.
+  # 2026-12-09: 21 and 23 at the rate of the T1 run (15.12671616 -> 11.92 MA in 15 s, 0.213781 MA/s, from the designer Ip at
+  # the branch 129.2176 s); SUPERSEDED: 15.08 MA, 0.21 MA/s, 7.5238 s each. 2026-12-09 (fourth pass): T1_lib rate,
+  # 15.1273958 -> 11.92 MA in 15 s from the 128.8176 s branch, 0.213826 MA/s; SUPERSEDED: 15.12671616 MA, 7.6092 / 7.3908 s.
+  - name: eof_rampdown_a
+    id: 21
+    action: 'Ip 15.127 -> 13.5 MA at 0.214 MA/s (gap control kept), then eof_rampdown_b'
+    from_value: 15.1273958e6
+    to_value: 13.5e6
+    ramp_s: 7.6108
+    hold_s: 0.0
+    entry_rule: Step
+    wd_target: eof_rampdown_b
+  - name: eof_rampdown_b
+    id: 23
+    action: 'Ip 13.5 -> 11.92 MA at 0.214 MA/s (MCM5 gap control kept), then 42'
+    from_entry: true
+    from_value: 13.5e6
+    to_value: 11.92e6
+    ramp_s: 7.3892
+    hold_s: 0.0
+    entry_rule: Step
+    wd_target: prem_term_slow
+  - name: prem_term_slow
+    id: 42
+    action: 'Ip ramp-down to 0 at 0.2 MA/s from the entry value (MCM5 gap control kept)'
+    from_entry: true
+    from_value: 11.92e6
+    to_value: 0.0
+    ramp_s: 59.6
+    hold_s: 0.5
+    entry_rule: Step
+    wd_target: STOP
+  - name: prem_term_fast
+    id: 41
+    mode: no_shape
+    action: 'MCLS forced to MCM6 no_shape (force_control_mode 7); Ip ramp-down to 0 at 0.3 MA/s from the entry value'
+    from_entry: true
+    from_value: 15.10e6
+    to_value: 0.0
+    ramp_s: 50.3333333333
+    hold_s: 0.5
+    entry_rule: Step
+    wd_target: STOP

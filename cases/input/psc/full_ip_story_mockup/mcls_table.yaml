@@ -1,30 +1,10 @@
-# MCLS mode table of the Ip mockup story 105073 (README.md of this folder, section "2026-11-27 step A"). Input
-# specification: only the fields set by the author; controllers/CCS/mcls/mcls_load_table.m completes every mode with
-# the library defaults (controllers/CCS/mcls/mcls_library_defaults.yaml) as the library block mask does
-# (third_party/ReadMCmode.m). Every number is a study value, not an ITER operational value.
-#
-# Rows = the PDS MCMs 0..6 of docs/mcm_pds.txt (pds repository) in order, row = MCM number + 1. StartingMode and
-# NextEnabledModes are MCM numbers: mcls_load_table.m adds 1 to both (the block MCLS.m indexes rows and reads a 0 in
-# NextEnabledModes as "none", so MCM0 could not be listed otherwise). Windows in pulse time (the PDS MCLS clock is the
-# absolute pulse time via mcls_time_offset); consecutive modes overlap by 0.1 s and 0.1 MA; every mode lists itself
-# first in NextEnabledModes (it stays while its own windows hold, MCLS.m l.141-153); MCM6 is listed in no other
-# mode's NextEnabledModes: it is entered only by PSC forcing (ForceControlMode = 7 in the hard segment 41
-# prem_term_fast of psc_config/PS.xml), never by the transition logic; its windows (-1e6..1e6 s, 0..16 MA) always hold.
-# MCM1-4 (ramp-up) are placeholders from the DINA 105073 Ip trace and the XPT02 thresholds, not run in this case
-# (the case starts at 115.8 s in MCM5); Ipmax 16 MA everywhere (ITER never above 15 MA, 16 MA = margin for
-# numerical overshoot; the PSC ip_too_high event is at 15.5 MA). MCM5 is the whole nominal pulse here (flat top and
-# ramp-down, gap control kept, DINA keeps gap control through the ramp-down) and the end-of-flux chain 21 -> 23 -> 42.
-# Transition rule of the block (third_party/MCLS.m, VERIFIED by reading): a non-zero ForceControlMode sets the mode
-# every tick (lines 19-23); the self-transition is always allowed (line 28) and NextEnabledModes adds the other
-# columns (56-58); the time and Ip windows of the TARGET mode gate each column, the self-transition included (59-62);
-# no enabling condition is listed, so all are true (125-134); a change needs another true column (142); among
-# several, the first in the actual mode's NextEnabledModes wins (150-153). The block time is the pulse time.
-# Units: time in s, currents in A (PCS frame, positive). Integers without exponent (YAML 1.1 reads "1e6" as a string).
-# VSKzScaling (PDS field, not an MCLS field; mcls_load_table.m): scale of the VS zdot gain KZ in the mode, 1 = FC016
-# as shipped (the real plant), 1.5 = the PDS tuning of 2026-11-26 for 105073 (NICE current-centre response to VS3
-# about 2.8x weaker than plant.mat). VSIpScaling 1 everywhere; SCIpScaling 2 (shape command scaled with the
-# measured Ip) in MCM3-5 as XPT02.
-StartingMode: 5
+# MCLS mode table of the full Ip story 105073 (README.md of this folder, 2026-11-30). Same seven modes MCM0-6 as
+# flattop_start/mcls_table.yaml (field meanings, units and the transition rule of third_party/MCLS.m are commented
+# there); only difference: StartingMode 0 (MCM0 initiation, the pulse starts at t = 0). Every number is a study value.
+# Windows are START windows (time0intervals/f, Ip0intervals/f: MCLS.m:59-62 gate the target mode of a transition); with no
+# candidate the mode is kept (MCLS.m:141-142), so MCM5 stays below 5 MA in rampdown_late. Consecutive modes overlap by
+# 0.1 s and 0.1 MA; MCM6 is entered only by PSC forcing (ForceControlMode 7 in segment 41).
+StartingMode: 0
 modes:
   - Name: initiation
     CCSVCSmodes: 0

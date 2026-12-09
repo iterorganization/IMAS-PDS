@@ -11,7 +11,7 @@ function [MCMode, StartingMode, NAlarms, NEnablingConditions, info] = mcls_load_
 %                  initiation .. MCM6, docs/mcm_pds.txt of the pds repository); StartingMode and NextEnabledModes are
 %                  written in MCM numbers and this loader adds 1 to them, since the block (MCLS.m) indexes the rows
 %                  (a 0 in NextEnabledModes means "none" to the block, so MCM0 could not be listed otherwise).
-%                  Example: cases/input/psc/ip_story_mockup/mcls_table.yaml
+%                  Example: cases/input/psc/full_ip_story_mockup/flattop_start/mcls_table.yaml
 %   defaults_yaml  library defaults (default: mcls_library_defaults.yaml next to this file), the YAML export of
 %                  Config_MCLS.mat of pcssp-iter@8b30ca4b written by tools/mat_to_yaml_mcls.py (typed encoding, see
 %                  that tool): MCModeFieldstruct, AlarmsStructure, EnablingConditions, StartingMode
