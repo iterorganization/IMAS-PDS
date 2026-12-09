@@ -38,6 +38,7 @@ from ip_waveform_export.export_psps_dto import (
     build_dto,
     design_from_pulse_design,
     design_from_two_file,
+    display_names,
     run_ip,
     strip_extensions,
     type_signature,
@@ -1021,8 +1022,8 @@ def test_extended_segments_order_roles_exits() -> None:
         ("rampup", 1, "nominal"),
         ("diverted_rampup", 2, "nominal"),
         ("flattop", 3, "nominal"),
-        ("z_hold", 4, "exception"),
-        ("ip_termination", 5, "exception"),
+        ("exc_z_hold", 4, "exception"),
+        ("term_ip_termination", 5, "exception"),
         ("STOP", 6, "stop"),
     ]
     assert rows["rampup"]["successor"] == uuid_of["diverted_rampup"]
@@ -1041,18 +1042,20 @@ def test_extended_segments_order_roles_exits() -> None:
     assert ex["type"]["value"] == "time" and ex["watchdog_s"]["value"] == 50.0
     assert ex["watchdog_s"]["display"] == {"units": "s"}
     assert ex["watchdog_target"]["value"] == uuid_of["STOP"]
-    assert rows["z_hold"]["kind"] == "soft" and rows["z_hold"]["overlay_of"] == ""
     assert (
-        rows["ip_termination"]["kind"] == "hard"
-        and "overlay_of" not in rows["ip_termination"]
+        rows["exc_z_hold"]["kind"] == "soft" and rows["exc_z_hold"]["overlay_of"] == ""
     )
-    assert rows["z_hold"]["action"] == "hold Ip"
-    zx = segs["z_hold"]["properties"]["value"]["exit"]["value"]
-    assert zx["watchdog_target"]["value"] == uuid_of["ip_termination"]
+    assert (
+        rows["term_ip_termination"]["kind"] == "hard"
+        and "overlay_of" not in rows["term_ip_termination"]
+    )
+    assert rows["exc_z_hold"]["action"] == "hold Ip"
+    zx = segs["exc_z_hold"]["properties"]["value"]["exit"]["value"]
+    assert zx["watchdog_target"]["value"] == uuid_of["term_ip_termination"]
     # no references for the two-file exceptions: placeholder setpoints with the
     # modes of the last nominal segment (flattop: div)
-    _check_pseudo_setpoint(segs["z_hold"], DIV, 2.0)
-    _check_pseudo_setpoint(segs["ip_termination"], DIV, 0.0)
+    _check_pseudo_setpoint(segs["exc_z_hold"], DIV, 2.0)
+    _check_pseudo_setpoint(segs["term_ip_termination"], DIV, 0.0)
     _check_pseudo_setpoint(segs["STOP"], DIV, 0.0)
     where = {
         u["field"]: u["where"]
@@ -1062,7 +1065,7 @@ def test_extended_segments_order_roles_exits() -> None:
     }
     assert where == {
         "exception segment setpoint (incl. ip_control.*.parameters.ip)": (
-            "z_hold; ip_termination"
+            "exc_z_hold; term_ip_termination"
         ),
         "STOP segment setpoint": "STOP",
     }
@@ -1083,10 +1086,12 @@ def test_forced_in_mode_replaces_the_inherited_modes() -> None:
         "forced_in": ["ip_termination"],
     }
     segs = by_name(build_dto(design)[1])
-    v = _check_pseudo_setpoint(segs["ip_termination"], {"term": (0, 15_500_000)}, 0.0)
+    v = _check_pseudo_setpoint(
+        segs["term_ip_termination"], {"term": (0, 15_500_000)}, 0.0
+    )
     (m,) = v["modes"]["value"]
     assert m["value"]["ip_control_ref"]["value"]["id"]["value"] == "1"
-    _check_pseudo_setpoint(segs["z_hold"], DIV, 2.0)
+    _check_pseudo_setpoint(segs["exc_z_hold"], DIV, 2.0)
     _check_pseudo_setpoint(segs["STOP"], DIV, 0.0)
 
 
@@ -1099,7 +1104,7 @@ def test_vs_kz_scaling_in_every_mode_of_the_extended_file_only() -> None:
         for seg_name, seg in by_name(ext).items()
         for m in setpoint_value(seg)["modes"]["value"]
     }
-    assert {"ip_termination", "z_hold", "STOP"} <= {s for s, _ in got}
+    assert {"term_ip_termination", "exc_z_hold", "STOP"} <= {s for s, _ in got}
     assert {k: (n["type"], n["value"]) for k, n in got.items()} == {
         k: ("float32", 1.5 if k[1] == "div" else 1.0) for k in got
     }
@@ -1228,7 +1233,7 @@ def test_extended_events() -> None:
     assert z["threshold"]["display"] == {"units": "m"}
     assert z["release_threshold"]["value"] == pytest.approx(0.01)
     assert z["release_threshold"]["display"] == {"units": "m"}
-    assert z["target"]["value"] == uuid_of["z_hold"]
+    assert z["target"]["value"] == uuid_of["exc_z_hold"]
     ip = evs["ip_too_high"]
     assert ip["threshold"]["value"] == pytest.approx(15.25e6)
     assert ip["threshold"]["display"] == {"units": "A"}
@@ -1239,7 +1244,7 @@ def test_extended_events() -> None:
     }
     assert ip["latch"]["value"] is True
     assert ip["action"]["value"] == "enter_segment"
-    assert ip["target"]["value"] == uuid_of["ip_termination"]
+    assert ip["target"]["value"] == uuid_of["term_ip_termination"]
     u = {(x["field"], x["reason"]) for x in unfilled(ext)}
     same = "the GUI requires every list element to carry the same keys"
     for name in ("ip_too_high", "diverted"):
@@ -1262,7 +1267,7 @@ def test_extended_exceptions_with_references_from_the_converter_block() -> None:
     _, ext = build_dto(pulse_design_route())
     segs = by_name(ext)
     uuid_of = {n: s["properties"]["value"]["id"]["value"] for n, s in segs.items()}
-    eof = segs["eof_rampdown"]
+    eof = segs["exc_eof_rampdown"]
     p = {k: v["value"] for k, v in eof["properties"]["value"].items() if k != "exit"}
     assert (p["role"], p["kind"], p["pcs_segment_id"]) == ("exception", "soft", 21)
     assert p["overlay_of"] == uuid_of[next(iter(segs))]  # the only nominal segment
@@ -1271,28 +1276,28 @@ def test_extended_exceptions_with_references_from_the_converter_block() -> None:
     w = ip[cid]["value"]["parameters"]["value"]["ip"]["value"]
     assert w["xValues"]["value"] == [0.0, 2.0]
     assert w["yValues"]["value"] == pytest.approx([15.06e6, 14.06e6])  # PCS frame
-    hard = segs["ip_termination"]
+    hard = segs["term_ip_termination"]
     ip = setpoint_value(hard)["ip_control"]["value"][cid]["value"]["parameters"][
         "value"
     ]
     assert ip["ip"]["value"]["yValues"]["value"] == pytest.approx([15.25e6, 0.0, 0.0])
     assert hard["properties"]["value"]["duration"]["value"] == pytest.approx(2.5)
-    zx = segs["z_hold"]["properties"]["value"]["exit"]["value"]
+    zx = segs["exc_z_hold"]["properties"]["value"]["exit"]["value"]
     assert (
         zx["type"]["value"] == "event"
         and zx["event"]["value"] == "z_excursion released"
     )
     # hold: no trajectory -> placeholder setpoint, the only nominal segment has no
     # MCLS mode, so the inherited mode is the placeholder 'default'
-    z_dur = segs["z_hold"]["properties"]["value"]["duration"]["value"]
-    zv = _check_pseudo_setpoint(segs["z_hold"], DEFAULT, z_dur)
+    z_dur = segs["exc_z_hold"]["properties"]["value"]["duration"]["value"]
+    zv = _check_pseudo_setpoint(segs["exc_z_hold"], DEFAULT, z_dur)
     zip_ = zv["ip_control"]["value"][cid]["value"]["parameters"]["value"]["ip"]
     assert zip_["value"]["xValues"]["value"] == pytest.approx([0.0, z_dur])
     _check_pseudo_setpoint(segs["STOP"], DEFAULT, 0.0)
     evs = {
         e["value"]["name"]["value"]: e["value"] for e in props(ext)["events"]["value"]
     }
-    assert evs["end_of_flux"]["target"]["value"] == uuid_of["eof_rampdown"]
+    assert evs["end_of_flux"]["target"]["value"] == uuid_of["exc_eof_rampdown"]
     # z reference = current centre z of the inverse slice since the student's branch (2026-11-13)
     assert evs["z_excursion"]["signal"]["value"] == "|z_meas - 0.5934|"
     assert evs["z_excursion"]["release_threshold"]["display"] == {"units": "m"}
@@ -1604,7 +1609,7 @@ def test_coil_currents_of_runs_keep_every_slice_in_nominal_and_hard_segments() -
     }
     for val, t0, end in (
         (v, seg["start"], t[-1]),
-        (setpoint_value(by_name(ext)["ip_termination"]), 50.0, 52.5),
+        (setpoint_value(by_name(ext)["term_ip_termination"]), 50.0, 52.5),
     ):
         circ = val["waveforms_by_circuit"]["value"]
         for n in COILS[: len(circ)]:
@@ -1640,7 +1645,8 @@ def test_event_transitions_and_escalation_follow_the_psc_behaviour_tree(
 
     c = cut_design(_variant(tmp_path, _test11), T_CUT)
     bt = ET.parse(write_psc_config(c, tmp_path) / FILES["bt"]).getroot()
-    ext = build_dto(design_from_pulse_design(c))[1]
+    design = design_from_pulse_design(c)
+    ext, shown = build_dto(design)[1], display_names(design)
     segs = {n: s["properties"]["value"] for n, s in by_name(ext).items()}
     name = {p["id"]["value"]: n for n, p in segs.items()}
     pa = ext[1]["value"]["properties"]["value"]["pds_additional"]["value"]
@@ -1654,12 +1660,12 @@ def test_event_transitions_and_escalation_follow_the_psc_behaviour_tree(
         )
         for m in moves
     ]
-    ft, eof, term = "flat-top", "eof_rampdown", "eof_termination"
+    ft, eof, term = "flat-top", "term_eof_rampdown", "term_eof_termination"
     assert got == [
-        ("ip_too_high", "sudden", "ip_termination", ft, eof, term),
+        ("ip_too_high", "sudden", "term_ip_termination", ft, eof, term),
         ("end_of_flux", "sudden", eof, ft),
-        ("z_excursion", "sudden", "ip_termination", eof, term),
-        ("z_excursion", "soft_overlay", "z_hold", ft),
+        ("z_excursion", "sudden", "term_ip_termination", eof, term),
+        ("z_excursion", "soft_overlay", "exc_z_hold", ft),
     ]
     assert [m["priority"]["value"] for m in moves] == [1, 2, 3, 4]
     pcs = {n: p["pcs_segment_id"]["value"] for n, p in segs.items()}
@@ -1676,11 +1682,42 @@ def test_event_transitions_and_escalation_follow_the_psc_behaviour_tree(
     assert {
         n: (name[v["value"]["segment"]["value"]], v["value"]["escalation"]["value"])
         for n, v in pa["escalation"]["value"].items()
-    } == {n: (n, v) for n, v in (c.exception_handling or {})["escalation"].items()}
+    } == {
+        n: (shown.get(n, n), v)
+        for n, v in (c.exception_handling or {})["escalation"].items()
+    }
     on = segs[eof]["exit"]["value"]["on_events"]["value"]
     assert [
         (o["value"]["event"]["value"], name[o["value"]["target"]["value"]]) for o in on
-    ] == [("ip_too_high", "ip_termination"), ("z_excursion", "ip_termination")]
+    ] == [
+        ("ip_too_high", "term_ip_termination"),
+        ("z_excursion", "term_ip_termination"),
+    ]
+
+
+def test_segment_name_prefixes_in_the_extended_file_only() -> None:
+    """exc_ = overlays or returns to the nominal chain, term_ = ends in STOP; nominal and
+    STOP names, keys and the strict file unchanged; plain-name mentions in text renamed."""
+    y = (
+        TOOL.parents[2]
+        / "cases/input/psc/full_ip_story_mockup/full_ip_story_mockup.yaml"
+    )
+    d = design_from_pulse_design(load_design(y))
+    shown = display_names(d)
+    assert shown == {
+        "z_hold": "exc_z_hold",
+        "eof_rampdown_a": "term_eof_rampdown_a",
+        "eof_rampdown_b": "term_eof_rampdown_b",
+        "prem_term_slow": "term_prem_slow",
+        "prem_term_fast": "term_prem_fast",
+    }
+    dto, ext = build_dto(d)
+    nominal = [s["name"] for s in d["segments"]]
+    assert list(by_name(ext)) == nominal + list(shown.values()) + ["STOP"]
+    texts = [n["value"] for _, n in walk_nodes(ext[1]) if n["type"] == "string"]
+    assert not re.search(r"\b(" + "|".join(shown) + r")\b", json.dumps(texts))
+    assert set(shown) <= set(additional(ext)["escalation"]["value"])  # keys kept
+    assert strip_extensions(ext) == dto
 
 
 def test_story_every_mode_has_an_ip_window() -> None:
@@ -1695,7 +1732,7 @@ def test_story_every_mode_has_an_ip_window() -> None:
         ]
         for n, s in by_name(ext).items()
     }
-    assert win.pop("prem_term_fast") == [(0, 16_000_000)]
+    assert win.pop("term_prem_fast") == [(0, 16_000_000)]
     assert set(map(tuple, win.values())) == {((5_000_000, 16_000_000),)}
 
 
@@ -1725,7 +1762,7 @@ def test_full_story_references_absent() -> None:
     } | {f"shape_control.4.gaps[{i}]" for i in range(6)} <= set(why)
     assert all(set(u["where"].split("; ")) == set(absent) for u in why.values())
     where = {u["field"]: u["where"].split("; ") for u in unfilled(ext)}
-    assert "prem_term_fast/no_shape" in where["modes[].shape_control_ref"]
+    assert "term_prem_fast/no_shape" in where["modes[].shape_control_ref"]
     assert where["modes[].overlapping_modes"] == ["rampup_elongated"]  # deduplicated
 
 
@@ -1751,7 +1788,7 @@ def test_from_entry_hard_segment_ramps_from_the_coil_run_entry_value(tmp_path) -
         lambda run, t0: 12.2e6,
     )
     _, ext = build_dto(design)
-    seg = by_name(ext)["ip_termination"]
+    seg = by_name(ext)["term_ip_termination"]
     v = setpoint_value(seg)
     (ip,) = [n for n in v["ip_control"]["value"].values() if "parameters" in n["value"]]
     w = ip["value"]["parameters"]["value"]["ip"]["value"]
@@ -1761,7 +1798,9 @@ def test_from_entry_hard_segment_ramps_from_the_coil_run_entry_value(tmp_path) -
     assert seg["properties"]["value"]["duration"]["value"] == pytest.approx(2.5)
     assert "example entry 12.2 MA" in seg["properties"]["value"]["action"]["value"]
     assert "from_entry" in props(ext)["conventions"]["value"]
-    (reason,) = [u["reason"] for u in unfilled(ext) if u["where"] == "ip_termination"]
+    (reason,) = [
+        u["reason"] for u in unfilled(ext) if u["where"] == "term_ip_termination"
+    ]
     assert "shape_control.4.gaps[0]" in reason and "waveforms_by_circuit" not in reason
 
 

@@ -1634,6 +1634,40 @@ def _exceptions(design: dict) -> list[dict]:
     return out
 
 
+def display_names(design: dict) -> dict[str, str]:
+    """psps-dto name of each exception segment (interim convention of 2026-12-02, the PSPS
+    keeps no role): ``exc_`` when it overlays or returns to the nominal chain, else
+    ``term_`` (an inner ``term_`` dropped: prem_term_fast -> term_prem_fast)."""
+    nominal = {s["name"] for s in design["segments"]}
+    excs = {e["name"]: e for e in _exceptions(design)}
+    out = {}
+    for n, e in excs.items():
+        back, seen = e["kind"] == "soft" or e["recovery"], set()
+        while not back and e and e["name"] not in seen:
+            seen.add(e["name"])
+            back, e = e["then"] in nominal, excs.get(e["then"])
+        out[n] = (
+            "exc_" + n.removeprefix("exc_")
+            if back
+            else "term_" + n.replace("term_", "", 1)
+        )
+    return out
+
+
+def _rename(doc, names: dict[str, str]):
+    """Copy of doc with every name of ``names`` replaced in the string values (keys kept)."""
+    pat = re.compile(r"\b(" + "|".join(map(re.escape, names)) + r")\b")
+
+    def sub(x):
+        if isinstance(x, str):
+            return pat.sub(lambda m: names[m.group(1)], x)
+        if isinstance(x, dict):
+            return {k: sub(v) for k, v in x.items()}
+        return [sub(v) for v in x] if isinstance(x, list) else x
+
+    return sub(doc) if names else doc
+
+
 def _duration(e: dict) -> float:
     """Exception segment duration: its watchdog, else the end of its Ip trajectory, else 0."""
     if e["timeout_s"] is not None:
@@ -2355,7 +2389,8 @@ def build_dto(design: dict, additional: dict | None = None) -> tuple[list, list]
     unf = _Unfilled()
     used: set[str] = set()
     dto = _strict(design, unf, used)
-    return dto, _extended(dto, design, unf, used, additional)
+    ext = _extended(dto, design, unf, used, additional)
+    return dto, _rename(ext, display_names(design))
 
 
 # --------------------------------------------------------------------------- output

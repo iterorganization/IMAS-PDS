@@ -182,6 +182,10 @@ per segment the PS.xml `CSPF_curr_ref` POINTs (PCS frame, A; components CS3U ...
 only): every `--coil-run` slice of the segment, else the constant `psc.references.CSPF_curr_ref`; a hard segment without run
 holds in PS.xml and gets placeholders. The former `reduce_pwl` thinning and the second read of each run are gone;
 `pds_additional.coil_current_runs` keeps run, run time at the segment start and coverage.
+Segment names (2026-12-03, interim until the PSPS keeps a role per segment): in the extended file an exception segment that
+overlays or returns to the nominal chain is named `exc_<name>`, one whose chain ends in STOP `term_<name>` (an inner `term_` dropped:
+`prem_term_fast` -> `term_prem_fast`), in its `name` and in every text value naming it (`display_names`); nominal and STOP names,
+UUIDs, keys, the strict file and the PSC files (PS.xml chains segments by name) keep the design names.
 
 **pulse_schedule IDS** (`<out-dir>/ids`, HDF5) (D12). The DD version is selectable with
 `--dd-version` (else `globals.dd_version`, else 4.0.0, the version PDS uses). The Ip node is
