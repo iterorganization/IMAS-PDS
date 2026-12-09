@@ -17,6 +17,8 @@ Sorted by data source:
 - `inverse_convergence/`: a completed inverse_convergence run's output, for
   evolutive_controller.
 - `metis/`: METIS's own input dataset (MATLAB, slow), for the METIS workflows.
+- `pulse_design/`: designed waveforms (Waveform-Editor tendencies) and NICE keyframe shapes
+  from a reference run, for inverse_convergence design cases (`pulse_design/README.md`).
 
 ## Keyframe shape interpolation (`inverse_convergence/interpolate_keyframe_shapes.py`)
 

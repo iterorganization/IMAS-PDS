@@ -1,0 +1,138 @@
+# Designer waveforms from imas:hdf5?path=/work/projects/pds/imasdb/ITER/4/105073/6, written by
+# preprocessing/pulse_design/prepare_waveforms_from_ref.py: only waveforms (tendencies,
+# keyframe shapes by reference, port state), no computed quantity of the reference.
+# ip (summary/global_quantities/ip/value): 26 tendencies, max error 8.161e+04 (0.73 of the tolerance)
+# ec_power (summary/heating_current_drive/power_additional/value): 7 tendencies, max error 4.456e+05 (0.89 of the tolerance)
+# n_e_bar (derived/n_e_bar_outer_midplane): 10 tendencies, max error 9.902e+17 (0.82 of the tolerance)
+globals:
+  dd_version: 4.0.0
+  imports:
+    # official machine description topped up with the explicit dynamic data of the config
+    # (coil currents: NICE's prior and fixed VS3 values; supply voltages), see the md step
+    input_md: "imas:hdf5?path=/home/ITER/schneim/public/git/pds-student/cases/input/pulse_design/105073_clean/md"
+    # the keyframes interpolated onto the case's export times:
+    # preprocessing/inverse_convergence/interpolate_keyframe_shapes.py <keyframes> <this>
+    shapes: "imas:hdf5?path=${CASE_DIR}/shapes_interp_imas"
+    eq: {port: equilibrium_in}
+    cp: {port: core_profiles_in}
+
+machine_description:
+  wall/*:
+    - {ref: input_md}
+  pf_passive/*:
+    - {ref: input_md}
+  iron_core/*:
+    - {ref: input_md}
+  pf_active/*:
+    - {ref: input_md}
+
+state:
+  equilibrium/time_slice/profiles_1d/psi:
+    - {ref: eq}
+  equilibrium/time_slice/profiles_1d/f_df_dpsi:
+    - {ref: eq}
+  equilibrium/time_slice/profiles_1d/dpressure_dpsi:
+    - {ref: eq}
+  core_profiles/global_quantities/v_loop:
+    - {ref: cp}
+  core_profiles/profiles_1d/time:
+    - {ref: cp}
+  core_profiles/profiles_1d/grid/rho_tor_norm:
+    - {ref: cp}
+  core_profiles/profiles_1d/grid/psi:
+    - {ref: cp}
+  core_profiles/profiles_1d/electrons/temperature:
+    - {ref: cp}
+  core_profiles/profiles_1d/electrons/density:
+    - {ref: cp}
+  core_profiles/profiles_1d/t_i_average:
+    - {ref: cp}
+
+targets:
+  # r0 of the official machine description (tf IDS), not of the reference
+  equilibrium/vacuum_toroidal_field/r0:
+    - {ref: input_md, path: tf/r0}
+  equilibrium/time_slice/global_quantities/psi_boundary:
+    - {ref: shapes, interp: linear}
+  equilibrium/time_slice/boundary/outline/r:
+    - {ref: shapes}
+  equilibrium/time_slice/boundary/outline/z:
+    - {ref: shapes}
+  core_sources/source(1)/identifier/name:
+    - {value: ec}
+  equilibrium/time_slice/global_quantities/ip:
+    - {value: -1000, start: 0, end: 1.102}
+    - {to: -101000, end: 1.202}
+    - {to: -115000, end: 1.308}
+    - {to: -502000, end: 1.708}
+    - {to: -917000, end: 2.188}
+    - {to: -1391000, end: 2.668}
+    - {to: -1753000, end: 3.098}
+    - {to: -1989000, end: 3.618}
+    - {to: -2164000, end: 4.178}
+    - {to: -2527000, end: 6.118}
+    - {to: -2934000, end: 8.038}
+    - {to: -3131000, end: 10.408}
+    - {to: -3396000, end: 12.618}
+    - {to: -3410000, end: 13.568}
+    - {to: -4108000, end: 18.178}
+    - {to: -5637000, end: 23.848}
+    - {to: -9903000, end: 43.508}
+    - {to: -15021000, end: 65.238}
+    - {to: -15139000, end: 121.988}
+    - {to: -15095000, end: 147.884}
+    - {to: -4409000, end: 197.739}
+    - {to: -4050000, end: 198.869}
+    - {to: -3795000, end: 200.274}
+    - {to: -1576000, end: 210.639}
+    - {to: -1570000, end: 210.664}
+    - {value: 0, end: 270.595}
+  core_profiles/global_quantities/ip:
+    - {value: -1000, start: 0, end: 1.102}
+    - {to: -101000, end: 1.202}
+    - {to: -115000, end: 1.308}
+    - {to: -502000, end: 1.708}
+    - {to: -917000, end: 2.188}
+    - {to: -1391000, end: 2.668}
+    - {to: -1753000, end: 3.098}
+    - {to: -1989000, end: 3.618}
+    - {to: -2164000, end: 4.178}
+    - {to: -2527000, end: 6.118}
+    - {to: -2934000, end: 8.038}
+    - {to: -3131000, end: 10.408}
+    - {to: -3396000, end: 12.618}
+    - {to: -3410000, end: 13.568}
+    - {to: -4108000, end: 18.178}
+    - {to: -5637000, end: 23.848}
+    - {to: -9903000, end: 43.508}
+    - {to: -15021000, end: 65.238}
+    - {to: -15139000, end: 121.988}
+    - {to: -15095000, end: 147.884}
+    - {to: -4409000, end: 197.739}
+    - {to: -4050000, end: 198.869}
+    - {to: -3795000, end: 200.274}
+    - {to: -1576000, end: 210.639}
+    - {to: -1570000, end: 210.664}
+    - {value: 0, end: 270.595}
+  core_sources/source(1)/global_quantities/power:
+    - {value: 0, start: 0, end: 3.998}
+    - {to: 2330000, end: 9.998}
+    - {to: 9000000, end: 14.008}
+    - {to: 40000000, end: 68.998}
+    - {value: 40000000, end: 147.524}
+    - {to: 0, end: 208.529}
+    - {value: 0, end: 270.595}
+  summary/line_average/n_e/value:
+    - {from: 8e+17, to: 7.1e+18, start: 1.218, end: 3.718}
+    - {to: 1.98e+19, end: 20.918}
+    - {to: 4.71e+19, end: 53.218}
+    - {to: 5.84e+19, end: 65.018}
+    - {to: 6.09e+19, end: 73.418}
+    - {to: 6.11e+19, end: 153.164}
+    - {to: 5.61e+19, end: 160.414}
+    - {to: 3.67e+19, end: 180.164}
+    - {to: 2.41e+19, end: 197.664}
+    - {to: 1.03e+19, end: 210.415}
+  # B0 < 0: IMAS sign of the 105073 reference (equilibrium/vacuum_toroidal_field/b0, DD 4)
+  equilibrium/vacuum_toroidal_field/b0:
+    - {value: -5.3, start: 0, end: 270.595}

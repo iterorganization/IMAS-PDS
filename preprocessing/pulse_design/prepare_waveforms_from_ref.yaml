@@ -1,0 +1,73 @@
+# Pulse-design preparation for 105073 (preprocessing/pulse_design/README.md):
+#   python preprocessing/pulse_design/prepare_waveforms_from_ref.py <step> preprocessing/pulse_design/prepare_waveforms_from_ref.yaml
+reference: imas:hdf5?path=/work/projects/pds/imasdb/ITER/4/105073/6
+output: cases/input/pulse_design/105073   # relative to the repository
+
+# Scalar time traces of the reference, reduced to Waveform-Editor tendencies. tolerance: the
+# fit stays within max(relative * |value|, absolute) of every sample; steps: a one-sample jump
+# over ten tolerances is kept as a step (default true); window: [t_start, t_end] (default all).
+waveforms:
+  - name: ip
+    path: summary/global_quantities/ip/value   # IMAS sign, Ip < 0 for 105073
+    targets: [equilibrium/time_slice/global_quantities/ip, core_profiles/global_quantities/ip]
+    tolerance: {relative: 0.01, absolute: 2.0e+4}
+    # a designer draws no sub-second Ip excursion (DINA's 70 ms, -0.19 MA blip at 120.15 s):
+    # the fit follows the reference's running median over 0.5 s
+    median_window: 0.5
+    # designer end rule: the reference ends at nonzero Ip (then a step to 0); the last tendency is
+    # extended to Ip = 0 at the rate of the last ramp lasting at least 1 s instead
+    end_to_zero: true
+  - name: ec_power
+    # DINA leaves power_ec empty and fills power_additional; EC is its only additional power.
+    path: summary/heating_current_drive/power_additional/value
+    targets: [core_sources/source(1)/global_quantities/power]
+    tolerance: {absolute: 5.0e+5}
+  - name: n_e_bar
+    # summary/line_average/n_e is empty in the reference: the line average is computed as TORAX
+    # defines n_e_bar (outer midplane, axis to separatrix) from its psi(R, Z) and n_e(rho).
+    # Natural IDS path; the TORAX actor reads no line-averaged density today.
+    path: derived/n_e_bar_outer_midplane
+    targets: [summary/line_average/n_e/value]
+    tolerance: {relative: 0.02, absolute: 1.0e+18}
+  - name: gas
+    path: summary/gas_injection_rates/total/value   # empty for 105073: skipped
+    targets: [summary/gas_injection_rates/total/value]
+    tolerance: {absolute: 1.0e+19}
+    optional: true
+  - name: b0
+    value: -5.3
+    comment: "B0 < 0: IMAS sign of the 105073 reference (equilibrium/vacuum_toroidal_field/b0, DD 4)"
+    targets: [equilibrium/vacuum_toroidal_field/b0]
+  # r0 is not a waveform here: waveforms.yaml reads it from the machine description (tf/r0).
+
+# Machine description for the shapes run and waveforms.yaml (<output>/md, `md` step): the
+# official static MD entry (wall, pf_passive, iron_core, tf, pf_active without currents)
+# topped up with these explicit dynamic data from the reference, at `times` (default the
+# keyframes). Nothing else is taken from the reference.
+machine_description:
+  static: imas:hdf5?path=/home/ITER/schneim/public/git/pds-student/cases/inverse_convergence_105073/preprocess/md
+  # NICE's starting and regularisation currents of the free coils (solver_inv.cpp:359-365,
+  # 402-403; abserrIg): zero | from_reference | <IMAS URI of an inverse solution's pf_active>
+  # from_reference: the 13 keyframes all pass; with zero 1.5176 s fails (output_flag -1) and
+  # 7 of the 13 miss the target by 5-14 cm (2026-11-30, preprocessing/pulse_design/README.md)
+  coil_currents: from_reference
+  # VS3U/VS3L, NICE's fixed groups 11/12: NICE inverse has no passive-structure currents and
+  # VS3 stands in for them (to be predefined from a NICE direct-mode run later):
+  # zero | from_reference, or per keyframe {<time>: <mode>, default: <mode>}
+  # config_nice_inverse.xml lists 11 12 in group_penalized_to_zero_index as well as fixed, which
+  # pins them at 0 A whatever is given here (solver_inv.cpp:430-441); from_reference needs them
+  # removed from group_penalized_to_zero_index
+  vs3_currents: zero
+  # supply voltages copied from the reference at the `times` inside this window, 0 V elsewhere:
+  # for an evolutive run, whose NICE evo_rd takes its first 10 ms step on the F_INIT
+  # pf_active (set `times` to its start time)
+  # supply_voltages: [0.0, 0.01]
+
+# Keyframe shapes: NICE inverse solutions at these times on the base case's input outlines cut
+# to their closed loop around the magnetic axis, single pass of inverse_convergence without
+# transport (NICE set-up and DINA p', FF', Ip, psi_boundary of the base case).
+shapes:
+  base_case: cases/inverse_convergence_105073_solvegrid_smoke   # input entry with every reference time
+  case: cases/pulse_design_105073_keyframes
+  times: [1.5176, 2.7176, 4.0176, 7.0176, 10.0176, 18.0176, 65.1176, 100.0176, 148.0143,
+          170.0143, 190.0143, 203.0143, 207.7643]

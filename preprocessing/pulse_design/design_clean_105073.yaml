@@ -1,0 +1,74 @@
+# DINA-independent design inputs for 105073 (preprocessing/pulse_design/README.md):
+#   python preprocessing/pulse_design/prepare_waveforms_from_ref.py waveforms <this>
+#   python preprocessing/pulse_design/keyframes_from_library.py <this>
+#   python preprocessing/pulse_design/case_from_library.py <this> <case-dir> [--branch ...]
+# Same designer waveforms as prepare_waveforms_from_ref.yaml; keyframe shapes, iteration-0
+# state and NICE's coil prior from the plasma-shape library. The reference supplies only the
+# initial state at the first keyframe and its supply voltages there (first 10 ms).
+reference: imas:hdf5?path=/work/projects/pds/imasdb/ITER/4/105073/6
+output: cases/input/pulse_design/105073_clean   # relative to the repository
+
+waveforms:
+  - name: ip
+    path: summary/global_quantities/ip/value   # IMAS sign, Ip < 0 for 105073
+    targets: [equilibrium/time_slice/global_quantities/ip, core_profiles/global_quantities/ip]
+    tolerance: {relative: 0.01, absolute: 2.0e+4}
+    # a designer draws no sub-second Ip excursion (DINA's 70 ms, -0.19 MA blip at 120.15 s):
+    # the fit follows the reference's running median over 0.5 s
+    median_window: 0.5
+  - name: ec_power
+    # DINA leaves power_ec empty and fills power_additional; EC is its only additional power.
+    path: summary/heating_current_drive/power_additional/value
+    targets: [core_sources/source(1)/global_quantities/power]
+    tolerance: {absolute: 5.0e+5}
+  - name: n_e_bar
+    # TORAX's n_e_bar definition; the case TORAX config builds its density table from it
+    path: derived/n_e_bar_outer_midplane
+    targets: [summary/line_average/n_e/value]
+    tolerance: {relative: 0.02, absolute: 1.0e+18}
+  - name: b0
+    value: -5.3
+    comment: "B0 < 0: IMAS sign of the 105073 reference (equilibrium/vacuum_toroidal_field/b0, DD 4)"
+    targets: [equilibrium/vacuum_toroidal_field/b0]
+
+# Plasma-shape library v4: one shape per designer keyframe time (keyframes_from_library.py ->
+# <output>/library_keyframes: outline_target, Ip and B0 of the designer waveforms, psi_boundary
+# held at the initial state's value, prior coil currents).
+library:
+  path: /work/projects/pds/plasma_shapes/ITER
+  # the initial state (equilibrium and core_profiles at the first keyframe) and its psi_boundary
+  initial_state: imas:hdf5?path=/home/ITER/schneim/public/git/pds-student/cases/inverse_convergence_105073/preprocess/in_full
+  keyframes:
+    1.5176: limiter_startup
+    2.7176: limiter_rampup_k1p13
+    4.0176: limiter_rampup_k1p16
+    7.0176: limiter_elongating_k1p29
+    10.0176: limiter_elongated_k1p45
+    18.0176: xpoint_formation_lsn_k1p66
+    65.1176: lsn_flattop_early_k1p85
+    100.0176: lsn_flattop_k1p86
+    148.0143: lsn_flattop_k1p86
+    170.0143: lsn_rampdown_k1p67
+    190.0143: lsn_rampdown_k1p52
+    203.0143: lsn_rampdown_k1p41
+    207.7643: lsn_termination_k1p34
+  # designer limiter -> diverted switch between the 10.0176 and 18.0176 s keyframes (value
+  # deduced once from the reference: its X-point formation at 10.918 s)
+  switch_times: [10.918]
+  # design time from which a branch's shapes, profiles, prior and waveforms are keyed on Ip
+  t_rampdown: 148.0
+
+# Iteration-0 boundary flux (case_from_library.py), from iteration 1 on TORAX's via psi_anchor:
+# psi_b(t) = psi_b(t0) - sign(Ip) Phi(t), Phi = C_E mu0 R0 (rise of |Ip|) + L_i |Ip| - L_i0 |Ip0|
+# + V_res (t - t_flattop)+, L_i = mu0 R0 li_3 / 2 with li_3 of the library shapes (NICE build
+# values, linear in time). Only the range matters (designer values, not from the reference).
+flux_model:
+  ejima: 0.45        # Ejima coefficient C_E of the ramp-up resistive consumption
+  v_resistive: 0.35  # V, flat-top and ramp-down resistive loop voltage
+  t_flattop: 65.238  # s, end of the designer Ip ramp-up (ip tendencies of waveforms.yaml)
+
+# Official static MD (no currents), topped up per case by case_from_library.py with the library
+# prior currents and, inside supply_voltages, the reference's supply voltages.
+machine_description:
+  static: imas:hdf5?path=/home/ITER/schneim/public/git/pds-student/cases/inverse_convergence_105073/preprocess/md
+  supply_voltages: [1.5176, 1.5276]

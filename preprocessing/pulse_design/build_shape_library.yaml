@@ -1,0 +1,42 @@
+# ITER plasma-shape library from the 105073 keyframes (build_shape_library.py):
+#   python preprocessing/pulse_design/build_shape_library.py <fit|run|library> preprocessing/pulse_design/build_shape_library.yaml
+#   python preprocessing/pulse_design/build_shape_library.py map preprocessing/pulse_design/build_shape_library.yaml <shape> [--priors]
+# reference, base case (input outlines, p', FF', Ip, psi_boundary), static MD and NICE XML
+prepare: preprocessing/pulse_design/prepare_waveforms_from_ref.yaml
+staging: /scratch/users/schneim/plasma_shapes_staging/ITER_v5
+work: /scratch/users/schneim/claude_tmp/shape_lib_v5/work
+case_prefix: shapelib_build_v5_   # cases/<case_prefix><name>; map: shapelib_map_v5_, priors: shapelib_priors_v5_
+# NICE's starting currents: Ip k_shape + psi_b k_flux of this inverse solution (the
+# 2026-11-30 13-keyframe run, DINA-seeded) at the entry's time
+build_prior: cases/input/pulse_design/105073/keyframes
+r0: 6.2                # NICE <r0> and the shape-editor profile rule
+tikhonov: 3.0e-4       # k_flux regularisation [1/kA]
+psi_b_table: [-140, 60, 10]   # allowed-Ip table: psi_b start, stop, step [Wb]
+# map ranges (build_shape_library.py map): the reference and these runs' NICE solutions
+story_runs:
+  - inverse_convergence_105073_story_design_20261203_152242
+  - inverse_convergence_105073_story_T1_20261203_165231
+  - inverse_convergence_105073_story_T2_20261203_165234
+# lowest |Ip| of a shape's map where below its window (the last DINA slice is at 1.58 MA)
+ip_min_MA: {lsn_termination_k1p26: 1.0}
+# d90_max_cm: relaxed outline acceptance (default 5 cm; the low-Ip ramp-down outlines are
+#   matched within 5-7.4 cm at the inner divertor leg)
+# from: an entry of an earlier version, kept as stored (operating conditions and map added)
+# stem: name without the elongation, which is appended from the NICE solution (k<kappa>);
+# case and work dirs: <stem>_<time>
+entries:
+  - {stem: limiter_startup, phase: startup, time: 1.5176, kappa_in_name: false, from: /work/projects/pds/plasma_shapes/ITER/limiter_startup}
+  - {stem: limiter_rampup, phase: rampup, time: 2.7176, from: /work/projects/pds/plasma_shapes/ITER/limiter_rampup_k1p13}
+  - {stem: limiter_rampup, phase: rampup, time: 4.0176, from: /work/projects/pds/plasma_shapes/ITER/limiter_rampup_k1p16}
+  - {stem: limiter_elongating, phase: rampup, time: 7.0176, from: /work/projects/pds/plasma_shapes/ITER/limiter_elongating_k1p29}
+  - {stem: limiter_elongated, phase: rampup, time: 10.0176, from: /work/projects/pds/plasma_shapes/ITER/limiter_elongated_k1p45}
+  - {stem: xpoint_formation_lsn, phase: rampup, time: 18.0176, from: /work/projects/pds/plasma_shapes/ITER/xpoint_formation_lsn_k1p66}
+  - {stem: lsn_flattop_early, phase: flattop, time: 65.1176, from: /work/projects/pds/plasma_shapes/ITER/lsn_flattop_early_k1p85}
+  - {stem: lsn_flattop, phase: flattop, time: 100.0176, merged: [100.0176, 148.0143], from: /work/projects/pds/plasma_shapes/ITER/lsn_flattop_k1p86}
+  - {stem: lsn_rampdown, phase: rampdown, time: 170.0143, from: /work/projects/pds/plasma_shapes/ITER/lsn_rampdown_k1p67}
+  - {stem: lsn_rampdown, phase: rampdown, time: 190.0143, from: /work/projects/pds/plasma_shapes/ITER/lsn_rampdown_k1p52}
+  - {stem: lsn_rampdown, phase: rampdown, time: 203.0143, from: /work/projects/pds/plasma_shapes/ITER/lsn_rampdown_k1p41}
+  - {stem: lsn_termination, phase: termination, time: 207.7643, from: /work/projects/pds/plasma_shapes/ITER/lsn_termination_k1p34}
+  - {stem: lsn_termination, phase: termination, time: 208.7643, d90_max_cm: 8}
+  - {stem: lsn_termination, phase: termination, time: 209.7643, d90_max_cm: 8}
+  - {stem: lsn_termination, phase: termination, time: 210.6143, d90_max_cm: 8}
