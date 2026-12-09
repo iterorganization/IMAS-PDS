@@ -137,13 +137,17 @@ RESOLVED 2026-12-09 for a flat-top window, see "Flat-top start (direct mode)": r
 
 2026-12-09: [flattop_start/](flattop_start/) replaces the former `../ip_story_mockup` case (removed from the repository) for the
 closed-loop evolutive_controller run with the PSC: this story cut at 114.917598 s = PSC clock 0, the design-run slice 111 at
-or before the former 115.817598 s start (not a slice of the fourth-pass design run, 5 s spacing; the warm start needs a stored
-NICE slice, `preprocessing/evolutive_controller/warm_start_entry.py` `entry`). Kept: flattop 4 (from the cut, watchdog
+or before the former 115.817598 s start (not a slice of the fourth-pass design run, 5 s spacing; the source sends stored NICE
+slices only). Kept: flattop 4 (from the cut, watchdog
 32.966 s), rampdown_early 5, rampdown_late 6, STOP, and the exception segments z_hold 22, eof_rampdown_a 21, eof_rampdown_b 23,
 prem_term_slow 42, prem_term_fast 41; dropped: plasma_initiation, rampup_limiter, rampup_elongated, rampup_diverted (and their
 escalation entries). MCLS: MCM5 is active at the cut, [flattop_start/mcls_table.yaml](flattop_start/mcls_table.yaml) = the
-modes of [mcls_table.yaml](mcls_table.yaml) with `StartingMode: 5`. [flattop_start/config_nice.xml](flattop_start/config_nice.xml) =
-the NICE XML of nice_evo_rd (base case file with algoStartFromScratch 0, algoStartPsiFromInData 1; moved from `../ip_story_mockup`).
+modes of [mcls_table.yaml](mcls_table.yaml) with `StartingMode: 5`. No case NICE XML (merge of 2026-12-09): nice_evo_rd uses
+the base `workflows/evolutive_controller/config_nice.xml` and starts with its own cold initial inverse of the first slice
+(`algoStartFromScratch 1`, `algoStartPsiFromInData 0`, `abserrIg 3e4`, `workflows/evolutive_controller/README.md`, "Start of
+nice_evo_rd"), which replaced the warm-start entry and the 2026-12-03 `nice_init` inverse on 2026-12-04; on the former
+`ip_story_mockup` case it agreed with the `nice_init` runs to 2-4 A on the coils and 0.1 mm on the gaps (smoke jobs 1358221,
+1358430).
 Override `cases/overrides/evolutive_controller_105073_full_ip_story_flattop.ymmsl` (window 114.917598 -> 198.0 s, the end of the
 T1 run), launcher `workflows/evolutive_controller/run_psc_cases.sh` with `VARIANT=full_ip_story_flattop`.
 

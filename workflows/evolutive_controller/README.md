@@ -29,6 +29,11 @@ the static machine description, EC power and coil voltages from this scenario's 
 the TORAX core_profiles into the case, dropping TORAX's repeated axis grid point: its psiN
 starting 0, 0 makes NICE evo_rd's F decomposition divide by zero and NaN on the first solve.
 
+**Start of nice_evo_rd (2026-12-04)**: `nice_evo_rd` starts with its own cold initial inverse on the first slice
+(`config_nice.xml`: `algoStartFromScratch 1`, `algoStartPsiFromInData 0`, `iterMaxDirInitInv 2`) and `abserrIg 3e4`,
+the coil-current error bar of that static inverse: with 3e5 the cold init fell into the divertor basin. The
+single-slice `nice_init` inverse of 2026-12-03 was removed.
+
 A PCSSP `magnetic_controller` (MATLAB/Simulink, see `controllers/KCURR_RZIp/`) reads NICE's `equilibrium`
 + `pf_active` every step and returns a corrected `pf_active`.
 
