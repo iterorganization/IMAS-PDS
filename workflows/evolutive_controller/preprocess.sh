@@ -12,6 +12,9 @@ IC_TORAX="$PDS_REPO/cases/runs/inverse_convergence_${SHOT}/out_torax"
 "$PDS_REPO/preprocessing/dina/scenario_input.sh" "$CASE_DIR/preprocess/in" "$CASE_DIR/preprocess/in_md"
 source "$PDS_REPO/preprocessing/dina/shots/${SHOT%%_*}.env"
 python "$PDS_REPO/preprocessing/dina/torax_params.py" "$SOURCE_URI" "$CASE_DIR/preprocess/torax_params.json"
+# Designer Ip / EC power: fitted once per shot (kept on rebuilds), copied into config/*waveforms*.yaml.
+python "$PDS_REPO/preprocessing/dina/designer_waveforms.py" "${DESIGNER_URI:-$SOURCE_URI}" \
+  "$PDS_REPO/cases/input/designer/${SHOT}_waveforms.yaml" "$CASE_DIR"/config/*waveforms*.yaml
 
 export IMAS_AL_DISABLE_VALIDATE=1
 python "$PDS_REPO/preprocessing/inverse_convergence/dedup_core_profiles_grid.py" \

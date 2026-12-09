@@ -8,3 +8,6 @@ set -euo pipefail
 
 source "$PDS_REPO/preprocessing/dina/shots/${SHOT%%_*}.env"
 python "$PDS_REPO/preprocessing/dina/torax_params.py" "$SOURCE_URI" "$CASE_DIR/preprocess/torax_params.json"
+# Designer Ip / EC power: fitted once per shot (kept on rebuilds), copied into config/*waveforms*.yaml.
+python "$PDS_REPO/preprocessing/dina/designer_waveforms.py" "${DESIGNER_URI:-$SOURCE_URI}" \
+  "$PDS_REPO/cases/input/designer/${SHOT}_waveforms.yaml" "$CASE_DIR"/config/*waveforms*.yaml

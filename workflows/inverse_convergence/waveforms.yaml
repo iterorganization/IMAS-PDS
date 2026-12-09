@@ -3,6 +3,8 @@
 # preprocess.sh. Scenarios using MD_LAYOUT=combined (no separate in_md) need a variant with
 # input_md pointing at in instead -- see
 # cases/overrides/inverse_convergence_105073_waveforms.yaml.
+# `# designer: <name>` entries: preprocess.sh replaces the fallback below them by the designer
+# tendencies of cases/input/designer/<shot>_waveforms.yaml (preprocessing/dina/designer_waveforms.py).
 
 globals:
   dd_version: 4.0.0
@@ -51,9 +53,9 @@ targets:
     - {ref: input}
   equilibrium/vacuum_toroidal_field/b0:
     - {ref: input}
-  core_profiles/global_quantities/ip:
+  core_profiles/global_quantities/ip:  # designer: ip
     - {ref: input}
-  equilibrium/time_slice/global_quantities/ip:
+  equilibrium/time_slice/global_quantities/ip:  # designer: ip
     - {ref: input}
   equilibrium/time_slice/boundary/outline/r:
     - {ref: input}
@@ -61,8 +63,7 @@ targets:
     - {ref: input}
   core_sources/source(1)/identifier/name:
     - {value: ec}
-  # From summary for now: DINA inputs have no ec_launchers, and pulse_schedule.ec has an unreliable time base
-  core_sources/source(1)/global_quantities/power:
+  core_sources/source(1)/global_quantities/power:  # designer: ec_power
     - {ref: input, path: summary/heating_current_drive/power_ec/value, interp: linear}
   pf_active/coil(*)/current/data:
     - {ref: input}
