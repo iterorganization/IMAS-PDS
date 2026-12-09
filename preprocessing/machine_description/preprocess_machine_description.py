@@ -6,7 +6,7 @@ pf_passive and the pf_active coil-current seed) into valid PDS coupling input.
 import datetime
 import logging
 from contextlib import contextmanager
-import datetime
+
 import numpy as np
 from imas import IDSFactory, convert_ids
 from imas.ids_defs import IDS_TIME_MODE_INDEPENDENT
@@ -46,13 +46,17 @@ def write_machine_description_data(
     db_md_pf_passive,
     db_md_pf_active,
     write_pf_active=True,
+    db_md_tf=None,
 ):
     """Write the machine-description reference data the waveform editor uses for
-    wall, pf_passive, iron_core, and (when write_pf_active) the NICE coil-current
-    seed pf_active."""
+    wall, pf_passive, iron_core, tf (r0) and (when write_pf_active) the NICE
+    coil-current seed pf_active."""
     preprocess_wall(db_out, db_md_wall)
     preprocess_iron_core(db_out, db_md_iron_core)
     preprocess_pf_passive(db_out, db_md_pf_passive)
+    if db_md_tf is not None:
+        with quiet_expected_conversion_drops():
+            db_out.put(convert_ids(db_md_tf.get("tf", autoconvert=False), DD_VERSION))
     if write_pf_active:
         preprocess_pf_active_md(db_out, db_md_pf_active)
 
@@ -186,3 +190,25 @@ def preprocess_wall(db_out, db_md_wall):
     wall.description_2d[0].vessel.unit.resize(2, keep=True)
 
     db_out.put(wall)
+
+
+if __name__ == "__main__":
+    # Machine description only (no scenario data) into the entry argv[1], from the
+    # MD_* URIs of an exported iter.env: set -a; source iter.env; python -m ... <uri>
+    import os
+    import sys
+
+    from imas import DBEntry
+
+    def md(name):
+        return DBEntry(os.environ[name], "r")
+
+    with DBEntry(sys.argv[1], "w") as db_out:
+        write_machine_description_data(
+            db_out,
+            md("MD_WALL"),
+            None,
+            md("MD_PF_PASSIVE"),
+            md("MD_PF_ACTIVE"),
+            db_md_tf=md("MD_TF"),
+        )

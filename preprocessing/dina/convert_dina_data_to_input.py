@@ -39,6 +39,9 @@ def handle_args():
         "--md_wall_uri", type=str, help="URI to load machine description data for wall"
     )
     parser.add_argument(
+        "--md_tf_uri", type=str, help="URI to load machine description data for tf"
+    )
+    parser.add_argument(
         "--md_iron_core_uri",
         type=str,
         help="URI to load machine description data for iron_core (default: empty)",
@@ -99,6 +102,9 @@ def main():
             db_md_pf_passive,
             db_md_pf_active,
             write_pf_active=db_md_out is not db_out,
+            db_md_tf=stack.enter_context(DBEntry(args.md_tf_uri, "r"))
+            if args.md_tf_uri
+            else None,
         )
 
 

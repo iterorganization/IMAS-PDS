@@ -35,6 +35,7 @@ python "$PDS_REPO/preprocessing/dina/convert_dina_data_to_input.py" \
   --md_pf_active_uri "$MD_PF_ACTIVE" \
   --md_pf_passive_uri "$MD_PF_PASSIVE" \
   --md_wall_uri "$MD_WALL" \
+  --md_tf_uri "$MD_TF" \
   --sink_uri "imas:hdf5?path=$OUT" \
   ${MD_OUT:+--md_sink_uri "imas:hdf5?path=$MD_OUT"} \
   --n_timeslices "${3:-41}"
