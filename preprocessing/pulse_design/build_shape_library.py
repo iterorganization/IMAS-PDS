@@ -4,6 +4,7 @@ build_shape_library.py fit <config>      # alpha, beta, gamma fits of the refere
 build_shape_library.py run <config>      # NICE inverse, one case per entry (Slurm)
 build_shape_library.py library <config>  # <staging>/<name>/shape.yaml + sheet.png, index.yaml
 build_shape_library.py map <config> <name> [--priors]  # operating map of a staged shape (Slurm)
+build_shape_library.py rebuild <config> [<name> ...]  # the library <source> with the current NICE (Slurm)
 
 Each entry is a single-pass NICE inverse solution (prepare_waveforms_from_ref.py `shapes` on
 the base case: its XML, the reference outline cut to the closed loop, the reference Ip and
@@ -767,19 +768,29 @@ def chain(cfg, run):
             d["build"]["check"]["acceptance_d90_max_cm"] = e["d90_max_cm"]
         if (row[-1] == "OK" or relaxed) and not over:
             out.append(d)
-    staging = Path(cfg["staging"])
     for d in out:
-        (staging / d["name"]).mkdir(parents=True, exist_ok=True)
-        d["operating_conditions"] = conditions(ctx, d)
-        m = Path(cfg["work"]) / d["name"] / "map/map.yaml"
-        if m.exists():
-            d |= model(d, yaml.safe_load(m.read_text()))
-            shutil.copy(m, staging / d["name"] / "operating_map.yaml")
-        (staging / d["name"] / "shape.yaml").write_text(
-            yaml.safe_dump(d, sort_keys=False, width=100)
-        )
-        sheet(d, ctx["wall"], staging / d["name"] / "sheet.png")
-    (staging / "index.yaml").write_text(
+        stage(cfg, ctx, d)
+    write_index(cfg, out)
+
+
+def stage(cfg, ctx, d):
+    """<staging>/<name>: shape.yaml with the operating conditions and, if
+    <work>/<name>/map/map.yaml exists, operating_map.yaml and current_model; sheet.png."""
+    staging = Path(cfg["staging"])
+    (staging / d["name"]).mkdir(parents=True, exist_ok=True)
+    d["operating_conditions"] = conditions(ctx, d)
+    m = Path(cfg["work"]) / d["name"] / "map/map.yaml"
+    if m.exists():
+        d |= model(d, yaml.safe_load(m.read_text()))
+        shutil.copy(m, staging / d["name"] / "operating_map.yaml")
+    (staging / d["name"] / "shape.yaml").write_text(
+        yaml.safe_dump(d, sort_keys=False, width=100)
+    )
+    sheet(d, ctx["wall"], staging / d["name"] / "sheet.png")
+
+
+def write_index(cfg, out):
+    (Path(cfg["staging"]) / "index.yaml").write_text(
         yaml.safe_dump(
             [
                 {
@@ -794,6 +805,113 @@ def chain(cfg, run):
             sort_keys=False,
         )
     )
+
+
+def write_targets(case, r, z):
+    """Every slice of <case>/targets with the outline r, z."""
+    import imas
+
+    uri = f"imas:hdf5?path={case / 'targets'}"
+    with imas.DBEntry(uri, "r") as e:
+        eq = e.get("equilibrium", autoconvert=False)
+    for ts in eq.time_slice:
+        ts.boundary.outline.r, ts.boundary.outline.z = r, z
+    with imas.DBEntry(uri, "w") as e:
+        e.put(eq)
+
+
+def cmd_rebuild(cfg, names):
+    """The entries of the library cfg['source'] (all indexed ones, or names) rebuilt with the
+    current NICE into <staging>: the `run` build at the entry's time on its stored
+    outline_target (design kept), the NICE build slice (equilibrium, pf_active) in
+    <name>/nice, the operating map of <work>/<name>/map if present; with no names, index.yaml
+    in the source order."""
+    import imas
+    from imas.ids_defs import CLOSEST_INTERP
+
+    ctx, src = context(cfg), Path(cfg["source"])
+    version = yaml.safe_load((src / "library.yaml").read_text())["version"]
+    out = []
+    for s in yaml.safe_load((src / "index.yaml").read_text()):
+        if names and s["name"] not in names:
+            continue
+        old = yaml.safe_load((src / s["file"]).read_text())
+        t = old["build"]["time_s"]
+        e = {
+            "name": f"{s['name']}_{t}".replace(".", "p"),
+            "stem": s["name"],
+            "kappa_in_name": False,
+            "phase": old["phase"],
+            "time": t,
+            "merged": old["provenance"]["keyframe_times_s"],
+        }
+        work = Path(cfg["work"]) / e["name"]
+        if not (work / "keyframes_check.txt").exists():
+            gq = reference(ctx, t)[0].time_slice[0].global_quantities
+            prior = build_prior(cfg, ctx, t, float(gq.ip), float(gq.psi_boundary))
+            tcfg = prepare(
+                cfg,
+                ctx,
+                e,
+                prior,
+                f"NICE inverse keyframe solution {cfg['build_prior']} at {t} s, "
+                "used once at build time",
+            )
+            write_targets(
+                REPO / tcfg["shapes"]["case"],
+                *(old["outline_target"][q] for q in "rz"),
+            )
+            (work / "config.yaml").write_text(yaml.safe_dump(tcfg, sort_keys=False))
+            row = check(cfg, e, tcfg)
+        else:
+            row = (work / "keyframes_check.txt").read_text().splitlines()[1].split()
+        d = make_entry(cfg, ctx, e, row)
+        d["outline_target"] = old["outline_target"]
+        if "design" in old:
+            d["design"] = old["design"]
+        if "acceptance_d90_max_cm" in old["build"]["check"]:
+            d["build"]["check"]["acceptance_d90_max_cm"] = old["build"]["check"][
+                "acceptance_d90_max_cm"
+            ]
+        run = Path(d["provenance"]["run"])
+        d["nice"] = {
+            "folder": "nice",
+            "content": "IMAS hdf5: equilibrium, pf_active of the NICE build solution at build.time_s",
+        }
+        d["provenance"]["rebuilt_from"] = f"{src / s['name']} (version {version})"
+        (Path(cfg["staging"]) / d["name"]).mkdir(parents=True, exist_ok=True)
+        with (
+            imas.DBEntry(f"imas:hdf5?path={run / 'out_nice'}", "r") as a,
+            imas.DBEntry(
+                f"imas:hdf5?path={Path(cfg['staging']) / d['name'] / 'nice'}",
+                "w",
+                dd_version=a.dd_version,
+            ) as dst,
+        ):
+            for q in ("equilibrium", "pf_active"):
+                dst.put(a.get_slice(q, t, CLOSEST_INTERP, autoconvert=False))
+        b = d["build"]
+        print(
+            " ".join(row),
+            d["name"],
+            f"max|I|/limit {b['max_current_over_limit']} ({b['max_current_circuit']})",
+            f"max|dI| vs version {version}",
+            round(
+                float(
+                    np.max(
+                        np.abs(
+                            np.subtract(b["currents_kA"], old["build"]["currents_kA"])
+                        )
+                    )
+                ),
+                3,
+            ),
+            flush=True,
+        )
+        stage(cfg, ctx, d)
+        out.append(d)
+    if not names:
+        write_index(cfg, out)
 
 
 TIME_KEYED = ("startup", "rampup", "flattop")
@@ -1451,9 +1569,11 @@ def cmd_fit(cfg):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("step", choices=["fit", "run", "library", "map"])
+    p.add_argument("step", choices=["fit", "run", "library", "map", "rebuild"])
     p.add_argument("config", type=Path)
-    p.add_argument("shape", nargs="?", help="map: the staged shape")
+    p.add_argument(
+        "shape", nargs="*", help="map: the staged shape; rebuild: the entries"
+    )
     p.add_argument("--priors", action="store_true", help="map: the prior test instead")
     a = p.parse_args()
     cfg = yaml.safe_load(a.config.read_text())
@@ -1462,7 +1582,9 @@ def main():
     if a.step == "fit":
         cmd_fit(cfg)
     elif a.step == "map":
-        cmd_map(cfg, a.shape, a.priors)
+        cmd_map(cfg, a.shape[0], a.priors)
+    elif a.step == "rebuild":
+        cmd_rebuild(cfg, a.shape)
     else:
         chain(cfg, a.step == "run")
 
