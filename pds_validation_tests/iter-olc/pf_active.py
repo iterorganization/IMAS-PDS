@@ -34,6 +34,10 @@ pf_force_limits = {
 }
 
 
+# CS coils from bottom (coil 0) to top (coil 5)
+cs_coils = ["CS3L", "CS2L", "CS1L", "CS1U", "CS2U", "CS3U"]
+
+
 def interpolate_current(B_value, setpoints):
     a = (setpoints[1][0] - setpoints[0][0]) / (setpoints[1][1] - setpoints[0][1])
     b = setpoints[0][0] - a * setpoints[0][1]
@@ -44,43 +48,33 @@ def interpolate_current(B_value, setpoints):
 @validator("pf_active")
 def validate_force_limits_cs(ids):
     """Validate forces on central solenoid coils are within operational limits"""
-    F0 = 16.82
+    F0 = 16.82e6
     dF = -0.53
     mg = 1.18e6
     F_tp4K = 190e6
-    sum_vertical = 0
-    cs_force_dict = {
-        "CS3U": None,
-        "CS2U": None,
-        "CS1U": None,
-        "CS1L": None,
-        "CS2L": None,
-        "CS3L": None,
-    }
+    beta = [0.0389, 0.1161, 0.1933, 0.2696, 0.3468, 0.4239]
+
+    coils = {}
     for coil in ids.coil:
-        for key in cs_force_dict:
+        for key in cs_coils:
             if key in coil.name:
-                cs_force_dict[key] = coil.force_vertical.data.value
-    if any(val is None for val in cs_force_dict.values()):
+                coils[key] = coil
+    if len(coils) < len(cs_coils):
         return
 
-    F_z = [
-        cs_force_dict["CS3L"],
-        cs_force_dict["CS2L"],
-        cs_force_dict["CS1L"],
-        cs_force_dict["CS1U"],
-        cs_force_dict["CS2U"],
-        cs_force_dict["CS3U"],
-    ]
-    Ftp = F_tp4K
-    F_gap = [-Ftp]
+    F_z = [coils[key].force_vertical.data.value for key in cs_coils]
+
+    # radial (alpha) and crushing (gamma) preload terms omitted: not filled by PDS
+    F_tp = F_tp4K + sum(b * f for b, f in zip(beta, F_z, strict=True))
+    # F_gap[j] is the gap below coil j, F_gap[6] = -F_tp is above CS3U
+    F_gap = [-F_tp]
     for i in reversed(range(6)):
-        # ty can't see that the `any(val is None ...)` guard above already ensures
-        # every cs_force_dict value -- and hence every F_z entry -- is not None.
-        F_gap = [F_gap[0] + F_z[i] - mg, *F_gap]  # ty: ignore[unsupported-operator]
+        F_gap = [F_gap[0] + F_z[i] - mg, *F_gap]
 
     for F_gap_j in F_gap:
         assert F_gap_j < -26e6
+    sum_vertical = sum(F_z)
+    # equivalent to sum_vertical / (F0 + dF * F_gap[0]) < 1, as the denominator > 0
     assert sum_vertical < F0 + dF * F_gap[0]
     assert abs(sum_vertical) < 60e6
 
@@ -109,7 +103,8 @@ def validate_current_limits_pf(pf_active):
                     for b_field in coil.b_field_max_timed.data.value
                 ]
                 assert all(
-                    coil.current.data.value[i] < I_limit[i] for i in range(len(I_limit))
+                    abs(coil.current.data.value[i]) < I_limit[i]
+                    for i in range(len(I_limit))
                 )
 
 
@@ -127,7 +122,8 @@ def validate_current_limits_cs(pf_active):
                     for b_field in coil.b_field_max_timed.data.value
                 ]
                 assert all(
-                    coil.current.data.value[i] < I_limit[i] for i in range(len(I_limit))
+                    abs(coil.current.data.value[i]) < I_limit[i]
+                    for i in range(len(I_limit))
                 )
 
 
